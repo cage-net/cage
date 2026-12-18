@@ -1,0 +1,15 @@
+{
+  "bundle": {
+    "resources": {
+      "runtime/cage*": "."
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libstdc++6"]
+      }
+    }
+  },
+  "build": {
+    "beforeBuildCommand": "node scripts/build.mjs --with-service"
+  }
+}

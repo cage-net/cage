@@ -1,0 +1,3 @@
+"NSSystemExtensionUsageDescription" = "Identifies network connections and routes traffic according to your rules.";
+"NSLocalNetworkUsageDescription" = "Used to discover devices running Cage on your local network.";
+"Cage Profile Package" = "Cage Profile Package";

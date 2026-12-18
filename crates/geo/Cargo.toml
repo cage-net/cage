@@ -1,0 +1,16 @@
+[package]
+name = "geo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aho-corasick = "1.1.5"
+maxminddb = "0.32.0"
+prost = "0.14.4"
+regex = "1.13.1"
+tempfile = "3"
+thiserror = "2"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+maxminddb = { version = "0.32.0", features = ["mmap"] }

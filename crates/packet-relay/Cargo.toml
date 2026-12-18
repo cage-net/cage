@@ -1,0 +1,20 @@
+[package]
+name = "packet-relay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+flow = { workspace = true }
+outbound = { workspace = true }
+packet = { workspace = true }
+session = { workspace = true }
+inspect = { workspace = true }
+tracing.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "time", "io-util"] }
+
+[dev-dependencies]
+dns = { workspace = true }
+serde_json.workspace = true
+etherparse = "0.16"

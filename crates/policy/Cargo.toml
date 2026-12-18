@@ -1,0 +1,19 @@
+[package]
+name = "policy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+script = ["script/quickjs"]
+
+[dependencies]
+aho-corasick = "1.1.5"
+config-model.workspace = true
+flow = { workspace = true }
+geo = { workspace = true }
+regex = "1.13.1"
+script.workspace = true
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true

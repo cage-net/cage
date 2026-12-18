@@ -1,0 +1,27 @@
+# Minimal image: static musl CLI and HTTPS trust roots. No shell, ip or nft;
+# transparent takeover must be managed outside the container.
+# Expects a staged build context (e.g. build/docker in release-docker.yml)
+# containing the prebuilt static musl `cage` binary.
+# Runs as non-root (65532:65532) by default; pass `--user 0` with required
+# capabilities for host-managed tproxy/tun or privileged ports (<1024) on `--network host`.
+FROM alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0 AS base
+
+RUN mkdir -p /rootfs/tmp /rootfs/etc/cage /rootfs/var/lib/cage \
+    && chmod 1777 /rootfs/tmp \
+    && chown 65532:65532 /rootfs/etc/cage /rootfs/var/lib/cage \
+    && chmod 0755 /rootfs/etc/cage \
+    && chmod 0750 /rootfs/var/lib/cage
+
+FROM scratch
+
+# Keep a writable, sticky /tmp, non-root config/data dirs, and system HTTPS roots.
+COPY --from=base /rootfs/ /
+COPY --from=base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --chmod=755 cage /usr/local/bin/cage
+
+ENV CAGE_DATA_DIR=/var/lib/cage CAGE_GEO_DIR=/usr/share/cage/geo
+WORKDIR /etc/cage
+USER 65532:65532
+
+ENTRYPOINT ["/usr/local/bin/cage"]
+CMD ["serve", "--config", "/etc/cage/config.json"]

@@ -1,0 +1,490 @@
+{
+  "quality": {
+    "reportTypeAria": "报告类型",
+    "periodAria": "统计时段",
+    "tabs": {
+      "proxy": "代理质量",
+      "dns": "DNS 质量",
+      "links": "链路检测"
+    },
+    "unsupported": {
+      "reportTitle": "当前报告不可用",
+      "allTitle": "质量报告不可用",
+      "reportOutdated": "当前后台暂不支持此报告，请更新后台服务。",
+      "allOutdated": "当前后台暂不支持质量报告，请更新后台服务。",
+      "disconnected": "连接后台后可查看质量报告。"
+    }
+  },
+  "linkChecks": {
+    "ariaLabel": "链路检测",
+    "states": {
+      "networkUnavailable": "网络不可用",
+      "unselected": "未启用",
+      "checking": "正在检测",
+      "paused": "已暂停",
+      "stale": "结果已过期",
+      "unavailable": "持续异常",
+      "suspect": "检测失败",
+      "available": "可用",
+      "unknown": "尚未检测"
+    },
+    "errors": {
+      "loadFailed": "检测记录读取失败",
+      "actionFailed": "操作失败，请稍后重试",
+      "storageError": "检测记录保存异常，近期数据可能缺失。"
+    },
+    "pausedNotice": "代理已关闭，定时检测已暂停。",
+    "selectedPathFallback": "所选路径",
+    "actions": {
+      "settings": "检测设置",
+      "checking": "正在检测…",
+      "runNow": "立即检测",
+      "saveSettings": "保存设置"
+    },
+    "settings": {
+      "title": "检测设置",
+      "description": "关闭窗口后继续检测；关闭代理后暂停定时检测。",
+      "scheduled": "定时检测",
+      "url": "检测地址",
+      "intervalSeconds": "检测间隔（秒）",
+      "expectedStatus": "预期状态码",
+      "paths": "检测路径",
+      "removedPath": "已移除的路径",
+      "removedPathAria": "已移除的路径 {{id}}"
+    },
+    "metrics": {
+      "availablePaths": "可用路径",
+      "paused": "已暂停",
+      "everySeconds": "每 {{seconds}} 秒",
+      "scheduleOff": "未开启定时",
+      "avgDuration": "平均耗时",
+      "successRate": "检测成功率",
+      "totalChecks_other": "共 {{formatted}} 次",
+      "lastCheck": "最近检测"
+    },
+    "chart": {
+      "label": "{{name}} · HTTPS 应答耗时",
+      "peakMs": "峰值 {{value}} ms",
+      "ariaLabel": "应答耗时趋势，失败及缺失时段留空"
+    },
+    "pathsCard": {
+      "title": "路径健康状态与近期记录",
+      "hint": "点击路径切换上方趋势",
+      "successRate": "成功率",
+      "checkCount_other": "（{{formatted}} 次）",
+      "latest": "最近 {{time}}"
+    },
+    "truncated": "当前展示最近 1000 次检测，请缩短时段查看。",
+    "history": {
+      "summary": "{{name}} · 检测记录（{{count}}）",
+      "eventUnavailable": "持续异常 · ",
+      "eventRecovered": "已恢复 · ",
+      "empty": "该时段暂无检测记录。"
+    }
+  },
+  "usage": {
+    "sorts": {
+      "traffic": "按用量",
+      "connections": "按连接数",
+      "failure": "按失败率"
+    },
+    "tabs": {
+      "ariaLabel": "统计维度",
+      "overview": "总览",
+      "applications": "应用",
+      "outbounds": "节点",
+      "regions": "地区"
+    },
+    "toolbar": {
+      "sortLabel": "排序",
+      "periodLabel": "用量时段",
+      "settingsAria": "统计设置"
+    },
+    "errors": {
+      "loadFailed": "用量统计读取失败，请稍后重试。",
+      "saveFailed": "统计设置保存失败，请稍后重试。",
+      "detailUnavailable": "用量详情暂不可用。"
+    },
+    "loading": "正在读取用量统计…",
+    "loadingDetail": "正在读取用量…",
+    "trend": {
+      "title": "用量趋势",
+      "daily": "每日用量",
+      "quarterHour": "每 15 分钟用量",
+      "hourly": "每小时用量",
+      "pointSummary": "上传 {{upload}} · 下载 {{download}} · 合计 {{total}}",
+      "barAria": "{{time}}，{{summary}}",
+      "noStats": "暂无统计"
+    },
+    "coverage": {
+      "storageError": "统计保存异常，近期记录可能缺失。{{error}}",
+      "dropped": "累计缺失 {{count}} 次统计，当前用量不完整。",
+      "interrupted": "上次运行意外中断，部分用量可能缺失。",
+      "truncated": "条目数量超过展示上限，当前列表不完整。",
+      "availableSince": "可查时段始于 {{time}}；暂停及中断期间的用量不补记。",
+      "availableSinceEvicted": "可查时段始于 {{time}}，部分趋势已清理；暂停及中断期间的用量不补记。"
+    },
+    "routes": {
+      "title": "连接去向",
+      "connections_other": "{{formatted}} 条连接",
+      "noTraffic": "无流量统计",
+      "uploadDownload": "上传 {{upload}} · 下载 {{download}}"
+    },
+    "detail": {
+      "subtitle": "{{period}}用量与历史累计",
+      "allTimeTitle": "历史累计",
+      "startedSince": "统计始于 {{time}}，累计不随趋势清理。",
+      "noAllTime": "尚无累计统计。",
+      "totalUpload": "累计上传",
+      "totalDownload": "累计下载",
+      "totalConnections_other": "累计 {{formatted}} 条连接"
+    },
+    "outcomes": {
+      "title": "连接结果",
+      "failureRate": "建立失败率",
+      "connected": "建立成功",
+      "connectFailed": "建立失败",
+      "cancelled": "已取消",
+      "transferErrors": "传输出错",
+      "count": "{{count}} 次"
+    },
+    "heatmap": {
+      "ariaLabel": "一周各时段用量",
+      "title": "一周各时段",
+      "slotSummary": "{{weekday}} {{start}}:00–{{end}}:00 · {{traffic}}",
+      "caption": "按本地时间汇总"
+    },
+    "weekdays": {
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五",
+      "sat": "周六",
+      "sun": "周日"
+    },
+    "unknownRegion": "未识别地区",
+    "share": "占 {{percent}}",
+    "connectionsShort": "{{formatted}} 条",
+    "failureDetail": "建立失败 {{failed}}/{{total}} 次",
+    "observedCount": "{{formatted}} 条仅观察",
+    "blockedCount": "{{formatted}} 条阻断",
+    "outboundDetail": "{{share}} · {{connections}} · 建立失败率 {{rate}}",
+    "viewAll": "查看全部",
+    "loadMore": "{{more}} · 剩余 {{remaining}}",
+    "moreApps": "更多应用",
+    "moreNodes": "更多节点",
+    "moreRegions": "更多地区",
+    "unavailable": {
+      "title": "用量统计不可用",
+      "outdated": "当前后台暂不支持用量统计，请更新后台服务。",
+      "disconnected": "连接后台后可查看用量统计。"
+    },
+    "disabled": {
+      "title": "用量统计未开启",
+      "pausedTitle": "用量统计已暂停",
+      "description": "开启后保存应用、节点与地区的用量、连接数量及趋势，关闭窗口后继续统计。",
+      "openSettings": "统计设置"
+    },
+    "metrics": {
+      "upload": "上传量",
+      "download": "下载量",
+      "connections": "连接数",
+      "includesObserved": "含 {{formatted}} 条仅观察连接",
+      "failureRate": "建立失败率",
+      "rejectedConnections": "{{formatted}} 条阻断连接"
+    },
+    "empty": {
+      "apps": "该时段暂无应用用量",
+      "nodes": "该时段暂无节点用量",
+      "regions": "该时段暂无地区用量"
+    },
+    "sections": {
+      "appsWithCount": "应用 · {{count}} 个",
+      "sortedByTraffic": "按用量排序",
+      "byDestinationRegion": "按目标地址所在地区"
+    },
+    "footnote": "流量为已接管连接的应用载荷，不含封装与重传；仅观察连接无流量统计。用量不代表代理计费流量。",
+    "settings": {
+      "title": "统计设置",
+      "description": "按应用、出站节点与目标地区保存连接数量及上传、下载量；无应用标识时使用可执行路径或名称识别。趋势最多保留 31 天，容量不足时提前清理；累计保留至主动清除。",
+      "toggleLabel": "用量统计",
+      "toggleHint": "暂停保留已有统计，后续用量不补记。",
+      "clearHint": "统计独立于连接历史，可在「设置 → 数据管理」中清除。"
+    }
+  },
+  "ruleUsage": {
+    "ariaLabel": "规则历史统计",
+    "defaultDirect": "默认直连",
+    "periodAria": "规则统计时段",
+    "filterAndSort": "筛选与排序",
+    "filteredSuffix": " · 已筛选",
+    "settingsAria": "规则统计设置",
+    "errors": {
+      "loadFailed": "规则统计读取失败，请稍后重试。",
+      "unavailable": "规则统计暂不可用。"
+    },
+    "loading": "正在读取规则统计…",
+    "unsupported": {
+      "outdated": "当前后台暂不支持规则历史统计，请更新后台服务。",
+      "disconnected": "连接后台后可查看规则统计。"
+    },
+    "disabled": {
+      "pausedTitle": "规则统计已暂停",
+      "offTitle": "规则历史统计未开启",
+      "description": "开启后记录新连接的规则命中、用量与建立结果。",
+      "openSettings": "统计设置"
+    },
+    "trend": {
+      "hitsTitle": "命中趋势",
+      "failedTitle": "建立失败趋势",
+      "caption": "按观察时段汇总",
+      "count_other": "{{formatted}} 次"
+    },
+    "metrics": {
+      "hits": "命中次数",
+      "failureRate": "建立失败率"
+    },
+    "results": {
+      "connected": "建立成功",
+      "connectFailed": "建立失败",
+      "cancelled": "主动取消",
+      "transferErrors": "传输错误"
+    },
+    "ranking": {
+      "title": "规则排行",
+      "sortedByHits": "按命中次数排序",
+      "sortedByTraffic": "按用量排序",
+      "sortedByFailed": "按建立失败数排序",
+      "rowMeta": "版本 {{rev}} · {{target}} · {{hits}} 次命中",
+      "rowFailedSuffix": " · {{failed}} 次建立失败",
+      "empty": "该时段暂无符合条件的规则统计",
+      "loadMore": "更多规则 · 剩余 {{remaining}}"
+    },
+    "detail": {
+      "title": "规则统计",
+      "meta": "版本 {{rev}} · {{period}}",
+      "routeCount": "{{route}} · {{count}} 次",
+      "revisionTotals": "该版本累计",
+      "totalsSummary": "命中 {{hits}} 次 · 建立失败 {{failed}} 次"
+    },
+    "filterDialog": {
+      "title": "筛选与排序",
+      "description": "按实际连接去向筛选，按命中、用量或建立失败数排序。",
+      "routeLabel": "连接去向",
+      "allRoutes": "全部去向",
+      "sortLabel": "排序方式",
+      "trendLabel": "趋势指标",
+      "hits": "命中次数",
+      "traffic": "用量",
+      "connectFailed": "建立失败数"
+    },
+    "settings": {
+      "title": "规则统计设置",
+      "description": "保存命中规则的条件、去向、用量与连接结果，不记录访问目标。趋势最多保留 31 天，容量不足时提前清理；累计保留至主动清除。",
+      "toggleLabel": "规则历史统计",
+      "toggleHint": "仅统计开启后登记的新连接，暂停期间不补记。",
+      "clearHint": "可在「设置 → 数据管理」中独立清除。"
+    },
+    "footnote": "阻断、仅观察和主动取消不计入建立失败率；传输错误单独统计。流量为应用载荷，不代表代理计费流量。"
+  },
+  "logs": {
+    "tabs": {
+      "ariaLabel": "日志类型",
+      "connections": "连接事件",
+      "events": "运行事件",
+      "runtime": "运行日志"
+    },
+    "eventsUnsupported": {
+      "outdated": "当前后台暂不支持运行事件，请更新后台服务。",
+      "disconnected": "连接后台后可查看运行事件。"
+    },
+    "readError": "无法读取事件日志：{{error}}",
+    "routeFilterAria": "路由策略",
+    "routeWithCount": "{{label}} {{count}}",
+    "searchPlaceholder": "搜索应用、域名、端口",
+    "columns": {
+      "time": "时间",
+      "app": "应用",
+      "target": "目标",
+      "route": "策略",
+      "status": "状态",
+      "result": "结果"
+    },
+    "empty": {
+      "noMatch": "无匹配的事件",
+      "noEvents": "暂无事件"
+    },
+    "systemFallback": "系统",
+    "unknownDomain": "未知域名",
+    "routeSystem": "系统",
+    "statusTexts": {
+      "preparing": "准备中",
+      "connecting": "正在连接",
+      "connected": "已建立",
+      "proxyConnected": "代理连接已建立",
+      "directConnected": "直连已建立",
+      "udpEstablished": "UDP 会话已建立",
+      "closed": "已结束",
+      "udpClosed": "UDP 会话已结束",
+      "disconnected": "已断开",
+      "interrupted": "记录中断",
+      "bypassed": "直连放行",
+      "passed": "已放行",
+      "passedUnknownEgress": "出口未知，已放行",
+      "egressUnknown": "出口未知",
+      "blocked": "已阻断",
+      "connectFailed": "连接失败",
+      "outboundFailed": "出站失败",
+      "outboundTimeout": "出站超时",
+      "timeout": "连接超时",
+      "handshakeFailed": "握手失败",
+      "transferInterrupted": "传输中断",
+      "sniffFailed": "流量识别失败",
+      "ruleEvalFailed": "规则判断失败",
+      "forwardFailed": "无法建立转发",
+      "addressInvalid": "目标地址无效",
+      "addressExpired": "地址已失效",
+      "unsupported": "不支持的能力",
+      "unsupportedConnection": "不支持的连接类型",
+      "appClosed": "应用已关闭连接",
+      "appOpenFailed": "应用连接打开失败",
+      "serverDisconnected": "服务器连接已断开",
+      "proxyDisconnected": "代理服务器连接已断开",
+      "proxyRefused": "代理服务器拒绝连接",
+      "proxyUdpUnsupported": "代理服务器不支持 UDP",
+      "dnsLogEnabled": "日志已开启",
+      "dnsQuerying": "正在查询",
+      "dnsResponded": "已响应",
+      "dnsTruncated": "响应已截断",
+      "dnsResponseFailed": "响应失败",
+      "dnsForwardFailed": "转发失败",
+      "dnsQueryFailed": "查询失败",
+      "dnsTimeout": "查询超时",
+      "systemStarted": "已开启",
+      "systemStopped": "已关闭",
+      "rulesUpdated": "规则已更新",
+      "excludeRulesUpdateFailed": "排除规则更新失败",
+      "routeUpdateFailed": "路由更新失败",
+      "networkCongestion": "网络拥塞"
+    },
+    "resultTexts": {
+      "dnsMalformedResponse": "响应格式异常",
+      "dnsFormatError": "格式错误",
+      "dnsServerFailure": "服务器故障",
+      "dnsNxDomain": "域名不存在",
+      "dnsNotImplemented": "不支持的查询",
+      "dnsRefused": "查询被拒绝",
+      "dnsErrorCode": "DNS 错误（代码 {{code}}）",
+      "dnsNoRecords": "无解析记录",
+      "dnsUnparsedRecords": "未解析的记录",
+      "droppedPackets": "丢包 {{count}}"
+    },
+    "contextMenu": {
+      "copyTarget": "复制目标",
+      "copyIp": "复制 IP 地址",
+      "copyResult": "复制结果",
+      "searchApp": "搜索此应用",
+      "searchTarget": "搜索此目标"
+    }
+  },
+  "events": {
+    "ariaLabel": "运行事件",
+    "fallbackLabel": "运行事件",
+    "markersUnsupported": "当前后台暂不支持运行事件标记。",
+    "markersUnavailable": "运行事件标记暂不可用。",
+    "loadFailed": "运行事件读取失败",
+    "periodAria": "事件时段",
+    "filterEvents": "筛选事件",
+    "filteredSuffix": " · 已筛选",
+    "latest": "查看最新",
+    "intro": "查看服务启停、代理开关、配置变更、网络变化及记录中断。",
+    "filterDialog": {
+      "title": "筛选事件",
+      "description": "按事件类型和来源筛选记录。",
+      "kindLabel": "事件类型",
+      "allKinds": "全部类型",
+      "sourceLabel": "来源",
+      "allSources": "全部来源"
+    },
+    "alerts": {
+      "storageError": "运行事件保存异常，近期记录可能缺失。",
+      "dropped": "运行事件累计丢失 {{count}} 条，当前记录不完整。"
+    },
+    "empty": {
+      "noMatch": "该时段暂无符合条件的事件。",
+      "unavailable": "运行事件暂不可用。",
+      "loading": "正在读取运行事件…"
+    },
+    "older": "更早记录",
+    "footerRange": "查询范围：{{since}} — {{until}}",
+    "footerAvailableSince": " · 已保存事件始于 {{time}}",
+    "retention": "记录保留 7 天，最多 20,000 条。异常中断的实际发生时间可能无法确定；可在数据管理中清除。",
+    "kinds": {
+      "backendStarted": "后台启动",
+      "backendStopped": "后台正常停止",
+      "backendInterrupted": "上次后台异常中断",
+      "proxyEnabled": "代理开启",
+      "proxyDisabled": "代理关闭",
+      "proxyStopped": "代理意外停止",
+      "configChanged": "配置更新",
+      "groupChanged": "代理组成员变更",
+      "checksEnabled": "定时检测开启",
+      "checksDisabled": "定时检测关闭",
+      "checksPaused": "定时检测暂停",
+      "checksResumed": "定时检测恢复",
+      "networkChanged": "网络上下文变化",
+      "networkContextLost": "网络上下文不可用",
+      "networkContextRestored": "网络上下文恢复",
+      "observationGap": "观察中断",
+      "clockChanged": "时间基准变化",
+      "storageFailed": "存储异常",
+      "storageRecovered": "存储恢复",
+      "recordsLost": "记录丢失"
+    },
+    "sources": {
+      "backend": "后台服务",
+      "network": "网络",
+      "quality": "代理质量",
+      "applicationUsage": "用量统计",
+      "ruleUsage": "规则统计",
+      "dnsQuality": "DNS 质量",
+      "dnsCache": "DNS 缓存",
+      "dnsRecords": "DNS 记录",
+      "history": "连接历史",
+      "linkChecks": "链路检测",
+      "events": "运行事件"
+    },
+    "details": {
+      "proxyGroupFallback": "代理组",
+      "noAvailableMember": "无可用成员",
+      "groupChanged": "{{subject}}：{{previous}} → {{current}}",
+      "recordsLost_other": "新增丢失 {{count}} 条记录",
+      "backendInterruptedUnknown": "上次运行未确认正常结束，中断时间不明。",
+      "backendInterruptedSince": "上次确认运行：{{time}}；实际中断时间不明。",
+      "observationGapUnknown": "该时段缺少连续观察。",
+      "observationGapSince": "上次观察：{{time}}；可能涉及运行暂停、休眠或系统时间变化。",
+      "clockChanged": "观察到时间间隔不一致，可能涉及休眠或系统时间调整。",
+      "networkContextLost": "暂时无法读取网络上下文，不据此判定断网。",
+      "configChanged": "配置版本 {{revision}}"
+    }
+  },
+  "runtimeLogs": {
+    "title": "运行日志",
+    "levelLabel": "日志等级",
+    "levels": {
+      "off": "关闭",
+      "error": "错误",
+      "warn": "警告",
+      "info": "信息",
+      "debug": "调试",
+      "trace": "跟踪"
+    },
+    "settingsDescription": "默认仅记录错误；所选等级包含更严重的日志。修改即时生效，重启后保留。日志按容量自动轮转，最多保留 {{maxMiB}} MiB。",
+    "droppedLines": "日志繁忙，已有 {{count}} 条记录未保存。",
+    "writeError": "日志保存失败：{{error}}",
+    "exportCurrent": "导出当前内容",
+    "viewerDescription": "最近保存的运行日志，最多显示 256 KiB。",
+    "empty": "暂无运行日志"
+  }
+}

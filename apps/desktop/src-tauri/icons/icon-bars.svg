@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" fill="none">
+  <title>Cage</title>
+  <rect x="6.25" y="6.25" width="51.5" height="51.5" rx="11.6" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.75"/>
+  <g fill="#141720">
+    <rect x="17.1" y="17.0" width="5.8" height="30.0" rx="1.75"/>
+    <rect x="29.1" y="17.0" width="5.8" height="30.0" rx="1.75"/>
+    <rect x="41.1" y="17.0" width="5.8" height="30.0" rx="1.75"/>
+  </g>
+</svg>

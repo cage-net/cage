@@ -1,0 +1,998 @@
+[
+  {
+    "code": "AF",
+    "englishName": "Afghanistan"
+  },
+  {
+    "code": "AX",
+    "englishName": "Aland Islands"
+  },
+  {
+    "code": "AL",
+    "englishName": "Albania"
+  },
+  {
+    "code": "DZ",
+    "englishName": "Algeria"
+  },
+  {
+    "code": "AS",
+    "englishName": "American Samoa"
+  },
+  {
+    "code": "AD",
+    "englishName": "Andorra"
+  },
+  {
+    "code": "AO",
+    "englishName": "Angola"
+  },
+  {
+    "code": "AI",
+    "englishName": "Anguilla"
+  },
+  {
+    "code": "AQ",
+    "englishName": "Antarctica"
+  },
+  {
+    "code": "AG",
+    "englishName": "Antigua and Barbuda"
+  },
+  {
+    "code": "AR",
+    "englishName": "Argentina"
+  },
+  {
+    "code": "AM",
+    "englishName": "Armenia"
+  },
+  {
+    "code": "AW",
+    "englishName": "Aruba"
+  },
+  {
+    "code": "AU",
+    "englishName": "Australia"
+  },
+  {
+    "code": "AT",
+    "englishName": "Austria"
+  },
+  {
+    "code": "AZ",
+    "englishName": "Azerbaijan"
+  },
+  {
+    "code": "BS",
+    "englishName": "Bahamas"
+  },
+  {
+    "code": "BH",
+    "englishName": "Bahrain"
+  },
+  {
+    "code": "BD",
+    "englishName": "Bangladesh"
+  },
+  {
+    "code": "BB",
+    "englishName": "Barbados"
+  },
+  {
+    "code": "BY",
+    "englishName": "Belarus"
+  },
+  {
+    "code": "BE",
+    "englishName": "Belgium"
+  },
+  {
+    "code": "BZ",
+    "englishName": "Belize"
+  },
+  {
+    "code": "BJ",
+    "englishName": "Benin"
+  },
+  {
+    "code": "BM",
+    "englishName": "Bermuda"
+  },
+  {
+    "code": "BT",
+    "englishName": "Bhutan"
+  },
+  {
+    "code": "BO",
+    "englishName": "Bolivia"
+  },
+  {
+    "code": "BQ",
+    "englishName": "Bonaire, Sint Eustatius and Saba"
+  },
+  {
+    "code": "BA",
+    "englishName": "Bosnia and Herzegovina"
+  },
+  {
+    "code": "BW",
+    "englishName": "Botswana"
+  },
+  {
+    "code": "BV",
+    "englishName": "Bouvet Island"
+  },
+  {
+    "code": "BR",
+    "englishName": "Brazil"
+  },
+  {
+    "code": "IO",
+    "englishName": "British Indian Ocean Territory"
+  },
+  {
+    "code": "BN",
+    "englishName": "Brunei Darussalam"
+  },
+  {
+    "code": "BG",
+    "englishName": "Bulgaria"
+  },
+  {
+    "code": "BF",
+    "englishName": "Burkina Faso"
+  },
+  {
+    "code": "BI",
+    "englishName": "Burundi"
+  },
+  {
+    "code": "CV",
+    "englishName": "Cabo Verde"
+  },
+  {
+    "code": "KH",
+    "englishName": "Cambodia"
+  },
+  {
+    "code": "CM",
+    "englishName": "Cameroon"
+  },
+  {
+    "code": "CA",
+    "englishName": "Canada"
+  },
+  {
+    "code": "KY",
+    "englishName": "Cayman Islands"
+  },
+  {
+    "code": "CF",
+    "englishName": "Central African Republic"
+  },
+  {
+    "code": "TD",
+    "englishName": "Chad"
+  },
+  {
+    "code": "CL",
+    "englishName": "Chile"
+  },
+  {
+    "code": "CN",
+    "englishName": "China"
+  },
+  {
+    "code": "CX",
+    "englishName": "Christmas Island"
+  },
+  {
+    "code": "CC",
+    "englishName": "Cocos (Keeling) Islands"
+  },
+  {
+    "code": "CO",
+    "englishName": "Colombia"
+  },
+  {
+    "code": "KM",
+    "englishName": "Comoros"
+  },
+  {
+    "code": "CK",
+    "englishName": "Cook Islands"
+  },
+  {
+    "code": "CR",
+    "englishName": "Costa Rica"
+  },
+  {
+    "code": "HR",
+    "englishName": "Croatia"
+  },
+  {
+    "code": "CU",
+    "englishName": "Cuba"
+  },
+  {
+    "code": "CW",
+    "englishName": "Curaçao"
+  },
+  {
+    "code": "CY",
+    "englishName": "Cyprus"
+  },
+  {
+    "code": "CZ",
+    "englishName": "Czech Republic"
+  },
+  {
+    "code": "CI",
+    "englishName": "Côte d'Ivoire"
+  },
+  {
+    "code": "CD",
+    "englishName": "Democratic Republic of the Congo"
+  },
+  {
+    "code": "DK",
+    "englishName": "Denmark"
+  },
+  {
+    "code": "DJ",
+    "englishName": "Djibouti"
+  },
+  {
+    "code": "DM",
+    "englishName": "Dominica"
+  },
+  {
+    "code": "DO",
+    "englishName": "Dominican Republic"
+  },
+  {
+    "code": "EC",
+    "englishName": "Ecuador"
+  },
+  {
+    "code": "EG",
+    "englishName": "Egypt"
+  },
+  {
+    "code": "SV",
+    "englishName": "El Salvador"
+  },
+  {
+    "code": "GQ",
+    "englishName": "Equatorial Guinea"
+  },
+  {
+    "code": "ER",
+    "englishName": "Eritrea"
+  },
+  {
+    "code": "EE",
+    "englishName": "Estonia"
+  },
+  {
+    "code": "SZ",
+    "englishName": "Eswatini"
+  },
+  {
+    "code": "ET",
+    "englishName": "Ethiopia"
+  },
+  {
+    "code": "FK",
+    "englishName": "Falkland Islands"
+  },
+  {
+    "code": "FO",
+    "englishName": "Faroe Islands"
+  },
+  {
+    "code": "FM",
+    "englishName": "Federated States of Micronesia"
+  },
+  {
+    "code": "FJ",
+    "englishName": "Fiji"
+  },
+  {
+    "code": "FI",
+    "englishName": "Finland"
+  },
+  {
+    "code": "FR",
+    "englishName": "France"
+  },
+  {
+    "code": "GF",
+    "englishName": "French Guiana"
+  },
+  {
+    "code": "PF",
+    "englishName": "French Polynesia"
+  },
+  {
+    "code": "TF",
+    "englishName": "French Southern Territories"
+  },
+  {
+    "code": "GA",
+    "englishName": "Gabon"
+  },
+  {
+    "code": "GM",
+    "englishName": "Gambia"
+  },
+  {
+    "code": "GE",
+    "englishName": "Georgia"
+  },
+  {
+    "code": "DE",
+    "englishName": "Germany"
+  },
+  {
+    "code": "GH",
+    "englishName": "Ghana"
+  },
+  {
+    "code": "GI",
+    "englishName": "Gibraltar"
+  },
+  {
+    "code": "GR",
+    "englishName": "Greece"
+  },
+  {
+    "code": "GL",
+    "englishName": "Greenland"
+  },
+  {
+    "code": "GD",
+    "englishName": "Grenada"
+  },
+  {
+    "code": "GP",
+    "englishName": "Guadeloupe"
+  },
+  {
+    "code": "GU",
+    "englishName": "Guam"
+  },
+  {
+    "code": "GT",
+    "englishName": "Guatemala"
+  },
+  {
+    "code": "GG",
+    "englishName": "Guernsey"
+  },
+  {
+    "code": "GN",
+    "englishName": "Guinea"
+  },
+  {
+    "code": "GW",
+    "englishName": "Guinea-Bissau"
+  },
+  {
+    "code": "GY",
+    "englishName": "Guyana"
+  },
+  {
+    "code": "HT",
+    "englishName": "Haiti"
+  },
+  {
+    "code": "HM",
+    "englishName": "Heard Island and McDonald Islands"
+  },
+  {
+    "code": "VA",
+    "englishName": "Holy See"
+  },
+  {
+    "code": "HN",
+    "englishName": "Honduras"
+  },
+  {
+    "code": "HK",
+    "englishName": "Hong Kong"
+  },
+  {
+    "code": "HU",
+    "englishName": "Hungary"
+  },
+  {
+    "code": "IS",
+    "englishName": "Iceland"
+  },
+  {
+    "code": "IN",
+    "englishName": "India"
+  },
+  {
+    "code": "ID",
+    "englishName": "Indonesia"
+  },
+  {
+    "code": "IR",
+    "englishName": "Iran"
+  },
+  {
+    "code": "IQ",
+    "englishName": "Iraq"
+  },
+  {
+    "code": "IE",
+    "englishName": "Ireland"
+  },
+  {
+    "code": "IM",
+    "englishName": "Isle of Man"
+  },
+  {
+    "code": "IL",
+    "englishName": "Israel"
+  },
+  {
+    "code": "IT",
+    "englishName": "Italy"
+  },
+  {
+    "code": "JM",
+    "englishName": "Jamaica"
+  },
+  {
+    "code": "JP",
+    "englishName": "Japan"
+  },
+  {
+    "code": "JE",
+    "englishName": "Jersey"
+  },
+  {
+    "code": "JO",
+    "englishName": "Jordan"
+  },
+  {
+    "code": "KZ",
+    "englishName": "Kazakhstan"
+  },
+  {
+    "code": "KE",
+    "englishName": "Kenya"
+  },
+  {
+    "code": "KI",
+    "englishName": "Kiribati"
+  },
+  {
+    "code": "KW",
+    "englishName": "Kuwait"
+  },
+  {
+    "code": "KG",
+    "englishName": "Kyrgyzstan"
+  },
+  {
+    "code": "LA",
+    "englishName": "Laos"
+  },
+  {
+    "code": "LV",
+    "englishName": "Latvia"
+  },
+  {
+    "code": "LB",
+    "englishName": "Lebanon"
+  },
+  {
+    "code": "LS",
+    "englishName": "Lesotho"
+  },
+  {
+    "code": "LR",
+    "englishName": "Liberia"
+  },
+  {
+    "code": "LY",
+    "englishName": "Libya"
+  },
+  {
+    "code": "LI",
+    "englishName": "Liechtenstein"
+  },
+  {
+    "code": "LT",
+    "englishName": "Lithuania"
+  },
+  {
+    "code": "LU",
+    "englishName": "Luxembourg"
+  },
+  {
+    "code": "MO",
+    "englishName": "Macau"
+  },
+  {
+    "code": "MG",
+    "englishName": "Madagascar"
+  },
+  {
+    "code": "MW",
+    "englishName": "Malawi"
+  },
+  {
+    "code": "MY",
+    "englishName": "Malaysia"
+  },
+  {
+    "code": "MV",
+    "englishName": "Maldives"
+  },
+  {
+    "code": "ML",
+    "englishName": "Mali"
+  },
+  {
+    "code": "MT",
+    "englishName": "Malta"
+  },
+  {
+    "code": "MH",
+    "englishName": "Marshall Islands"
+  },
+  {
+    "code": "MQ",
+    "englishName": "Martinique"
+  },
+  {
+    "code": "MR",
+    "englishName": "Mauritania"
+  },
+  {
+    "code": "MU",
+    "englishName": "Mauritius"
+  },
+  {
+    "code": "YT",
+    "englishName": "Mayotte"
+  },
+  {
+    "code": "MX",
+    "englishName": "Mexico"
+  },
+  {
+    "code": "MD",
+    "englishName": "Moldova"
+  },
+  {
+    "code": "MC",
+    "englishName": "Monaco"
+  },
+  {
+    "code": "MN",
+    "englishName": "Mongolia"
+  },
+  {
+    "code": "ME",
+    "englishName": "Montenegro"
+  },
+  {
+    "code": "MS",
+    "englishName": "Montserrat"
+  },
+  {
+    "code": "MA",
+    "englishName": "Morocco"
+  },
+  {
+    "code": "MZ",
+    "englishName": "Mozambique"
+  },
+  {
+    "code": "MM",
+    "englishName": "Myanmar"
+  },
+  {
+    "code": "NA",
+    "englishName": "Namibia"
+  },
+  {
+    "code": "NR",
+    "englishName": "Nauru"
+  },
+  {
+    "code": "NP",
+    "englishName": "Nepal"
+  },
+  {
+    "code": "NL",
+    "englishName": "Netherlands"
+  },
+  {
+    "code": "NC",
+    "englishName": "New Caledonia"
+  },
+  {
+    "code": "NZ",
+    "englishName": "New Zealand"
+  },
+  {
+    "code": "NI",
+    "englishName": "Nicaragua"
+  },
+  {
+    "code": "NE",
+    "englishName": "Niger"
+  },
+  {
+    "code": "NG",
+    "englishName": "Nigeria"
+  },
+  {
+    "code": "NU",
+    "englishName": "Niue"
+  },
+  {
+    "code": "NF",
+    "englishName": "Norfolk Island"
+  },
+  {
+    "code": "KP",
+    "englishName": "North Korea"
+  },
+  {
+    "code": "MK",
+    "englishName": "North Macedonia"
+  },
+  {
+    "code": "MP",
+    "englishName": "Northern Mariana Islands"
+  },
+  {
+    "code": "NO",
+    "englishName": "Norway"
+  },
+  {
+    "code": "OM",
+    "englishName": "Oman"
+  },
+  {
+    "code": "PK",
+    "englishName": "Pakistan"
+  },
+  {
+    "code": "PW",
+    "englishName": "Palau"
+  },
+  {
+    "code": "PA",
+    "englishName": "Panama"
+  },
+  {
+    "code": "PG",
+    "englishName": "Papua New Guinea"
+  },
+  {
+    "code": "PY",
+    "englishName": "Paraguay"
+  },
+  {
+    "code": "PE",
+    "englishName": "Peru"
+  },
+  {
+    "code": "PH",
+    "englishName": "Philippines"
+  },
+  {
+    "code": "PN",
+    "englishName": "Pitcairn"
+  },
+  {
+    "code": "PL",
+    "englishName": "Poland"
+  },
+  {
+    "code": "PT",
+    "englishName": "Portugal"
+  },
+  {
+    "code": "PR",
+    "englishName": "Puerto Rico"
+  },
+  {
+    "code": "QA",
+    "englishName": "Qatar"
+  },
+  {
+    "code": "CG",
+    "englishName": "Republic of the Congo"
+  },
+  {
+    "code": "RO",
+    "englishName": "Romania"
+  },
+  {
+    "code": "RU",
+    "englishName": "Russia"
+  },
+  {
+    "code": "RW",
+    "englishName": "Rwanda"
+  },
+  {
+    "code": "RE",
+    "englishName": "Réunion"
+  },
+  {
+    "code": "BL",
+    "englishName": "Saint Barthélemy"
+  },
+  {
+    "code": "SH",
+    "englishName": "Saint Helena, Ascension and Tristan da Cunha"
+  },
+  {
+    "code": "KN",
+    "englishName": "Saint Kitts and Nevis"
+  },
+  {
+    "code": "LC",
+    "englishName": "Saint Lucia"
+  },
+  {
+    "code": "MF",
+    "englishName": "Saint Martin"
+  },
+  {
+    "code": "PM",
+    "englishName": "Saint Pierre and Miquelon"
+  },
+  {
+    "code": "VC",
+    "englishName": "Saint Vincent and the Grenadines"
+  },
+  {
+    "code": "WS",
+    "englishName": "Samoa"
+  },
+  {
+    "code": "SM",
+    "englishName": "San Marino"
+  },
+  {
+    "code": "ST",
+    "englishName": "Sao Tome and Principe"
+  },
+  {
+    "code": "SA",
+    "englishName": "Saudi Arabia"
+  },
+  {
+    "code": "SN",
+    "englishName": "Senegal"
+  },
+  {
+    "code": "RS",
+    "englishName": "Serbia"
+  },
+  {
+    "code": "SC",
+    "englishName": "Seychelles"
+  },
+  {
+    "code": "SL",
+    "englishName": "Sierra Leone"
+  },
+  {
+    "code": "SG",
+    "englishName": "Singapore"
+  },
+  {
+    "code": "SX",
+    "englishName": "Sint Maarten"
+  },
+  {
+    "code": "SK",
+    "englishName": "Slovakia"
+  },
+  {
+    "code": "SI",
+    "englishName": "Slovenia"
+  },
+  {
+    "code": "SB",
+    "englishName": "Solomon Islands"
+  },
+  {
+    "code": "SO",
+    "englishName": "Somalia"
+  },
+  {
+    "code": "ZA",
+    "englishName": "South Africa"
+  },
+  {
+    "code": "GS",
+    "englishName": "South Georgia and the South Sandwich Islands"
+  },
+  {
+    "code": "KR",
+    "englishName": "South Korea"
+  },
+  {
+    "code": "SS",
+    "englishName": "South Sudan"
+  },
+  {
+    "code": "ES",
+    "englishName": "Spain"
+  },
+  {
+    "code": "LK",
+    "englishName": "Sri Lanka"
+  },
+  {
+    "code": "PS",
+    "englishName": "State of Palestine"
+  },
+  {
+    "code": "SD",
+    "englishName": "Sudan"
+  },
+  {
+    "code": "SR",
+    "englishName": "Suriname"
+  },
+  {
+    "code": "SJ",
+    "englishName": "Svalbard and Jan Mayen"
+  },
+  {
+    "code": "SE",
+    "englishName": "Sweden"
+  },
+  {
+    "code": "CH",
+    "englishName": "Switzerland"
+  },
+  {
+    "code": "SY",
+    "englishName": "Syria"
+  },
+  {
+    "code": "TW",
+    "englishName": "Taiwan"
+  },
+  {
+    "code": "TJ",
+    "englishName": "Tajikistan"
+  },
+  {
+    "code": "TZ",
+    "englishName": "Tanzania"
+  },
+  {
+    "code": "TH",
+    "englishName": "Thailand"
+  },
+  {
+    "code": "TL",
+    "englishName": "Timor-Leste"
+  },
+  {
+    "code": "TG",
+    "englishName": "Togo"
+  },
+  {
+    "code": "TK",
+    "englishName": "Tokelau"
+  },
+  {
+    "code": "TO",
+    "englishName": "Tonga"
+  },
+  {
+    "code": "TT",
+    "englishName": "Trinidad and Tobago"
+  },
+  {
+    "code": "TN",
+    "englishName": "Tunisia"
+  },
+  {
+    "code": "TM",
+    "englishName": "Turkmenistan"
+  },
+  {
+    "code": "TC",
+    "englishName": "Turks and Caicos Islands"
+  },
+  {
+    "code": "TV",
+    "englishName": "Tuvalu"
+  },
+  {
+    "code": "TR",
+    "englishName": "Türkiye"
+  },
+  {
+    "code": "UG",
+    "englishName": "Uganda"
+  },
+  {
+    "code": "UA",
+    "englishName": "Ukraine"
+  },
+  {
+    "code": "AE",
+    "englishName": "United Arab Emirates"
+  },
+  {
+    "code": "GB",
+    "englishName": "United Kingdom"
+  },
+  {
+    "code": "UM",
+    "englishName": "United States Minor Outlying Islands"
+  },
+  {
+    "code": "US",
+    "englishName": "United States of America"
+  },
+  {
+    "code": "UY",
+    "englishName": "Uruguay"
+  },
+  {
+    "code": "UZ",
+    "englishName": "Uzbekistan"
+  },
+  {
+    "code": "VU",
+    "englishName": "Vanuatu"
+  },
+  {
+    "code": "VE",
+    "englishName": "Venezuela"
+  },
+  {
+    "code": "VN",
+    "englishName": "Vietnam"
+  },
+  {
+    "code": "VG",
+    "englishName": "Virgin Islands (British)"
+  },
+  {
+    "code": "VI",
+    "englishName": "Virgin Islands (U.S.)"
+  },
+  {
+    "code": "WF",
+    "englishName": "Wallis and Futuna"
+  },
+  {
+    "code": "EH",
+    "englishName": "Western Sahara"
+  },
+  {
+    "code": "YE",
+    "englishName": "Yemen"
+  },
+  {
+    "code": "ZM",
+    "englishName": "Zambia"
+  },
+  {
+    "code": "ZW",
+    "englishName": "Zimbabwe"
+  }
+]

@@ -1,0 +1,45 @@
+# Version control and CI metadata
+.git
+**/.gitignore
+.gitattributes
+.github/
+
+# Rust, build, and local output directories
+target/
+build/
+output/
+.local/
+apps/desktop/src-tauri/runtime/
+
+# Frontend dependencies and build artifacts
+**/node_modules/
+**/dist/
+**/dist-web/
+**/dist-ssr/
+
+# Logs, caches, and editor/OS files
+**/*.log
+**/*.sw?
+**/*~
+**/.DS_Store
+**/.vscode/
+**/.idea/
+**/__pycache__/
+
+# Local environment files and signing credentials / certificates
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/*.local
+**/*.key
+**/*.pem
+**/*.p8
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.mobileprovision
+**/*.provisionprofile
+**/*.cer
+**/*.crt

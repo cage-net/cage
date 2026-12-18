@@ -1,0 +1,234 @@
+{
+  "pageTitle": {
+    "overview": "运行概览",
+    "connections": "连接查看器",
+    "routes": "路由地图",
+    "http-records": "HTTP 抓包",
+    "quality": "质量报告",
+    "usage": "用量统计",
+    "logs": "事件日志",
+    "flows": "事件日志",
+    "profiles": "配置",
+    "proxies": "代理管理",
+    "providers": "订阅",
+    "inbounds": "入站",
+    "dns": "DNS",
+    "scripts": "脚本",
+    "rules": "规则策略",
+    "topology": "分流拓扑",
+    "settings": "设置",
+    "tweak": "调优",
+    "config": "配置文件",
+    "system": "系统",
+    "diagnostics": "网络诊断",
+    "tls-capture": "TLS 解密",
+    "nearby-devices": "附近设备"
+  },
+  "loadingConfig": "正在读取当前配置…",
+  "profile": {
+    "localCopySuffix": "本地副本",
+    "readOnlyBanner": "当前配置「{{name}}」为只读，无法直接修改。",
+    "duplicateAsLocal": "复制为本地配置",
+    "duplicating": "正在复制…"
+  },
+  "errors": {
+    "configUpdating": "配置正在更新，请稍后重试",
+    "readConfigRetrying": "无法读取当前配置，正在重试",
+    "readDnsStatus": "无法读取 DNS 日志状态",
+    "enableProxyFailed": "无法开启代理，请检查系统设置",
+    "disableProxyFailed": "无法关闭代理，请重试",
+    "configNotReady": "当前配置尚未读取完成",
+    "readingConfig": "正在读取配置，请稍后重试",
+    "cannotManageLocalProfiles": "无法管理本机配置",
+    "profileNotFound": "找不到配置",
+    "profileSyncing": "配置正在同步，请稍后重试",
+    "missingSyncCredentials": "请填写 GitHub 令牌",
+    "invalidProxyConfig": "代理配置无效",
+    "switchProfileFailed": "无法切换配置",
+    "invalidRuleConfig": "规则配置无效",
+    "invalidConfig": "配置无效",
+    "duplicateProfileFailed": "无法复制配置"
+  },
+  "httpRecords": {
+    "tabsAria": "HTTP 抓包视图",
+    "tabs": {
+      "records": "抓包记录",
+      "settings": "TLS 解密",
+      "certificate": "根证书"
+    }
+  },
+  "login": {
+    "title": "Cage 管理登录",
+    "reconnectTitle": "重新接入远程后台",
+    "httpsRequired": "请通过 HTTPS 地址访问管理页面。",
+    "insecureLanHttp": "当前使用内网 HTTP，登录信息不会加密。",
+    "password": "管理密码",
+    "verifying": "正在验证…",
+    "reauthorize": "重新授权",
+    "signIn": "登录",
+    "passwordNotConfigured": "请先在受管理设备上设置管理密码。",
+    "connecting": "正在连接后台…",
+    "deviceAuthExpired": "设备授权已失效，请重新输入管理密码。",
+    "cookieRequired": "无法建立登录会话，请检查浏览器是否允许本站使用 Cookie。"
+  },
+  "sidebar": {
+    "groups": {
+      "runtime": "运行",
+      "routing": "配置与策略",
+      "system": "系统"
+    },
+    "nav": {
+      "overview": "运行概览",
+      "connections": "连接查看器",
+      "http-records": "HTTP 抓包",
+      "topology": "分流拓扑",
+      "quality": "质量报告",
+      "usage": "用量统计",
+      "logs": "事件日志",
+      "profiles": "配置",
+      "proxies": "代理",
+      "rules": "规则",
+      "dns": "DNS",
+      "inbounds": "入站",
+      "diagnostics": "网络诊断",
+      "settings": "设置"
+    },
+    "proxy": "代理",
+    "proxyActive": "代理已开启",
+    "expand": "展开侧边栏",
+    "collapse": "折叠侧边栏",
+    "filterByApp": "按应用筛选",
+    "unhealthyNodes_other": "{{count}} 个代理节点异常",
+    "moreUnhealthyNodes_other": "另有 {{count}} 个异常节点",
+    "captureMode": {
+      "transparent": "透明代理",
+      "vpn": "VPN",
+      "tun": "虚拟网卡",
+      "systemProxy": "系统代理",
+      "listeners": "代理入站"
+    }
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原"
+  },
+  "backendSwitcher": {
+    "triggerAria": "切换后台，当前 {{name}}",
+    "currentAria": "当前后台",
+    "add": "添加远程后台",
+    "removeCurrent": "移除当前后台",
+    "addTitle": "添加远程后台",
+    "removeTitle": "移除远程后台",
+    "address": "管理地址",
+    "removeDescription": "移除「{{name}}」后，再次接入时需要输入管理密码。"
+  },
+  "profileSwitcher": {
+    "triggerAria": "切换配置，当前 {{name}}",
+    "currentAria": "当前配置",
+    "manage": "管理配置"
+  },
+  "nearbyDevices": {
+    "desktopOnly": "请使用桌面应用查看附近设备",
+    "searching": "正在查找附近设备…",
+    "unavailable": "暂时无法发现附近设备",
+    "empty": "未发现附近设备"
+  },
+  "routes": {
+    "focused": "已聚焦 · {{label}}",
+    "clearFocus": "取消聚焦",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "resetView": "重置视角",
+    "canvasGlobeAria": "路由地球",
+    "canvasFlatAria": "路由平面地图"
+  },
+  "overview": {
+    "mapStyleAria": "地图样式",
+    "mapView": {
+      "flat": "平面",
+      "globe": "地球"
+    },
+    "recheck": "重新检查",
+    "listSeparator": "、",
+    "regionListMore": "{{items}} 等 {{count}} 个地区",
+    "nodeListMore": "{{items}} 等 {{count}} 个节点",
+    "unknownRegion": "未知地区",
+    "selectedApp": "已选应用",
+    "other": "其他",
+    "defaultPolicy": "默认策略",
+    "metrics": {
+      "total": "累计 <value/>",
+      "activeConnections": "活动连接",
+      "proxyDirect": "代理 {{proxied}} · 直连 {{direct}}",
+      "totalProxied": "累计代理 <count/> 次",
+      "targetRegions": "目标地区",
+      "regionListShortMore": "{{items}} 等",
+      "unlocatedShort_other": "另有 {{count}} 个连接未知",
+      "noRegions": "暂无目标地区",
+      "currentSpeed": "当前速率",
+      "activeTraffic": "活动流量 <value/>",
+      "noLiveTraffic": "暂无实时流量",
+      "nodesInUse": "使用节点",
+      "primaryNode": "主力 {{name}}",
+      "primaryNodeWithDirect": "主力 {{name}} · 含直连",
+      "directOnly": "仅直连链路",
+      "noNodesInUse": "暂无使用节点"
+    },
+    "rateChart": {
+      "ariaLabel": "速率走势",
+      "now": "当前",
+      "secondsAgo": "{{count}} 秒前",
+      "last5m": "近 5 分钟",
+      "focusSpeed": "上传 {{upload}} · 下载 {{download}}",
+      "peak": "峰值",
+      "runtimeMarkersAria": "流量时段的运行事件标记"
+    },
+    "panels": {
+      "proxies": "代理",
+      "nodes": "节点",
+      "totalTraffic": "累计流量",
+      "currentSpeed": "当前速率",
+      "activeTraffic": "活动流量",
+      "noTraffic": "暂无流量",
+      "ruleHits": "规则命中",
+      "totalHits": "累计 <count/> 次",
+      "noRecords": "暂无记录",
+      "targetRegions": "目标地区",
+      "regionCount_other": "{{count}} 个地区",
+      "noLocatedRegions": "暂无已识别地区",
+      "unlocatedDetail_other": "另有 {{count}} 个连接的目标地区未知",
+      "appTraffic": "应用流量",
+      "activeApps": "活跃应用",
+      "appCount_other": "{{count}} 个应用",
+      "noLocatedNodes": "暂无可定位节点",
+      "noActiveApps": "暂无活跃应用",
+      "noActiveConnections": "暂无活动连接",
+      "emptyRoutesHint": "有连接活动时将自动展示节点、目标地区与活跃应用"
+    },
+    "rows": {
+      "connections_other": "{{count}} 个连接",
+      "activeConnections_other": "{{count}} 个活动连接",
+      "outboundDetailSpeed": "{{connections}} · {{bytes}} · {{regions}}",
+      "outboundDetail": "{{connections}} · {{regions}}",
+      "regionDetail": "{{connections}} · 经 {{nodes}}",
+      "viaNodes": "经 {{nodes}}",
+      "collapseNodes": "收起部分节点",
+      "expandNodes_other": "展开其余 {{count}} 个节点",
+      "collapseRegions": "收起部分地区",
+      "expandRegions_other": "展开其余 {{count}} 个地区",
+      "collapseApps": "收起部分应用",
+      "expandApps_other": "展开其余 {{count}} 个应用"
+    },
+    "legend": {
+      "proxyNode": "代理节点",
+      "targetRegion": "目标地区"
+    },
+    "tooltip": {
+      "localSummary": "{{connections}} · 代理 {{proxied}} · 直连 {{direct}}",
+      "localTraffic": "{{speed}} · 活动流量 {{bytes}}",
+      "nodeSummary": "{{connections}} · {{speed}} · {{bytes}}",
+      "flowSummary": "{{name}} · {{connections}} · {{traffic}}"
+    }
+  }
+}

@@ -1,0 +1,214 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		52EF08559EAF48A710579DAA /* ProxyControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D4FF305A7D0502921E6335 /* ProxyControl.swift */; };
+		86CA05380D49BD76AF7D0F7F /* ProxyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F307026930420C0BCE8305EB /* ProxyWidget.swift */; };
+		A0614E75B95BADB170F38164 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC9C1C5EE82560719845AC5B /* Assets.xcassets */; };
+		B4C8E1920F3A4D6B8E1C2A74 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9A2F5183C6E4B709F2D1E83 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2A64FFA3A41D296FBAB8D4D5 /* CageWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CageWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		77D4FF305A7D0502921E6335 /* ProxyControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyControl.swift; sourceTree = "<group>"; };
+		BC9C1C5EE82560719845AC5B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D9A2F5183C6E4B709F2D1E83 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		F307026930420C0BCE8305EB /* ProxyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyWidget.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1879D89DA956713E42A2BEB0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2A64FFA3A41D296FBAB8D4D5 /* CageWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8EBD388A0E542D162F9CCA00 = {
+			isa = PBXGroup;
+			children = (
+				BC9C1C5EE82560719845AC5B /* Assets.xcassets */,
+				D9A2F5183C6E4B709F2D1E83 /* Localizable.xcstrings */,
+				77D4FF305A7D0502921E6335 /* ProxyControl.swift */,
+				F307026930420C0BCE8305EB /* ProxyWidget.swift */,
+				1879D89DA956713E42A2BEB0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		896B60037A2865791D7A5F87 /* CageWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57FA3C7733C956032B9C0CAE /* Build configuration list for PBXNativeTarget "CageWidget" */;
+			buildPhases = (
+				A251B30AF5FF88367093EC5F /* Sources */,
+				736305E62F454739E4C53F7C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CageWidget;
+			packageProductDependencies = (
+			);
+			productName = CageWidget;
+			productReference = 2A64FFA3A41D296FBAB8D4D5 /* CageWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		09BEC72025616956930706ED /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = CCB8C8B0C035B185678C8636 /* Build configuration list for PBXProject "CageWidget" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"zh-Hans",
+			);
+			mainGroup = 8EBD388A0E542D162F9CCA00;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1879D89DA956713E42A2BEB0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				896B60037A2865791D7A5F87 /* CageWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		736305E62F454739E4C53F7C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0614E75B95BADB170F38164 /* Assets.xcassets in Resources */,
+				B4C8E1920F3A4D6B8E1C2A74 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A251B30AF5FF88367093EC5F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				52EF08559EAF48A710579DAA /* ProxyControl.swift in Sources */,
+				86CA05380D49BD76AF7D0F7F /* ProxyWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2F6D3B5408894024C61F738E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3FD2C1ACE40212087ED8CAD6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = widget.entitlements;
+				CURRENT_PROJECT_VERSION = 0.3.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = rs.cage.desktop.widget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4226A70B3AA54466371D720E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = widget.entitlements;
+				CURRENT_PROJECT_VERSION = 0.3.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = rs.cage.desktop.widget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		6D99E28E8D71EEC541D78E16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		57FA3C7733C956032B9C0CAE /* Build configuration list for PBXNativeTarget "CageWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FD2C1ACE40212087ED8CAD6 /* Debug */,
+				4226A70B3AA54466371D720E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CCB8C8B0C035B185678C8636 /* Build configuration list for PBXProject "CageWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F6D3B5408894024C61F738E /* Debug */,
+				6D99E28E8D71EEC541D78E16 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 09BEC72025616956930706ED /* Project object */;
+}

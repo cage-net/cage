@@ -1,0 +1,109 @@
+:root {
+  --vscode-cornerRadius-small: 4px;
+  --vscode-cornerRadius-medium: 6px;
+  --vscode-cornerRadius-large: 8px;
+  --vscode-cornerRadius-xLarge: 10px;
+  --vscode-strokeThickness: 1px;
+  --vscode-shadow-lg: 0 10px 25px -5px rgb(0 0 0 / 0.14), 0 4px 10px -4px rgb(0 0 0 / 0.08);
+}
+
+.dark {
+  --vscode-shadow-lg: 0 12px 28px -4px rgb(0 0 0 / 0.45), 0 4px 12px -2px rgb(0 0 0 / 0.28);
+}
+
+.app-monaco .monaco-editor,
+.app-monaco .monaco-editor-background,
+.app-monaco .monaco-editor .margin,
+.app-monaco .monaco-editor .inputarea.ime-input {
+  background-color: transparent !important;
+}
+
+.app-monaco .monaco-editor.focused,
+.app-monaco .monaco-editor .monaco-editor-background,
+.app-monaco .monaco-editor .native-edit-context,
+.app-monaco .monaco-editor .native-edit-context:focus,
+.app-monaco .monaco-editor .ime-text-area,
+.app-monaco .monaco-editor .inputarea {
+  outline: none !important;
+}
+
+.app-monaco .context-view {
+  position: fixed !important;
+  z-index: 60;
+  font-family: var(--font-sans);
+  color: var(--popover-foreground);
+}
+
+.app-monaco .monaco-menu-container {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: 8px;
+}
+
+.app-monaco .monaco-menu {
+  padding: 4px 0;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border-color: var(--border);
+  border-radius: 8px;
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical {
+  padding: 0;
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-menu-item {
+  height: 28px;
+  margin: 0 4px;
+  border-radius: 6px;
+  color: var(--popover-foreground);
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-item.focused > .action-menu-item,
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-menu-item:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-item.disabled > .action-menu-item {
+  color: var(--muted-foreground);
+  opacity: 0.55;
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-item.disabled > .action-menu-item:hover {
+  background-color: transparent;
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-label:not(.separator) {
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 28px;
+  color: inherit;
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .keybinding {
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .action-label.separator {
+  padding: 0;
+  margin: 4px 0 !important;
+  border-bottom-color: var(--border);
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .submenu-indicator {
+  padding: 0 10px;
+  color: var(--muted-foreground);
+}
+
+.app-monaco .monaco-menu .monaco-action-bar.vertical .submenu-indicator.codicon::before {
+  margin-right: 0;
+}
+
+.app-monaco .monaco-editor .suggest-widget,
+.app-monaco .monaco-editor .monaco-hover {
+  z-index: 60;
+  font-family: var(--font-sans);
+}

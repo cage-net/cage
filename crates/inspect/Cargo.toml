@@ -1,0 +1,9 @@
+[package]
+name = "inspect"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+flow = { workspace = true }
+ring = "0.17"

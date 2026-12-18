@@ -1,0 +1,268 @@
+{
+  "actions": {
+    "add": "Add",
+    "apply": "Apply",
+    "applyChanges": "Apply Changes",
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "clearFilter": "Clear filter",
+    "clearSearch": "Clear search",
+    "close": "Close",
+    "confirm": "Confirm",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "copied": "Copied",
+    "copy": "Copy",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "done": "Done",
+    "edit": "Edit",
+    "enable": "Enable",
+    "disable": "Disable",
+    "export": "Export",
+    "import": "Import",
+    "importing": "Importing…",
+    "loading": "Loading…",
+    "next": "Next",
+    "ok": "OK",
+    "open": "Open",
+    "refresh": "Refresh",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "reset": "Reset",
+    "retry": "Retry",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "saving": "Saving…",
+    "search": "Search",
+    "select": "Select",
+    "skip": "Skip",
+    "stop": "Stop",
+    "test": "Test"
+  },
+  "status": {
+    "checking": "Checking…",
+    "unavailable": "Unavailable",
+    "disconnected": "Off",
+    "connecting": "Starting…",
+    "connected": "On",
+    "disconnecting": "Stopping…",
+    "approvalRequired": "Approval Required",
+    "error": "Error"
+  },
+  "route": {
+    "proxy": "Proxy",
+    "direct": "Direct",
+    "pass": "Pass",
+    "reject": "Reject",
+    "observed": "Observed",
+    "all": "All"
+  },
+  "routingMode": {
+    "ariaLabel": "Routing mode",
+    "outbound": "Outbound",
+    "selectOutbound": "Select outbound",
+    "outboundAria": "{{mode}} outbound",
+    "globalOutbound": "Global Outbound",
+    "directOutbound": "Direct Outbound",
+    "global": {
+      "label": "Global",
+      "description": "Route all traffic via selected outbound"
+    },
+    "rule": {
+      "label": "Rule",
+      "description": "Route traffic by rules"
+    },
+    "direct": {
+      "label": "Direct",
+      "description": "Bypass all proxies"
+    }
+  },
+  "direction": {
+    "upload": "Upload",
+    "download": "Download"
+  },
+  "labels": {
+    "all": "All",
+    "none": "None",
+    "default": "Default",
+    "systemDefault": "System Default",
+    "unspecified": "Unspecified",
+    "unselected": "Not Selected",
+    "unknown": "Unknown",
+    "local": "Local",
+    "remote": "Remote",
+    "thisDevice": "This Device",
+    "readOnly": "Read-only",
+    "editable": "Editable",
+    "lan": "LAN",
+    "lanWithCode": "LAN",
+    "noMatch": "No matching results",
+    "noOptions": "No options available",
+    "noData": "No data",
+    "noSamples": "No samples",
+    "filter": "Filter",
+    "filterPlaceholder": "Filter…",
+    "searchField": "Search {{label}}",
+    "app": "App",
+    "appIcon": "App icon",
+    "unknownApp": "Unknown App",
+    "interface": "Network Interface",
+    "selectInterface": "Select interface",
+    "interfaceDisconnected": "{{name}} ({{device}}, disconnected)",
+    "interfaceConnected": "{{name}} ({{device}})"
+  },
+  "time": {
+    "justNow": "Just now",
+    "perMinute": "by minute",
+    "perHour": "by hour",
+    "perDay": "by day",
+    "today": "Today",
+    "last7Days": "Last 7 Days",
+    "last30Days": "Last 30 Days",
+    "range1h": "1h",
+    "range24h": "24h",
+    "range7d": "7d",
+    "range30d": "30d",
+    "range1y": "1y"
+  },
+  "form": {
+    "applied": "Changes applied",
+    "saved": "Changes saved",
+    "saveFailed": "Failed to save changes"
+  },
+  "editor": {
+    "loading": "Loading editor…"
+  },
+  "table": {
+    "resizeColumn": "Resize column"
+  },
+  "country": {
+    "searchPlaceholder": "Search country or region"
+  },
+  "ip": {
+    "loading": "Looking up…",
+    "unavailable": "No attribution data",
+    "region": "Country / Region",
+    "asn": "ASN",
+    "organization": "Organization",
+    "network": "Network",
+    "resolvedDomains": "Resolved Domains",
+    "notListed": "Unlisted",
+    "moreDomains": "+{{count}} more"
+  },
+  "qr": {
+    "tooLong": "Content is too long for a QR code. Copy the link below instead.",
+    "generating": "Generating…",
+    "unavailable": "No content available."
+  },
+  "iconPicker": {
+    "label": "Icon",
+    "defaultIcon": "Default Icon",
+    "selectAria": "Select icon",
+    "searchPlaceholder": "Search icons",
+    "useDefault": "Use Default",
+    "empty": "No matching icons",
+    "icons": {
+      "film": { "label": "Streaming", "keywords": "video movie media stream" },
+      "music-2": { "label": "Music", "keywords": "audio podcast music" },
+      "gamepad-2": { "label": "Gaming", "keywords": "game console controller" },
+      "message-circle": { "label": "Social", "keywords": "chat messaging social" },
+      "briefcase-business": { "label": "Work", "keywords": "office business work" },
+      "code-xml": { "label": "Dev", "keywords": "code programming github developer" },
+      "cloud": { "label": "Cloud", "keywords": "storage sync backup cloud" },
+      "bot": { "label": "AI", "keywords": "ai bot model agent llm" },
+      "shopping-cart": { "label": "Shopping", "keywords": "ecommerce store shop" },
+      "globe": { "label": "Global", "keywords": "international internet world global" },
+      "network": { "label": "LAN", "keywords": "intranet local lan" },
+      "zap": { "label": "Low Latency", "keywords": "fast speed latency boost" },
+      "shield-ban": { "label": "Ad Block", "keywords": "adblock block filter reject" }
+    }
+  },
+  "bandwidth": {
+    "sources": {
+      "passive": "Live Traffic",
+      "speedtest": "Speed Test",
+      "history": "Historical Traffic"
+    },
+    "confident": "Sufficient samples",
+    "learning": "Learning",
+    "estimatedCompact": "Est. Bandwidth",
+    "estimatedFull": "Est. Upload / Download",
+    "currentCompact": "Current",
+    "currentFull": "Current Upload / Download",
+    "connections": "Connections {{count}}",
+    "connecting": ", connecting {{count}}",
+    "utilization": " · Load {{percent}}%",
+    "updatedAt": "Updated {{time}}"
+  },
+  "telemetry": {
+    "staleSuffix": " Showing previous results.",
+    "storageError": "Failed to persist statistics; recent data may be incomplete.",
+    "memoryOnlySentence": " Data is kept in memory for this session only.",
+    "memoryOnly": "Session memory only",
+    "dropped": "Some telemetry records were dropped; results are approximate.",
+    "interrupted": "The previous session ended unexpectedly; some recent data may be missing.",
+    "availableSince": "Saved records at this granularity are available from {{time}}.",
+    "footerRange": "Range: {{since}} – {{until}} · Aggregated {{granularity}}",
+    "footerSavedAt": " · Last saved {{time}}"
+  },
+  "trendChart": {
+    "ariaLabel": "{{label}} trend; gaps indicate missing periods"
+  },
+  "runtimeMarkers": {
+    "ariaLabel": "Runtime event markers",
+    "count_one": "{{count}} runtime event",
+    "count_other": "{{count}} runtime events",
+    "more": "+{{count}} more"
+  },
+  "netfilter": {
+    "titleInstalled": "External NetFilter2 Component",
+    "service": "Service: {{name}}",
+    "signer": "Signer: {{signer}}",
+    "replace": "Replace",
+    "needsRestartWarning": "Pending driver files require a system restart before switching.",
+    "titleReplace": "Replace External NetFilter2 Component",
+    "titleImport": "Import External NetFilter2 Component",
+    "intro": "Cage neither bundles nor downloads third-party drivers. Select a local <code1>.zip</code1> archive or folder containing <code2>nfapi.dll</code2> and <code3>netfilter2.sys</code3>. Cage verifies the version and signature and registers an isolated service <code4>{{driverName}}</code4>.",
+    "scanning": "Unpacking and verifying PE architecture, C API exports, version, and digital signature…",
+    "dropPrompt": "Release to scan this path",
+    "dragPrompt": "Drop a .zip archive or folder here",
+    "dragHint": "Automatically matches the 64-bit WFP driver with its matching C API DLL",
+    "pickZip": "Select ZIP Archive",
+    "pickFolder": "Select Folder",
+    "precheckPassed": "Local Pre-Check Passed",
+    "sourceZip": "Source: ZIP archive",
+    "sourceFolder": "Source: Local folder",
+    "driverSignature": "Driver Signature",
+    "authenticodePassed": "Verified via Windows Authenticode",
+    "cApiDll": "C API DLL",
+    "kernelDriver": "Kernel Driver",
+    "uacNotice": "Installation requests administrator privileges (UAC), copies files to a protected directory, and registers an isolated service <code1>{{driverName}}</code1> without altering any existing <code2>netfilter2</code2> service. Ensure you have a valid license for this component; evaluation builds are restricted by the vendor to testing only.",
+    "reselect": "Choose Again",
+    "installing": "Installing & Verifying…",
+    "confirmInstall": "Install Driver",
+    "installNeedsRestart": "Driver installed. Restart your computer for changes to take effect.",
+    "installReady": "External component v{{version}} is ready (service {{driverName}}).",
+    "installFailed": "Failed to install driver",
+    "removeNeedsRestart": "Driver service unregistered. Remaining files will be cleaned up after restart.",
+    "removeSuccess": "Removed external NetFilter2 component and service.",
+    "removeFailed": "Failed to remove component",
+    "scanFailed": "Unable to recognize external component",
+    "pickFailed": "Unable to open file picker"
+  },
+  "routingValidation": {
+    "routingMustBeObject": "Routing configuration must be an object",
+    "routingUnsupportedFields": "Routing configuration contains unsupported fields",
+    "modeInvalid": "Invalid routing mode",
+    "modeMustBeObject": "Mode configuration must be an object",
+    "modeUnsupportedFields": "Mode configuration contains unsupported fields",
+    "modeOutboundMustBeName": "Mode outbound must be a string name",
+    "modeDnsMustBeObject": "Mode DNS configuration must be an object",
+    "modeDnsUnsupportedFields": "Mode DNS only supports resolver settings; configure listeners, capture, and FakeIP in shared DNS settings",
+    "defaultSystemDnsName": "System"
+  },
+  "unspecified": "Unspecified",
+  "lanWithCode": "LAN"
+}

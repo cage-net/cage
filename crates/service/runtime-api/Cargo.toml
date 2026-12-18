@@ -1,0 +1,18 @@
+[package]
+name = "runtime-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dns.workspace = true
+engine.workspace = true
+outbound.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+session.workspace = true
+subscription.workspace = true
+tokio = { workspace = true, features = ["rt", "net", "io-util", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.59.0", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Threading"] }

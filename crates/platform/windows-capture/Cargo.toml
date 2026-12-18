@@ -1,0 +1,34 @@
+[package]
+name = "windows-capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Private low-level diagnostic helper feature; not exposed to top-level crates.
+internal-diagnostics = ["windows-sys/Win32_NetworkManagement_Ndis"]
+netfilter = [
+    "dep:netfilter2",
+    "windows-sys/Win32_NetworkManagement_Ndis",
+    "windows-sys/Win32_System_Registry",
+    "windows-sys/Win32_Security",
+    "windows-sys/Win32_Security_Authorization",
+    "windows-sys/Win32_Storage_FileSystem",
+]
+
+[dependencies]
+tracing.workspace = true
+netfilter2 = { workspace = true, optional = true }
+inspect = { workspace = true }
+session = { workspace = true }
+flow = { workspace = true }
+serde_json.workspace = true
+engine = { workspace = true }
+outbound = { workspace = true }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "time", "sync", "io-util", "macros"] }
+windows-sys = { version = "=0.59.0", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock"] }
+
+[dev-dependencies]
+socket2.workspace = true
+socks5.workspace = true

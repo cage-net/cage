@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Cage",
+  "version": "0.3.0",
+  "identifier": "rs.cage.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "bun dev",
+    "beforeBuildCommand": "node scripts/build.mjs"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "title": "Cage",
+        "width": 1100,
+        "height": 720,
+        "minWidth": 900,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 12, "y": 19 },
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": { "schemes": ["cage"] }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "app"],
+    "linux": {
+      "deb": { "desktopTemplate": "cage.desktop.hbs" },
+      "rpm": { "desktopTemplate": "cage.desktop.hbs" }
+    },
+    "macOS": {
+      "minimumSystemVersion": "15.0",
+      "signingIdentity": "-",
+      "entitlements": "host.entitlements",
+      "infoPlist": "host-Info.plist",
+      "files": {
+        "Library/SystemExtensions/rs.cage.desktop.network-extension.systemextension": "../../../build/macos/rs.cage.desktop.network-extension.systemextension",
+        "PlugIns/CageWidget.appex": "../../../build/macos/widget/Build/Products/Release/CageWidget.appex",
+        "Resources/en.lproj/InfoPlist.strings": "l10n/en.lproj/InfoPlist.strings",
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "l10n/zh-Hans.lproj/InfoPlist.strings"
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

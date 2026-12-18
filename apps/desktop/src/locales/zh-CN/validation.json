@@ -1,0 +1,82 @@
+{
+  "applicationFilter": {
+    "mustBeObject": "分应用接管设置须为对象",
+    "unsupportedFields": "分应用接管设置包含不支持的字段",
+    "invalidMode": "分应用接管模式无效",
+    "processNamesArray": "进程名称须为数组，最多 256 项",
+    "processNameInvalid": "进程名称须为完整文件名，不支持路径或通配符"
+  },
+  "privacy": {
+    "mustBeObject": "隐私设置（privacy）须为对象",
+    "unsupportedField": "隐私设置（privacy）不支持字段「{{field}}」",
+    "blockStunBoolean": "阻止 STUN 选项须为布尔值"
+  },
+  "dns": {
+    "serverNameRequired": "请填写服务器名称",
+    "serverNameDuplicate": "服务器名称已存在",
+    "dohUrlRequired": "请填写 DoH 地址",
+    "dohUrlHttpsOnly": "DoH 地址须为不含认证信息或片段的 HTTPS 地址",
+    "dohUrlInvalid": "DoH 地址无效",
+    "serverAddressInvalid": "DNS 服务器地址无效",
+    "serverPortInvalid": "DNS 服务器端口无效",
+    "bootstrapRequired": "DNS 服务器「{{name}}」须配置引导解析地址",
+    "bootstrapMustBeIp": "引导解析地址须为 IP 地址",
+    "routingModeInvalid": "DNS 路由模式无效",
+    "fallbackInvalid": "DNS 默认路由须指定已有且不重复的服务器",
+    "ruleUpstreamInvalid": "DNS 分流规则须指定已有且不重复的服务器",
+    "fakeIpIpv4RangeInvalid": "FakeIP 的 IPv4 网段无效",
+    "fakeIpIpv6RangeInvalid": "FakeIP 的 IPv6 网段无效",
+    "fakeIpTtlRange": "FakeIP 的 TTL 须为 1–3600 秒",
+    "serversEmptyOrDuplicate": "DNS 服务器名称为空或重复，须配置至少一个服务器",
+    "timeoutOrInflightInvalid": "DNS 查询超时或并发上限无效",
+    "cacheCapacityRange": "DNS 缓存条目上限须为 0–1000000 的整数",
+    "listenAddressInvalid": "DNS 监听地址无效或重复"
+  },
+  "settings": {
+    "bypassDscpRange": "DSCP 绕过标记须为 0–63 的整数",
+    "egressMarkRange": "出口标记须为 1–4294967295 的整数",
+    "sourceIpv4Invalid": "IPv4 出站源地址无效",
+    "sourceIpv6Invalid": "IPv6 出站源地址无效",
+    "bypassPortsRange": "绕过端口须为 1–65535 的整数数组",
+    "bypassCidrInvalid": "绕过网段「{{cidr}}」无效"
+  },
+  "controller": {
+    "listenInvalid": "控制接口监听地址无效或重复",
+    "loopbackOnly": "控制接口仅支持监听本机地址",
+    "domainRequiresDns": "控制域名须启用 DNS"
+  },
+  "inbound": {
+    "nameEmptyOrDuplicate": "入站名称为空或重复",
+    "tlsAndPasswordRequired": "须配置 TLS 证书和用户密码",
+    "duplicatePassword": "认证用户密码重复",
+    "invalidUuid": "认证用户 UUID 无效",
+    "duplicateUuid": "认证用户 UUID 重复",
+    "tuicTlsAndPasswordRequired": "该入站须配置 TLS 证书和用户密码",
+    "cablePskRequired": "Cage Cable 入站须为每个用户配置 PSK",
+    "cableDirectTlsRequired": "Cage Cable 直连模式须配置 TLS 证书",
+    "wirePskRequired": "Cage Wire 入站须为每个用户配置 PSK",
+    "wirePreviousPskSame": "Cage Wire 用户轮换密钥不能与当前 PSK 相同",
+    "wireServiceIdInvalid": "Cage Wire 入站须配置有效的 serviceId（不含端口或路径）",
+    "wireTlsRequired": "Cage Wire 入站须配置 TLS 证书",
+    "wireKtlsPipeSizeRange": "Cage Wire 的 ktls.pipeSizeKiB 须为 4–512",
+    "visionRequiresTcpTls": "Vision 须使用 TCP + TLS",
+    "certAndKeyRequired": "请填写证书和私钥路径",
+    "cableEchDirectOnly": "Cage Cable 仅直连模式支持 ECH",
+    "visionEchUnsupported": "VLESS Vision 暂不支持 ECH",
+    "echZeroRttUnsupported": "启用 ECH 时不支持 QUIC 0-RTT",
+    "echFieldsRequired": "ECH 公开证书、私钥和至少一条 retry 密钥均须填写",
+    "tunInterfaceInvalid": "TUN 网卡名称无效",
+    "tunBypassRequired": "TUN 须指定有效的绕过标记或独立出口网卡",
+    "listenInvalid": "入站监听地址无效或重复",
+    "bypassMarkInvalid": "入站绕过标记无效",
+    "listenDuplicate": "入站监听地址重复",
+    "tunInterfaceDuplicate": "TUN 网卡名称重复",
+    "tunBypassConflict": "出口网卡不可使用 TUN 入站网卡"
+  },
+  "backend": {
+    "unreachable": "无法连接后台服务",
+    "requestFailed": "请求失败（{{status}}）",
+    "dnsLogsUnsupported": "当前连接方式暂不支持 DNS 日志",
+    "serviceRestarted": "后台服务已重启，请刷新后重试"
+  }
+}

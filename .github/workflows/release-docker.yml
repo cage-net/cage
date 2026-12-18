@@ -1,0 +1,149 @@
+name: Stage 1 - Build & Smoke Test Docker OCI
+
+# Untrusted Stage 1 container build: ZERO secrets, contents: read ONLY (NO packages: write,
+# NO GHCR login). Builds image, runs full smoke tests, and exports an immutable OCI layout
+# archive + verified metadata receipt for isolated Stage 4 pushing & tag promotion.
+on:
+  workflow_call:
+    inputs:
+      variant:
+        description: Image variant (full, slim, agent)
+        required: true
+        type: string
+      artifact:
+        description: Stage 1 CLI artifact name
+        required: true
+        type: string
+      archive:
+        description: CLI tar.gz archive filename inside the artifact
+        required: true
+        type: string
+      dockerfile:
+        description: Path to Dockerfile
+        required: true
+        type: string
+      suffix:
+        description: Tag suffix (empty, -slim, -agent)
+        required: true
+        type: string
+      export-oci:
+        description: Whether to export immutable OCI layout tar archive for Stage 4
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Build & Smoke Docker (${{ inputs.variant }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: build/downloads
+      - name: Prepare Docker build context
+        env:
+          ARCHIVE: ${{ inputs.archive }}
+        run: |
+          set -euo pipefail
+          (cd build/downloads && sha256sum --check SHA256SUMS)
+          mkdir -p build/docker
+          tar -xzf "build/downloads/$ARCHIVE" -C build/docker
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build local Docker image for smoke testing
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: build/docker
+          file: ${{ inputs.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          tags: cage-ci:${{ github.sha }}${{ inputs.suffix }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=docker-amd64-${{ inputs.variant }}
+          cache-to: type=gha,mode=max,scope=docker-amd64-${{ inputs.variant }}
+      - name: Run container smoke tests
+        env:
+          IMAGE: cage-ci:${{ github.sha }}${{ inputs.suffix }}
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          set -euo pipefail
+          if [[ "$VARIANT" == agent ]]; then
+            docker run --rm --entrypoint /usr/local/bin/cage "$IMAGE" version --json
+            docker run --rm "$IMAGE" --help | grep CAGE_CONTROL_URL
+          else
+            docker run --rm "$IMAGE" version --json
+          fi
+          container=$(docker create "$IMAGE")
+          if docker cp "$container:/usr/share/cage/geo" build/docker-geo 2>/dev/null; then
+            echo 'Unexpected bundled Geo data' >&2
+            docker rm "$container"
+            exit 1
+          fi
+          docker cp "$container:/etc/ssl/certs/ca-certificates.crt" build/docker-ca-certificates.crt
+          docker rm "$container"
+          test -s build/docker-ca-certificates.crt
+          if [[ "$VARIANT" == agent ]]; then
+            docker image inspect "$IMAGE" --format 'Agent image size: {{.Size}} bytes'
+            exit 0
+          fi
+          if [[ "$VARIANT" == full ]]; then
+            docker run --rm --entrypoint ip "$IMAGE" -Version
+            docker run --rm --entrypoint nft "$IMAGE" --version
+          fi
+          mkdir -p build/docker-smoke
+          echo 'cage-docker-smoke' > build/docker-smoke/probe
+          echo '{"inbounds":[{"name":"mixed","type":"mixed","listen":"127.0.0.1:18080"}]}' > build/docker-smoke/config.json
+          python3 -m http.server 18081 --bind 127.0.0.1 --directory build/docker-smoke > build/docker-smoke/http.log 2>&1 &
+          server=$!
+          trap 'docker logs cage-docker-smoke || true; docker rm -f cage-docker-smoke >/dev/null 2>&1 || true; kill "$server" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name cage-docker-smoke --network host \
+            -v "$PWD/build/docker-smoke/config.json:/etc/cage/config.json:ro" "$IMAGE"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            --max-time 5 --noproxy '' --proxy http://127.0.0.1:18080 \
+            http://127.0.0.1:18081/probe -o build/docker-smoke/actual
+          cmp build/docker-smoke/probe build/docker-smoke/actual
+      - name: Export immutable OCI layout archive (no registry push)
+        if: inputs.export-oci
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: build/docker
+          file: ${{ inputs.dockerfile }}
+          platforms: linux/amd64
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=docker-amd64-${{ inputs.variant }}
+          outputs: type=oci,dest=build/oci/${{ inputs.variant }}.oci.tar
+      - name: Write OCI receipt
+        if: inputs.export-oci
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          set -euo pipefail
+          archive="${VARIANT}.oci.tar"
+          archive_path="build/oci/$archive"
+          digest=$(tar -xOf "$archive_path" index.json | jq -r '.manifests[0].digest')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "Invalid OCI manifest digest: $digest" >&2; exit 1; }
+          archive_sha=$(sha256sum "$archive_path" | awk '{print $1}')
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          jq -n \
+            --arg variant "$VARIANT" \
+            --arg image "$image" \
+            --arg commit "$GITHUB_SHA" \
+            --arg archive "$archive" \
+            --arg archiveSha256 "$archive_sha" \
+            --arg digest "$digest" \
+            '{schema: 1, variant: $variant, image: $image, commit: $commit, archive: $archive, archiveSha256: $archiveSha256, digest: $digest}' \
+            > "build/oci/${VARIANT}.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.export-oci
+        with:
+          name: stage1-oci-${{ inputs.variant }}
+          path: build/oci/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

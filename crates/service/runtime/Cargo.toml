@@ -1,0 +1,58 @@
+[package]
+name = "runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+acme = ["dep:acme", "engine/acme"]
+mitm = ["dep:tls-capture", "session/mitm"]
+connection-history = ["session/connection-history"]
+network-diagnostics = ["engine/network-diagnostics"]
+ech = ["engine/ech"]
+tls-fingerprint = ["engine/tls-fingerprint"]
+post-quantum = ["engine/post-quantum"]
+script = ["engine/script"]
+
+[dependencies]
+runtime-api.workspace = true
+observation.workspace = true
+acme = { workspace = true, optional = true }
+tls-capture = { workspace = true, optional = true }
+engine = { workspace = true }
+subscription = { workspace = true }
+session = { workspace = true }
+geo = { workspace = true }
+policy = { workspace = true }
+outbound = { workspace = true }
+dns = { workspace = true, features = ["persistent-cache", "quality-statistics"] }
+flow = { workspace = true }
+argon2 = "0.5.3"
+base64 = "0.22"
+getrandom = "0.3"
+sha2 = "0.10"
+serde.workspace = true
+serde_json.workspace = true
+reqwest = { workspace = true, features = ["rustls-no-provider", "json", "form"] }
+tls.workspace = true
+rusqlite = { version = "0.32", features = ["bundled", "hooks"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["json"] }
+tracing-appender = "0.2"
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.59.0", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_Storage_FileSystem"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6.3", features = ["windows-native"] }
+
+[dev-dependencies]
+log = "0.4"

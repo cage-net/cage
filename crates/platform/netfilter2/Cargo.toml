@@ -1,0 +1,9 @@
+[package]
+name = "netfilter2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust lifecycle and error handling for the NetFilter SDK C API"
+
+[dependencies]
+netfilter2-sys = { workspace = true, features = ["dynamic"] }

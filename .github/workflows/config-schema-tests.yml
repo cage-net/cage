@@ -1,0 +1,86 @@
+name: Configuration schema contract
+
+on:
+  pull_request:
+    paths:
+      - 'config.schema.json'
+      - 'apps/desktop/scripts/config-types.mjs'
+      - 'apps/desktop/src/lib/config-document.ts'
+      - 'apps/desktop/src/lib/settings.ts'
+      - 'apps/desktop/tests/**'
+      - 'apps/desktop/package.json'
+      - 'apps/desktop/bun.lock'
+      - 'apps/desktop/src/lib/config-v1.generated.ts'
+      - 'packaging/openwrt/config.example.json'
+      - 'crates/engine/tests/schema_v1.rs'
+      - 'crates/config/config-model/**'
+      - 'crates/config/subscription/**'
+      - 'crates/policy/**'
+      - 'crates/engine/src/config/**'
+      - 'crates/engine/src/tests.rs'
+      - 'crates/service/server/src/protocol_listener.rs'
+      - 'crates/service/server/src/dynamic_users_tests.rs'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/config-schema-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'config.schema.json'
+      - 'apps/desktop/scripts/config-types.mjs'
+      - 'apps/desktop/src/lib/config-document.ts'
+      - 'apps/desktop/src/lib/settings.ts'
+      - 'apps/desktop/tests/**'
+      - 'apps/desktop/package.json'
+      - 'apps/desktop/bun.lock'
+      - 'apps/desktop/src/lib/config-v1.generated.ts'
+      - 'packaging/openwrt/config.example.json'
+      - 'crates/engine/tests/schema_v1.rs'
+      - 'crates/config/config-model/**'
+      - 'crates/config/subscription/**'
+      - 'crates/policy/**'
+      - 'crates/engine/src/config/**'
+      - 'crates/engine/src/tests.rs'
+      - 'crates/service/server/src/protocol_listener.rs'
+      - 'crates/service/server/src/dynamic_users_tests.rs'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/config-schema-tests.yml'
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: config-schema-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: config-schema-tests
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Verify generated schema and structured rule compiler
+        run: cargo test --locked -p config-model -p policy -p subscription
+      - name: Verify desktop types
+        run: node apps/desktop/scripts/config-types.mjs --check
+      - name: Exercise desktop form and document boundaries
+        working-directory: apps/desktop
+        run: |
+          bun install --frozen-lockfile
+          bun test
+      - name: Verify frozen examples with all engine features
+        run: cargo test --locked -p engine --features acme,ech,tls-fingerprint,post-quantum,script,network-diagnostics --test schema_v1
+      - name: Exercise configured user rate units over TCP and UDP
+        # No global test-thread override; this isolated real TCP/UDP test must pass.
+        run: cargo test --locked -p server static_user_identity_meters_tcp_udp_without_control_plane

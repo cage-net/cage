@@ -1,0 +1,223 @@
+name: Stage 1 - Build Desktop
+
+# Untrusted Stage 1 build: zero secrets, contents: read only.
+# Windows & macOS emit unsigned staging directories for isolated Stage 2 signing/assembly;
+# Linux Desktop reuses the Stage 1 glibc CLI and emits .deb + .AppImage + receipt.
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Desktop platform (macos-aarch64, windows-x86_64, linux-x86_64)
+        required: true
+        type: string
+      runner:
+        description: GitHub Actions runner image
+        required: true
+        type: string
+      version:
+        description: Canonical SemVer version from Stage 0
+        required: true
+        type: string
+      channel:
+        description: Release channel from Stage 0
+        required: true
+        type: string
+      enable-updates:
+        description: "'1' to compile online update support into binaries, '0' otherwise"
+        required: true
+        type: string
+      cli-artifact:
+        description: Prebuilt Stage 1 Linux CLI artifact name (required for linux-x86_64)
+        default: ''
+        type: string
+      update-public-keys:
+        description: Optional JSON array of Ed25519 update verification keys
+        default: ''
+        type: string
+      update-mirrors:
+        description: Optional HTTPS mirror URLs (comma-separated or JSON array)
+        default: ''
+        type: string
+      windows-publishers:
+        description: Optional JSON array of Windows Authenticode SPKI pin entries
+        default: ''
+        type: string
+      update-config-json:
+        description: Optional full Schema v1 update.json override
+        default: ''
+        type: string
+      app-link-host:
+        description: Optional HTTPS host for Universal Links / App Links
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  desktop:
+    name: Build Desktop (${{ inputs.platform }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: desktop-${{ inputs.platform }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.3'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('apps/*/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            patchelf libfuse2t64 clang libbpf-dev libelf-dev zlib1g-dev \
+            cmake g++ libclang-dev
+          echo "BPF_INCLUDE=$GITHUB_WORKSPACE/crates/platform/linux-capture/bpf/include" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: runner.os == 'Linux'
+        with:
+          name: ${{ inputs.cli-artifact }}
+          path: build/downloads
+      - name: Verify and unpack Stage 1 Linux CLI
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          (cd build/downloads && sha256sum --check SHA256SUMS)
+          mkdir -p build/runtime
+          tar -xzf build/downloads/cage-linux-x86_64.tar.gz -C build/runtime
+          echo "CAGE_PREBUILT_RUNTIME=$GITHUB_WORKSPACE/build/runtime/cage" >> "$GITHUB_ENV"
+      - name: Install desktop frontend dependencies
+        working-directory: apps/desktop
+        run: bun install --frozen-lockfile
+      - name: Render build-time update configuration
+        if: runner.os == 'macOS' || runner.os == 'Windows'
+        env:
+          CAGE_RELEASE_REPOSITORY: ${{ github.repository }}
+          CAGE_UPDATE_PUBLIC_KEYS: ${{ inputs.update-public-keys }}
+          CAGE_UPDATE_MIRRORS: ${{ inputs.update-mirrors }}
+          CAGE_WINDOWS_PUBLISHERS: ${{ inputs.windows-publishers }}
+          CAGE_UPDATE_CONFIG_JSON: ${{ inputs.update-config-json }}
+        run: node scripts/release/render-update-config.mjs --output build/update.json --github-env
+      - name: Build macOS Stage 1 unsigned staging bundle and CLI
+        if: runner.os == 'macOS'
+        env:
+          CAGE_ENABLE_UPDATES: ${{ inputs.enable-updates }}
+          CAGE_APP_LINK_HOST: ${{ inputs.app-link-host }}
+        run: |
+          set -euo pipefail
+          if ! command -v cmake >/dev/null; then brew install cmake; fi
+          bun install --cwd apps/installer --frozen-lockfile
+          node scripts/release/build-macos.mjs --output build/staging/macos-aarch64
+      - name: Prepare Windows native toolchain
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/release/prepare-windows-toolchain.ps1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: runner.os == 'Windows'
+        with:
+          path: |
+            build/cache/webview2
+            build/cache/wintun
+          key: win-vendor-${{ hashFiles('release/vendor-inputs.json', 'scripts/release/lib/webview2.mjs', 'scripts/release/lib/wintun.mjs') }}
+      - name: Build Windows Stage 1 unsigned staging binaries and verified vendor inputs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CAGE_ENABLE_UPDATES: ${{ inputs.enable-updates }}
+          CAGE_APP_LINK_HOST: ${{ inputs.app-link-host }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          bun install --cwd apps/installer --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { throw 'Installer dependencies failed' }
+          node scripts/release/build-windows.mjs --output build/staging/windows-x86_64
+          if ($LASTEXITCODE -ne 0) { throw 'Windows Stage 1 build failed' }
+      - name: Build Linux desktop bundles (.deb and .AppImage)
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        env:
+          CAGE_APP_LINK_HOST: ${{ inputs.app-link-host }}
+        run: bun run bundle:runtime --ci --bundles deb,appimage -- --locked
+      - name: Package Linux desktop receipt and checksums
+        if: runner.os == 'Linux'
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/artifacts/linux-desktop
+          cp target/release/bundle/deb/*.deb build/artifacts/linux-desktop/cage-linux-x86_64-app.deb
+          cp target/release/bundle/appimage/*.AppImage build/artifacts/linux-desktop/cage-linux-x86_64-app.AppImage
+          node -e "
+            const fs = require('node:fs');
+            const crypto = require('node:crypto');
+            const path = require('node:path');
+            const dir = 'build/artifacts/linux-desktop';
+            const files = ['cage-linux-x86_64-app.AppImage', 'cage-linux-x86_64-app.deb'].sort();
+            const assets = files.map(file => {
+              const bytes = fs.readFileSync(path.join(dir, file));
+              return {
+                file,
+                size: bytes.length,
+                sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+                role: 'desktop',
+                updatable: false,
+                osSigning: 'none',
+              };
+            });
+            const receipt = {
+              schema: 1,
+              stage: 'build',
+              platform: 'linux-x86_64-desktop',
+              target: 'x86_64-unknown-linux-gnu',
+              version: process.env.EXPECTED_VERSION,
+              channel: process.env.RELEASE_CHANNEL,
+              commit: process.env.GITHUB_SHA || '',
+              osSigning: 'none',
+              assets,
+            };
+            fs.writeFileSync(path.join(dir, 'receipt-linux-x86_64-desktop.json'), JSON.stringify(receipt, null, 2) + '\n', 'utf8');
+            fs.writeFileSync(path.join(dir, 'SHA256SUMS'), assets.map(a => a.sha256 + '  ' + a.file).join('\n') + '\n', 'utf8');
+          "
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.platform == 'macos-aarch64'
+        with:
+          name: stage1-macos-aarch64
+          path: build/staging/macos-aarch64/**
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.platform == 'windows-x86_64'
+        with:
+          name: stage1-windows-x86_64
+          path: build/staging/windows-x86_64/**
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.platform == 'linux-x86_64'
+        with:
+          name: stage1-linux-x86_64-desktop
+          path: build/artifacts/linux-desktop/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

@@ -1,0 +1,37 @@
+#!/bin/sh /etc/rc.common
+START=99
+STOP=10
+USE_PROCD=1
+
+start_service() {
+  [ -x /usr/bin/cage ] || return 1
+  [ -r /etc/cage/config.json ] || return 1
+  [ -r /etc/cage/tproxy.nft ] || return 1
+  local log_level
+  config_load cage
+  config_get log_level main log_level info
+  case "$log_level" in
+    error|warn|info|debug|trace|off) ;;
+    *)
+      logger -t cage "Invalid log level $log_level; starting with info"
+      log_level=info
+      ;;
+  esac
+  procd_open_instance
+  procd_set_param command /usr/libexec/cage-run "$log_level"
+  procd_set_param limits nofile="65535 65535"
+  # Retry indefinitely so transient failures do not exhaust retries and leave the service down.
+  procd_set_param respawn 3600 15 0
+  procd_set_param stdout 1
+  procd_set_param stderr 1
+  procd_set_param term_timeout 15
+  procd_close_instance
+}
+
+service_triggers() {
+  procd_add_reload_trigger cage
+}
+
+stop_service() {
+  /usr/libexec/cage-tproxy stop
+}

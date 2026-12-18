@@ -1,0 +1,19 @@
+table inet cage_tproxy {
+  set proxy_nodes_v4 { type ipv4_addr; }
+  set proxy_nodes_v6 { type ipv6_addr; }
+  chain prerouting {
+    type filter hook prerouting priority mangle; policy accept;
+    meta mark 255 return
+    iifname != "br-lan" return
+    ip daddr @proxy_nodes_v4 counter return comment "bypass-proxy-node-v4"
+    ip6 daddr @proxy_nodes_v6 counter return comment "bypass-proxy-node-v6"
+    meta l4proto { tcp, udp } ip dscp 63 counter return comment "bypass-dscp-v4"
+    meta l4proto { tcp, udp } ip6 dscp 63 counter return comment "bypass-dscp-v6"
+    fib daddr type local return
+    fib daddr . iif oifname { "br-lan", "wg" } return
+    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24, 192.168.0.0/16, 198.18.0.0/15, 198.51.100.0/24, 203.0.113.0/24, 224.0.0.0/3 } return
+    ip6 daddr { ::1, 2001:db8::/32, fc00::/7, fe80::/10, ff00::/8 } return
+    meta nfproto ipv4 meta l4proto { tcp, udp } counter tproxy ip to :12345 meta mark set 1 accept comment "lan-all-v4"
+    meta nfproto ipv6 meta l4proto { tcp, udp } counter tproxy ip6 to :12345 meta mark set 1 accept comment "lan-all-v6"
+  }
+}

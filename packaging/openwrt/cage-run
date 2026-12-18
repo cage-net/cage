@@ -1,0 +1,19 @@
+#!/bin/sh
+set -u
+child=
+cleanup() {
+  trap - EXIT TERM INT
+  /usr/libexec/cage-tproxy stop
+  if [ -n "$child" ]; then
+    kill -TERM "$child" 2>/dev/null || true
+    wait "$child" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+trap 'exit 0' TERM INT
+export CAGE_GEO_DIR="${CAGE_GEO_DIR:-/etc/cage/geo}"
+/usr/bin/cage --log-level "${1:-info}" serve -c /etc/cage/config.json &
+child=$!
+if ! /usr/libexec/cage-tproxy start; then exit 1; fi
+wait "$child"
+exit $?

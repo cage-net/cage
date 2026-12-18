@@ -1,0 +1,94 @@
+@keyframes welcome-enter-initial {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcome-enter-forward {
+  from {
+    opacity: 0;
+    transform: translateX(48px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes welcome-exit-forward {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.985);
+  }
+}
+
+@keyframes welcome-enter-back {
+  from {
+    opacity: 0;
+    transform: translateX(-48px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes welcome-exit-back {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.985);
+  }
+}
+
+.welcome-step-enter-initial {
+  animation: welcome-enter-initial 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.welcome-step-enter-forward {
+  animation: welcome-enter-forward 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.welcome-step-exit-forward {
+  animation: welcome-exit-forward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.welcome-step-enter-back {
+  animation: welcome-enter-back 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.welcome-step-exit-back {
+  animation: welcome-exit-back 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Prevent descendants in the exiting layer from replaying entrance animations. */
+.welcome-step-leaving * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-step-enter-initial,
+  .welcome-step-enter-forward,
+  .welcome-step-exit-forward,
+  .welcome-step-enter-back,
+  .welcome-step-exit-back {
+    animation: none !important;
+  }
+}

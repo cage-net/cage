@@ -1,0 +1,92 @@
+[package]
+name = "desktop"
+version.workspace = true
+description = "Cage desktop application"
+license.workspace = true
+edition = "2024"
+rust-version = "1.90"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "desktop_lib"
+# Desktop targets only link the library as an rlib; avoid emitting multi-hundred-MB
+# staticlib/cdylib artifacts that are only used by mobile builds.
+crate-type = ["rlib"]
+
+[features]
+default = [
+  "custom-protocol",
+  "tun",
+  "acme",
+  "post-quantum",
+  "script",
+  "mitm",
+  "connection-history",
+  "network-diagnostics",
+]
+custom-protocol = ["tauri/custom-protocol"]
+tun = ["proxy-host/tun"]
+ebpf = ["proxy-host/ebpf"]
+netfilter = ["proxy-host/netfilter"]
+acme = ["proxy-host/acme"]
+mitm = ["proxy-host/mitm"]
+connection-history = ["proxy-host/connection-history"]
+network-diagnostics = ["proxy-host/network-diagnostics"]
+ech = ["proxy-host/ech"]
+tls-fingerprint = ["proxy-host/tls-fingerprint"]
+post-quantum = ["proxy-host/post-quantum"]
+script = ["proxy-host/script"]
+mimalloc = ["allocator/mimalloc"]
+jemalloc = ["allocator/jemalloc"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.0", features = [] }
+cc = "1"
+
+[dependencies]
+allocator = { workspace = true }
+runtime = { workspace = true, default-features = false }
+runtime-api.workspace = true
+session = { workspace = true }
+serde_json.workspace = true
+subscription.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json"] }
+tls = { workspace = true }
+oauth2 = { version = "5", default-features = false }
+open = "5"
+sha2 = "0.10"
+tempfile = "3"
+serde = { workspace = true }
+hostname = "0.4"
+mdns-sd = "0.22"
+uuid = { version = "1", features = ["v4"] }
+log = "0.4"
+tauri = { version = "2.12.0", features = ["macos-private-api"] }
+tauri-plugin-log = "2"
+engine = { workspace = true, default-features = false }
+profile = { workspace = true, features = ["sync"] }
+policy = { workspace = true }
+outbound = { workspace = true }
+geo = { workspace = true }
+flow = { workspace = true }
+proxy-host = { workspace = true, default-features = false }
+server = { workspace = true, default-features = false }
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "time", "io-util", "sync"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6.3", features = ["async-secret-service", "async-io", "crypto-rust"] }
+tauri-plugin-deep-link = "2"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6.3", features = ["windows-native"] }
+tauri = { version = "2.12.0", features = ["macos-private-api", "tray-icon", "image-png"] }
+maintenance = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native"] }
+clap = { version = "4", features = ["derive"] }
+maintenance = { workspace = true }

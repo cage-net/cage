@@ -1,0 +1,86 @@
+[package]
+name = "server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+agent = ["dep:reqwest", "dep:tokio-tungstenite", "futures-util/sink"]
+acme = ["dep:acme", "engine/acme"]
+ech = ["engine/ech"]
+tls-fingerprint = ["engine/tls-fingerprint"]
+post-quantum = ["engine/post-quantum"]
+script = ["engine/script"]
+ebpf = ["dep:linux-capture"]
+tun = ["dep:packet-relay", "dep:packet", "dep:tun2", "dep:futures"]
+
+[dependencies]
+serde.workspace = true
+reqwest = { workspace = true, features = ["rustls-no-provider", "json"], optional = true }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"], optional = true }
+subtle = "2"
+getrandom = "0.3"
+taut = { workspace = true }
+hysteria2 = { workspace = true }
+trojan = { workspace = true }
+anytls = { workspace = true }
+tuic = { workspace = true }
+cage-cable = { workspace = true }
+cage-wire = { workspace = true }
+transport = { workspace = true }
+vless = { workspace = true }
+tls = { workspace = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { workspace = true, features = ["ring", "std"] }
+tokio-rustls = { workspace = true, features = ["ring"] }
+bytes.workspace = true
+base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+h2 = "0.4"
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+http.workspace = true
+http-body = "1"
+hyper = { version = "1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+inbound = { workspace = true }
+http-proxy = { workspace = true }
+httparse = "1"
+tracing.workspace = true
+acme = { workspace = true, optional = true }
+serde_json.workspace = true
+session = { workspace = true }
+engine = { workspace = true }
+flow = { workspace = true }
+geo = { workspace = true }
+dns = { workspace = true }
+outbound = { workspace = true }
+socks5 = { workspace = true }
+inspect = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dependencies]
+packet = { workspace = true, optional = true }
+packet-relay = { workspace = true, optional = true }
+tun2 = { version = "4", features = ["async"], optional = true }
+futures = { version = "0.3", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+socket2.workspace = true
+libc.workspace = true
+linux-capture = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
+
+[dev-dependencies]
+sha2 = "0.11"
+socket2.workspace = true
+tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+transport = { workspace = true, features = ["internal-test-roots"] }

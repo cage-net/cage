@@ -1,0 +1,34 @@
+[package]
+name = "outbound"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cage-proto.workspace = true
+config-model.workspace = true
+flow.workspace = true
+observation.workspace = true
+tracing.workspace = true
+serde.workspace = true
+socket2.workspace = true
+libc.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time", "macros", "sync", "rt"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Linux servers enable SO_TXTIME + fq at runtime when CAGE_QUIC_KERNEL_PACING=1; non-Linux platforms do not pull in rtnetlink.
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "kernel-pacing"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+# Batch send/receive via sendmsg_x/recvmsg_x; feature unification applies this to all QUIC sockets and can be disabled via tweak.quic.appleBatch.
+quinn-udp = { version = "0.5", default-features = false, features = ["fast-apple-datapath"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Networking_WinSock", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_System_IO"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["net", "io-util", "time", "macros", "rt", "test-util"] }

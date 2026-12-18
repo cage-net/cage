@@ -1,0 +1,10 @@
+[package]
+name = "proxy-uri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+config-model.workspace = true
+cage-proto.workspace = true
+base64 = "0.23"

@@ -1,0 +1,40 @@
+[package]
+name = "http-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+taut = { workspace = true }
+base64 = "0.23"
+bytes.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.4"
+h2 = "0.4"
+h3 = { version = "0.0.8", features = ["i-implement-a-third-party-backend-and-opt-into-breaking-changes"] }
+h3-quinn = "0.0.10"
+http.workspace = true
+http-body = "1"
+httparse = "1"
+hyper = { version = "1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+inbound = { workspace = true }
+outbound = { workspace = true }
+percent-encoding = "2"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+ring = "0.17"
+rustls = { workspace = true, features = ["ring", "std"] }
+subtle = "2"
+tls = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+tokio-rustls = { workspace = true, features = ["ring"] }
+transport = { workspace = true }
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tokio = { workspace = true, features = ["io-util", "net", "rt", "rt-multi-thread", "macros", "time"] }

@@ -1,0 +1,20 @@
+[package]
+name = "netfilter2-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Raw FFI bindings for NetFilter SDK (netfilter2)"
+
+[features]
+default = []
+static-link = []
+dynamic = ["dep:libloading"]
+
+[dependencies]
+libloading = { version = "0.8", optional = true }
+
+[build-dependencies]
+
+[[example]]
+name = "demo"
+required-features = ["static-link"]

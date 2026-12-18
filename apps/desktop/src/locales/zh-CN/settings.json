@@ -1,0 +1,671 @@
+{
+  "tabsAria": "设置分类",
+  "tabs": {
+    "general": "通用",
+    "network": "网络",
+    "tweak": "调优",
+    "advanced": "高级",
+    "data": "数据管理",
+    "system": "系统"
+  },
+  "dataOffline": "连接后台后可管理统计与历史数据。",
+  "guide": {
+    "sectionTitle": "上手指引",
+    "rowTitle": "初次使用指引",
+    "description": "重新查看外观、接管模式与配置接入指引。",
+    "open": "打开指引"
+  },
+  "appearance": {
+    "title": "外观",
+    "theme": "主题",
+    "themeAria": "外观主题",
+    "themes": {
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "language": "语言",
+    "languageSystem": "跟随系统"
+  },
+  "trafficPanel": {
+    "title": "实时浮窗",
+    "styleAria": "实时浮窗样式",
+    "styles": {
+      "standard": "标准",
+      "compact": "紧凑",
+      "minimal": "极简"
+    },
+    "preview": {
+      "active": "代理已开启",
+      "proxiedConnections": "代理连接"
+    },
+    "errors": {
+      "loadFailed": "无法读取浮窗样式",
+      "updateFailed": "无法更改浮窗样式"
+    }
+  },
+  "managementPassword": {
+    "title": "远程管理",
+    "signOut": "退出登录",
+    "setButton": "设置管理密码",
+    "saved": "管理密码已保存。",
+    "dialogTitle": "设置管理密码",
+    "dialogDescription": "密码长度为 15 至 256 个字符。保存后，已登录的网页需要重新登录。",
+    "newPassword": "新密码",
+    "confirmPassword": "确认新密码",
+    "mismatch": "两次输入的管理密码不一致。"
+  },
+  "updates": {
+    "title": "应用更新",
+    "downloading": "正在下载更新 {{progress}}%",
+    "checking": "正在检查更新…",
+    "loading": "正在读取更新信息…",
+    "activeSource": "当前版本来源：{{label}}",
+    "sourceButton": "更新源",
+    "sourceButtonTitle": "配置更新源",
+    "restartToUpdate": "更新并重启",
+    "downloadUpdate": "下载更新",
+    "checkUpdates": "检查更新",
+    "manualRequired": "需要手动安装：{{url}}",
+    "openDownload": "前往下载",
+    "sourcePanelTitle": "更新源设置",
+    "currentSource": "当前：{{label}}",
+    "sourceAuto": "官方源（自动选择）",
+    "sourceCustom": "自定义 HTTPS 镜像",
+    "sourceCustomCurrent": "自定义镜像：{{url}}",
+    "customMirrorHint": "需为 HTTPS 地址（允许自定义端口），按 /release.json 与 /v版本/文件 布局提供官方签名包；自定义模式绝不回退至 GitHub。",
+    "errors": {
+      "loadFailed": "暂时无法读取更新信息。",
+      "actionFailed": "暂时无法处理更新，请重试。",
+      "saveSourceFailed": "无法保存更新源配置。"
+    }
+  },
+  "advanced": {
+    "traffic": {
+      "title": "流量统计",
+      "connectionRateHistory": "记录连接速率",
+      "connectionRateHistoryHint": "在后台保留最近 60 秒的连接速率。"
+    },
+    "controller": {
+      "title": "控制接口",
+      "enable": "启用控制接口",
+      "listen": "控制接口监听地址",
+      "listenHint": "仅支持本机地址，每行一个。",
+      "webui": "启用网页界面",
+      "domain": "控制域名",
+      "domainHint": "可选；设置域名须启用 DNS。",
+      "httpsHost": "HTTPS 管理域名",
+      "lanHttp": "局域网 HTTP 管理地址",
+      "lanHttpHint": "填写内网 IP 和端口，仅在受信任的网络使用。",
+      "address": "控制虚拟地址"
+    }
+  },
+  "network": {
+    "privacy": {
+      "title": "隐私保护",
+      "blockStun": "阻止 STUN",
+      "blockStunHint": "阻止已接管流量中的明文 UDP STUN 请求，减少 WebRTC 地址泄露。可能影响语音、视频通话及点对点连接。"
+    },
+    "appFilter": {
+      "title": "分应用接管",
+      "scopeLegend": "接管范围",
+      "modes": {
+        "all": {
+          "title": "全部应用",
+          "description": "接管全部应用流量"
+        },
+        "include": {
+          "title": "仅指定应用",
+          "description": "仅接管名单内的应用"
+        },
+        "exclude": {
+          "title": "排除指定应用",
+          "description": "跳过名单内的应用"
+        }
+      },
+      "processNames": "进程名称",
+      "processNamesHint": "每行一个可执行文件名；辅助进程需单独添加。名单为空时，仅指定应用模式不接管任何应用，排除指定应用模式接管全部应用。",
+      "transparentOnly": "仅适用于透明代理。"
+    },
+    "bypass": {
+      "title": "绕过设置",
+      "cidr": "绕过网段",
+      "cidrHint": "每行一个网段；匹配的目标不进入透明代理。",
+      "dscp": "DSCP 绕过标记",
+      "dscpHint": "0 表示不设置；上级路由器可按此标记绕过接管。"
+    },
+    "egress": {
+      "title": "全局物理出口",
+      "soMark": "Linux SO_MARK",
+      "interface": "出口网卡",
+      "sourceIpv4": "IPv4 源地址",
+      "sourceIpv6": "IPv6 源地址",
+      "systemChoice": "系统选择",
+      "targetFamily": "目标地址族",
+      "families": {
+        "dual": "双栈",
+        "ipv4": "仅 IPv4",
+        "ipv6": "仅 IPv6"
+      },
+      "overrideHint": "入站显式绕过标记、网卡端点和节点目标地址族优先于全局设置。"
+    }
+  },
+  "data": {
+    "title": "数据管理",
+    "intro": "清除不影响代理配置和当前连接，也不会改变记录开关。",
+    "total": "共 {{size}}",
+    "refreshSize": "刷新数据大小",
+    "groups": {
+      "statistics": "统计数据",
+      "history": "历史记录"
+    },
+    "entries": {
+      "ruleUsage": {
+        "label": "规则历史统计",
+        "description": "清除全部规则版本的命中、用量、连接结果和趋势。"
+      },
+      "usage": {
+        "label": "用量统计",
+        "description": "清除全部应用、出站与地区的用量累计、连接数量和趋势。"
+      },
+      "quality": {
+        "label": "代理质量统计",
+        "description": "清除全部代理的连接质量、流量累计、趋势和失败记录。"
+      },
+      "dnsQuality": {
+        "label": "DNS 质量统计",
+        "description": "清除全部解析器的查询统计、耗时分布和趋势。"
+      },
+      "linkChecks": {
+        "label": "链路检测记录",
+        "description": "清除全部检测结果及异常、恢复记录。"
+      },
+      "events": {
+        "label": "运行事件",
+        "description": "清除后台启停、配置、网络变化及记录中断事件。"
+      },
+      "history": {
+        "label": "连接历史",
+        "description": "清除全部连接历史及时间线。"
+      },
+      "dnsRecords": {
+        "label": "DNS 记录",
+        "description": "清除全部 DNS 查询及应答记录。"
+      }
+    },
+    "confirmPrompt": "确定清除「{{label}}」？清除后无法恢复。",
+    "confirmClear": "确认清除",
+    "clearing": "正在清除…",
+    "cleared": "{{label}}已清除。",
+    "clearFailed": "清除失败，请稍后重试。"
+  },
+  "tweak": {
+    "intro": "留空的项采用默认值。保存后对新建立的连接生效。",
+    "resetAll": "全部恢复默认",
+    "fieldWithUnit": "{{name}}（{{unit}}）",
+    "rangeErrorWithUnit": "{{name}}须为 {{min}}–{{max}} {{unit}}",
+    "rangeError": "{{name}}须为 {{min}}–{{max}}",
+    "units": {
+      "seconds": "秒",
+      "kib": "KiB"
+    },
+    "placeholders": {
+      "byCaptureMode": "按接管模式"
+    },
+    "sections": {
+      "connection": "连接",
+      "stack": "WireGuard 与 WARP",
+      "quic": "TUIC 与 Hysteria2",
+      "tcp": "TCP"
+    },
+    "fields": {
+      "connectTimeoutMs": {
+        "name": "出站连接超时"
+      },
+      "udpIdleTimeoutMs": {
+        "name": "UDP 会话空闲超时"
+      },
+      "tcpReceiveBufferBytes": {
+        "name": "TCP 接收缓冲区"
+      },
+      "tcpSendBufferBytes": {
+        "name": "TCP 发送缓冲区"
+      },
+      "streamReceiveWindowBytes": {
+        "name": "单流接收窗口"
+      },
+      "receiveWindowBytes": {
+        "name": "连接接收窗口"
+      },
+      "sendWindowBytes": {
+        "name": "连接发送窗口"
+      },
+      "maxConnections": {
+        "name": "连接数上限",
+        "hint": "仅 TUIC"
+      },
+      "streamsPerConnection": {
+        "name": "单连接并发流数",
+        "hint": "仅 TUIC，达到后另建连接"
+      },
+      "maxTransmitSegments": {
+        "name": "单次批量发送数据包数",
+        "hint": "加大可降低 CPU 占用，部分服务端下吞吐可能下降"
+      },
+      "maxTransmitDatagrams": {
+        "name": "每轮发送数据包上限"
+      },
+      "notSentLowatBytes": {
+        "name": "TCP 未发送数据低水位",
+        "hint": "普通 TCP 默认 128 KiB，中继默认 256 KiB；0 使用系统默认值，仅对新建物理 TCP 连接生效"
+      }
+    }
+  },
+  "capture": {
+    "title": "接管模式",
+    "recommended": "推荐",
+    "missingComponent": "缺少组件",
+    "modes": {
+      "transparent": {
+        "title": "透明代理",
+        "description": "按应用与进程精细分流，支持原生 PASS 放行，对局域网和系统服务干扰最小。"
+      },
+      "vpn": {
+        "title": "VPN",
+        "description": "通过系统 VPN 通道接管全机流量，适合需要三层全局接管的兼容场景。"
+      },
+      "tun": {
+        "title": "虚拟网卡",
+        "description": "创建独立 TUN 虚拟网卡转发双栈原始报文，支持自定义路由与排除网段。"
+      },
+      "systemProxy": {
+        "title": "系统代理",
+        "description": "无需系统扩展或内核驱动，仅接管遵循系统代理设置的应用与终端。"
+      }
+    }
+  },
+  "system": {
+    "status": {
+      "title": "运行状态",
+      "proxyStatus": "代理状态",
+      "details": "说明",
+      "captureMode": "接管模式",
+      "version": "版本",
+      "allocator": "内存分配器",
+      "features": "构建特性"
+    },
+    "backends": {
+      "macos": "macOS 透明代理",
+      "macos-packet": "macOS VPN",
+      "linux": "Linux 透明代理",
+      "windows": "Windows 透明代理",
+      "windows-vpn": "Windows VPN",
+      "netfilter": "Windows 透明代理",
+      "listeners": "代理入站",
+      "tun": "虚拟网卡",
+      "systemProxy": "系统代理"
+    },
+    "captureOptions": {
+      "tunInbound": "TUN 入站",
+      "proxyInbound": "代理入站",
+      "autoOption": "自动（{{name}}）",
+      "configureRoutes": "配置系统路由",
+      "capturedCidrs": "接管网段",
+      "capturedCidrsPlaceholder": "留空时接管默认范围，每行一个网段",
+      "excludedCidrs": "排除网段",
+      "excludedCidrsPlaceholder": "每行一个网段",
+      "proxyBypass": "代理例外",
+      "proxyBypassPlaceholder": "每行一个主机名或地址",
+      "switchInterrupts": "切换模式时会中断现有连接。",
+      "vpnLimitations": "VPN 模式暂不支持分应用接管及应用规则。",
+      "vpnNoIpv6": "暂不接管 IPv6 流量。"
+    },
+    "geo": {
+      "title": "地理数据",
+      "hint": "支持 GeoIP、GeoSite 和 ASN 数据文件",
+      "importButton": "导入地理数据",
+      "fileTooLarge": "地理数据文件过大。",
+      "importedNeedsExtension": "已导入应用。{{error}}网络扩展就绪后，请重新导入。",
+      "imported": "已导入地理数据。重新应用配置后生效。",
+      "importFailed": "无法导入地理数据。"
+    },
+    "dnsLog": {
+      "title": "DNS 查询日志",
+      "toggle": "记录 DNS 查询",
+      "hint": "开启后，应用发出的 DNS 查询及解析结果显示在事件日志中。"
+    },
+    "permissions": {
+      "title": "系统权限",
+      "body": "若开启时提示等待系统批准，或状态长时间未变为已开启，请在系统设置中允许 Cage 的网络扩展：",
+      "path": "系统设置 › 通用 › 登录项与扩展 › 网络扩展"
+    },
+    "memory": {
+      "title": "核心内存",
+      "currentUsage": "当前占用",
+      "unsupported": "当前后台不提供内存统计。",
+      "readFailed": "暂时无法读取内存占用。",
+      "loading": "正在读取内存占用…",
+      "refreshAria": "刷新内存占用",
+      "activeConnections": "{{count}} 条活跃",
+      "footnoteReserved": "分项按保留容量估算，与进程总占用的统计口径不同。",
+      "footnoteEstimated": "分项为估算值，尚未计量的开销归入「未归因」。",
+      "categories": {
+        "other": "未归因",
+        "routingRules": "分流规则与规则集",
+        "geoRules": "地理数据",
+        "connections": "连接状态",
+        "forwardingBuffers": "TCP 转发缓冲区",
+        "dnsCache": "DNS 缓存",
+        "database": "本地数据库"
+      }
+    }
+  },
+  "features": {
+    "unknownDescription": "构建扩展特性",
+    "items": {
+      "serve": {
+        "name": "前台代理",
+        "description": "支持本地配置前台运行与入站代理服务"
+      },
+      "daemon": {
+        "name": "后台守护",
+        "description": "内置持久后台宿主、本机 IPC 控制与 HTTP 管理接口"
+      },
+      "agent": {
+        "name": "受控节点",
+        "description": "支持对接兼容控制面的托管节点模式"
+      },
+      "webui": {
+        "name": "WebUI",
+        "description": "内嵌 Web 管理面板静态资源"
+      },
+      "tun": {
+        "name": "TUN 虚拟网卡",
+        "description": "内置用户态网络协议栈，支持以 TUN / VPN 虚拟网卡接管系统流量"
+      },
+      "ebpf": {
+        "name": "eBPF 内核重定向",
+        "description": "利用 Linux 内核 eBPF 机制实现高性能无感透明转发"
+      },
+      "netfilter": {
+        "name": "NetFilter 驱动",
+        "description": "基于 Windows NetFilter2 过滤层接管网络流量"
+      },
+      "ech": {
+        "name": "ECH 加密握手",
+        "description": "支持客户端与服务端 TLS / QUIC Encrypted Client Hello"
+      },
+      "tls-fingerprint": {
+        "name": "TLS 指纹模拟",
+        "description": "支持模拟常见浏览器的 TLS 与 QUIC ClientHello 指纹"
+      },
+      "post-quantum": {
+        "name": "后量子密钥交换",
+        "description": "启用基于 aws-lc-rs 的 X25519MLKEM768 后量子混合密钥交换"
+      },
+      "acme": {
+        "name": "ACME 自动证书",
+        "description": "支持自动申请与续期入站及共享入口的 TLS 证书"
+      },
+      "script": {
+        "name": "脚本规则",
+        "description": "内嵌 QuickJS 引擎，支持 JavaScript 自定义分流与 DNS 脚本"
+      },
+      "mitm": {
+        "name": "TLS 解密抓包",
+        "description": "支持本地 CA 签发、HTTPS 中间人解密与 HTTP 报文记录"
+      },
+      "connection-history": {
+        "name": "连接历史",
+        "description": "持久化保存已关闭连接的历史记录并支持检索"
+      },
+      "network-diagnostics": {
+        "name": "网络诊断套件",
+        "description": "内置 iperf3 吞吐、路由追踪、STUN/NAT 与 DNS 泄露诊断"
+      },
+      "probe": {
+        "name": "双端网络探测",
+        "description": "内置双端链路延迟、抖动、UDP 丢包与吞吐探测工具"
+      },
+      "bench": {
+        "name": "性能基准测试",
+        "description": "内置协议基元与本地吞吐延迟基准测量工具"
+      },
+      "mimalloc": {
+        "name": "mimalloc 优化",
+        "description": "采用高吞吐内存分配器，减少大并发与高速传输时的内存碎片"
+      },
+      "jemalloc": {
+        "name": "jemalloc 优化",
+        "description": "采用多线程并发内存分配器，提升多核心场景下的内存分配效率"
+      },
+      "system": {
+        "name": "系统分配器",
+        "description": "使用操作系统默认内存分配器"
+      }
+    }
+  },
+  "inbounds": {
+    "title": "入站",
+    "add": "添加入站",
+    "edit": "编辑入站",
+    "description": "入站名称可用于分流规则。名称变更或删除后，须同步调整相关规则。",
+    "empty": "暂无入站",
+    "fallbackName": "入站 {{index}}",
+    "listSeparator": "、",
+    "editInboundAria": "编辑入站 {{name}}",
+    "editItemAria": "编辑 {{name}}",
+    "deleteItemAria": "删除 {{name}}",
+    "fields": {
+      "name": "入站名称",
+      "type": "入站类型",
+      "listen": "监听地址",
+      "listenHint": "每行一个地址。",
+      "bypassMark": "出站绕过标记",
+      "tunInterfaceName": "TUN 网卡名称",
+      "tunBypassMode": "TUN 绕过方式",
+      "tunBypassInterface": "出口网卡（macOS / Windows）",
+      "tunBypassMarkOption": "绕过标记（Linux）",
+      "egressInterface": "出口网卡",
+      "egressInterfaceHint": "网络服务名称或设备名称。",
+      "tunBypassMark": "TUN 绕过标记"
+    },
+    "types": {
+      "mixed": "HTTP / SOCKS5",
+      "vless": "VLESS",
+      "trojan": "Trojan",
+      "anytls": "AnyTLS",
+      "tuic": "TUIC",
+      "cage-cable": "Cage Cable",
+      "cage-wire": "Cage Wire",
+      "transparent": "透明入站（Linux）",
+      "tun": "TUN"
+    },
+    "remote": {
+      "accessMode": "接入方式",
+      "accessDirect": "直连",
+      "accessCdn": "CDN",
+      "accessBoth": "直连 + CDN",
+      "users": "认证用户",
+      "addUser": "添加用户",
+      "userUuid": "用户 {{index}} UUID",
+      "userFlow": "用户 {{index}} 流控",
+      "flowVision": "Vision",
+      "psk": "PSK（32 字节 Base64、Base64URL 或 64 位十六进制）",
+      "password": "密码",
+      "userSecretAria": "用户 {{index}} {{field}}",
+      "previousPsk": "轮换旧 PSK（可选）",
+      "userPreviousPskAria": "用户 {{index}} 轮换旧 PSK",
+      "deleteUser": "删除用户 {{index}}",
+      "certPath": "证书路径",
+      "keyPath": "私钥路径",
+      "alpnHint": "留空时沿用默认值。",
+      "enableEch": "启用 ECH",
+      "echPublicCert": "公开域名证书路径",
+      "echPublicKey": "公开域名私钥路径",
+      "echKeys": "ECH 密钥",
+      "addKey": "添加密钥",
+      "echKeyConfig": "密钥 {{index}} ECHConfig 路径",
+      "echKeyPrivate": "密钥 {{index}} 私钥路径",
+      "echKeyRetry": "下发为重试配置（retry）",
+      "serviceId": "服务标识（serviceId）",
+      "cableServiceIdPlaceholder": "例如 edge.example.com",
+      "cableServiceIdHint": "与客户端 serviceId 一致；使用 ACME 时可留空。",
+      "wireServiceIdPlaceholder": "例如 wire.example.com",
+      "wireServiceIdHint": "必填，与客户端 serviceId 完全一致（不含端口或路径）。",
+      "endpointPath": "端点路径",
+      "authHeader": "认证请求头",
+      "altSvcHeader": "Alt-Svc 响应头",
+      "fallbackAddress": "回落地址",
+      "fallbackAddressHint": "未认证请求的伪装回落目标。",
+      "h3Datagram": "HTTP/3 数据报",
+      "allowUdp": "允许 UDP 关联",
+      "allowCarrierReuse": "允许载体回收复用",
+      "ktlsOffload": "Linux kTLS 卸载",
+      "off": "关闭",
+      "on": "开启",
+      "transport": "传输方式",
+      "wsPath": "WebSocket 路径",
+      "grpcServiceName": "gRPC 服务名称",
+      "congestionControl": "拥塞控制",
+      "protocolDefault": "协议默认",
+      "bbrQuiche": "BBR（quiche）"
+    }
+  },
+  "welcome": {
+    "stepsAria": "指引步骤",
+    "stepButtonAria": "第 {{step}} 步：{{label}}",
+    "steps": {
+      "appearance": "外观",
+      "capture": "接管模式",
+      "import": "接入配置",
+      "ready": "准备就绪"
+    },
+    "skipEnable": "先不开启",
+    "enableAndEnter": "开启并进入",
+    "enterCage": "进入 Cage",
+    "netfilterNextTooltip": "请先导入外部 NetFilter2 组件或选择其他接管模式",
+    "captureLoading": "正在读取接管模式…",
+    "captureUnsupported": "当前环境无法更改接管模式。",
+    "errors": {
+      "readCaptureFailed": "无法读取接管模式",
+      "noGlobalProxy": "当前订阅中没有可用于全局模式的代理，请选择其他路由模式。",
+      "missingNetfilter": "透明代理缺少外部 NetFilter2 组件，请先导入组件或选择其他接管模式。",
+      "saveCaptureFailed": "无法保存接管模式，请检查系统设置后重试。",
+      "saveDnsLogFailed": "无法保存 DNS 日志设置。",
+      "enableProxyFailed": "无法开启代理，请检查配置后重试。",
+      "finishFailed": "无法完成设置，请重试。"
+    },
+    "appearance": {
+      "title": "欢迎使用 Cage",
+      "subtitle": "本地运行的跨平台网络路由工具，不内置代理节点。选择你喜欢的外观与语言。"
+    },
+    "capture": {
+      "title": "选择接管模式",
+      "subtitle": "选择适合当前设备的默认接管模式，之后随时可在「设置 › 系统」中切换。",
+      "selectPrompt": "请选择接管模式。",
+      "deployed": "已部署",
+      "hints": {
+        "systemProxy": "零系统侵入，开启后自动写入系统 HTTP / SOCKS 代理设置，关闭时自动恢复。",
+        "tun": "虚拟网卡模式将接管所选网段流量，进入后可在「设置 › 系统」中细调路由与排除网段。",
+        "windowsTransparentReady": "外部 NetFilter2 组件已就绪（{{version}}，独立驱动服务 {{driverName}}），通过系统服务按进程透明接管流量。",
+        "windowsTransparentMissing": "透明代理需要导入外部 NetFilter2 组件，导入后将以独立服务隔离管理，不改动系统已有驱动。",
+        "windowsVpn": "通过系统 VPN 插件接管网络流量，暂不支持分应用接管与 IPv6 流量。",
+        "macos": "首次开启需确保应用位于「应用程序」文件夹，并在「系统设置 › 通用 › 登录项与扩展 › 网络扩展」中批准 Cage。",
+        "other": "透明代理与 VPN 需要对应系统权限或后台服务支持；在无特权环境中可先选用系统代理。"
+      }
+    },
+    "import": {
+      "title": "接入你的配置或节点",
+      "subtitle": "所有配置仅保存在本机。登录服务商或选择其他方式导入，也可稍后再配。",
+      "methods": {
+        "provider": "登录服务商",
+        "subscription": "添加订阅链接",
+        "uri": "粘贴节点链接",
+        "file": "导入配置文件",
+        "sync": "从云端同步"
+      },
+      "providerDescription": "输入服务商网址或自建控制面地址，登录后自动同步节点与规则。",
+      "providerConnected": "已连接 {{host}}",
+      "divider": "或通过其他方式接入",
+      "descriptions": {
+        "subscription": "输入服务商订阅地址，自动识别节点与规则集并支持定时更新。",
+        "uri": "粘贴单条或批量代理 URI，支持 Cage Cable、Cage Wire、VLESS、TUIC 等。",
+        "file": "从本机导入 Cage JSON 配置文件或 .cageprofile 配置包。",
+        "sync": "通过你自己的 GitHub Gist、WebDAV 或 S3 对象存储拉取加密配置。"
+      },
+      "routingLabel": "导入纯节点后的默认路由",
+      "routing": {
+        "global": {
+          "label": "全局模式",
+          "hint": "全部流量经所选代理转发，适合纯节点直接上手"
+        },
+        "rule": {
+          "label": "规则模式",
+          "hint": "按分流规则与规则集路由，适合已含规则的订阅"
+        },
+        "direct": {
+          "label": "保持直连",
+          "hint": "仅保存节点，进入主界面后再自行配置分流"
+        }
+      },
+      "fileHint": "完整配置文件将保留原有路由模式、代理组与分流规则，后续可在配置页自由切换。",
+      "skipHint": "暂不导入也可直接继续，进入 Cage 后随时可在「配置」或「代理」页添加。",
+      "subscriptionUrlAria": "订阅地址",
+      "addSubscription": "添加订阅",
+      "readOnlyNotice": "当前配置为只读，请先复制为本地配置。",
+      "synced": "已同步配置",
+      "imported": "已导入",
+      "errors": {
+        "importFailed": "导入失败，请重试",
+        "subscriptionsUnsupported": "当前后台暂不支持订阅来源",
+        "invalidSubscriptionUrl": "请输入有效的 HTTP 或 HTTPS 订阅地址"
+      }
+    },
+    "provider": {
+      "capabilities": {
+        "nodes": "节点",
+        "ruleSets": "规则集",
+        "workspace": "多端同步"
+      },
+      "connected": "已接入",
+      "changeAccount": "更换账号",
+      "change": "更换",
+      "websiteAria": "服务商网址",
+      "websitePlaceholder": "输入服务商网址，例如 example.com",
+      "lookingUp": "正在查找…",
+      "continue": "继续",
+      "hint": "支持兼容的服务商，无需手动复制订阅链接。",
+      "fetchingNodes": "正在获取节点…",
+      "waitingBrowser": "正在等待浏览器完成登录…",
+      "retrySignIn": "重新登录",
+      "signInBrowser": "在浏览器中登录",
+      "useToken": "改用访问令牌",
+      "useBrowser": "改用浏览器登录",
+      "tokenAria": "访问令牌",
+      "tokenPlaceholder": "粘贴服务商提供的访问令牌",
+      "errors": {
+        "invalidHost": "请输入有效的服务商网址，例如 example.com",
+        "desktopOnly": "请在 Cage 桌面应用中连接服务商",
+        "noNodes": "该服务商未提供节点订阅",
+        "unsupportedAuth": "该服务商暂不支持此方式，请使用订阅链接"
+      }
+    },
+    "ready": {
+      "title": "一切就绪",
+      "subtitle": "进入后随时可在「设置」中调整这些偏好，或重新查看本指引。",
+      "adjust": "调整",
+      "rows": {
+        "theme": "外观主题",
+        "capture": "接管模式",
+        "import": "配置接入"
+      },
+      "currentCaptureMode": "当前接管模式",
+      "skipImport": "暂不导入",
+      "pendingSignIn": "{{method}} · {{host}}（待登录）",
+      "incomplete": "{{method}}（未完成）",
+      "trayHintMac": "关闭主窗口后，Cage 会继续驻留在菜单栏中，随时可快速开关代理与切换节点。",
+      "trayHintOther": "关闭主窗口后，Cage 会继续驻留在系统托盘中，随时可快速开关代理与切换节点。"
+    }
+  }
+}

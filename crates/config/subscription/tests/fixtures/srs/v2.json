@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "exact.example",
+        "中文.example"
+      ],
+      "domain_suffix": [
+        ".sub.example",
+        "suffix.example"
+      ],
+      "domain_keyword": [
+        "needle"
+      ],
+      "ip_cidr": [
+        "192.0.2.0/24",
+        "2001:db8::/32"
+      ],
+      "network": "tcp",
+      "port": [
+        80,
+        443
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/8"
+      ],
+      "source_port": [
+        1234
+      ],
+      "process_name": [
+        "curl"
+      ]
+    },
+    {
+      "type": "logical",
+      "mode": "or",
+      "invert": true,
+      "rules": [
+        {
+          "domain": "blocked.example"
+        },
+        {
+          "type": "logical",
+          "mode": "and",
+          "rules": [
+            {
+              "ip_cidr": [
+                "0.0.0.0/0",
+                "::/0"
+              ]
+            },
+            {
+              "domain_suffix": ".private.example",
+              "invert": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

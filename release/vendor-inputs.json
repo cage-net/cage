@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "wintun": {
+    "version": "0.14.1",
+    "url": "https://www.wintun.net/builds/wintun-0.14.1.zip",
+    "sha256": "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51",
+    "members": {
+      "dll": {
+        "relPath": "wintun/bin/amd64/wintun.dll",
+        "sha256": "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce",
+        "requirePe64": true,
+        "requireAuthenticode": true
+      },
+      "license": {
+        "relPath": "wintun/LICENSE.txt",
+        "sha256": "183adac21e7d96c508c8fd34d394b7b6708bc81564ad1bad61ab66143a008cd2"
+      }
+    }
+  },
+  "webview2Bootstrapper": {
+    "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/610f4c97-3c25-44be-a608-89f4c920791b/MicrosoftEdgeWebview2Setup.exe",
+    "fallbackEvergreenUrl": "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+    "sha256": "90ae8eb0d9d22d6e51fccde49e4d25d266ff9343ad0cc931faa6f482569cea62",
+    "expectedSigner": "Microsoft Corporation"
+  },
+  "windowsNasm": {
+    "version": "2.16.03",
+    "url": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/win64/nasm-2.16.03-win64.zip",
+    "sha256": "3ee4782247bcb874378d02f7eab4e294a84d3d15f3f6ee2de2f47a46aa7226e6"
+  },
+  "openwrtApkImage": "alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0",
+  "dockerBaseImages": {
+    "ubuntu2404": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "alpine323": "alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0"
+  },
+  "linuxCrossToolchain": {
+    "cargoZigbuild": "0.24.1",
+    "ziglang": "0.17.1"
+  },
+  "linuxBpfHeader": {
+    "path": "crates/platform/linux-capture/bpf/include/linux/bpf.h",
+    "sha256": "2a6176fab0f5f54ac6ef3bc68078084871ad0573cdfdcc8bfce29c9430926305"
+  }
+}

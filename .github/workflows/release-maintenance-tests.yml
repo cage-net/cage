@@ -1,0 +1,176 @@
+name: Release, packaging, and maintenance checks
+
+on:
+  pull_request:
+    paths:
+      - 'release/**'
+      - 'scripts/**'
+      - 'crates/maintenance/**'
+      - 'apps/installer/**'
+      - 'apps/desktop/src-tauri/src/updater.rs'
+      - 'apps/desktop/src-tauri/src/lib.rs'
+      - 'apps/desktop/src-tauri/src/windows_vpn.rs'
+      - 'apps/desktop/src-tauri/tauri*.conf.json'
+      - 'apps/desktop/src-tauri/build.rs'
+      - 'apps/desktop/scripts/**'
+      - 'apps/desktop/src/components/views/settings/UpdateCard.tsx'
+      - 'apps/macos/host/UpdateHttp.m'
+      - 'apps/macos/**/*.entitlements'
+      - 'apps/macos/extension/Info.plist'
+      - 'apps/macos/extension/build.sh'
+      - 'apps/windows/vpn-plugin/scripts/**'
+      - 'packaging/**'
+      - '.github/workflows/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  push:
+    branches: [main]
+    paths:
+      - 'release/**'
+      - 'scripts/**'
+      - 'crates/maintenance/**'
+      - 'apps/installer/**'
+      - 'apps/desktop/src-tauri/src/updater.rs'
+      - 'apps/desktop/src-tauri/src/lib.rs'
+      - 'apps/desktop/src-tauri/src/windows_vpn.rs'
+      - 'apps/desktop/src-tauri/tauri*.conf.json'
+      - 'apps/desktop/src-tauri/build.rs'
+      - 'apps/desktop/scripts/**'
+      - 'apps/desktop/src/components/views/settings/UpdateCard.tsx'
+      - 'apps/macos/host/UpdateHttp.m'
+      - 'apps/macos/**/*.entitlements'
+      - 'apps/macos/extension/Info.plist'
+      - 'apps/macos/extension/build.sh'
+      - 'apps/windows/vpn-plugin/scripts/**'
+      - 'packaging/**'
+      - '.github/workflows/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-maintenance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  linux:
+    name: Maintenance & Release Contracts (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: maintenance-linux
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.3'
+      - name: Install Linux Tauri check dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Test, clippy, and format maintenance crate
+        run: |
+          cargo test --locked -p maintenance
+          cargo clippy --locked -p maintenance --all-targets -- -D warnings
+          cargo fmt -p maintenance -- --check
+      - name: Run release & CI Node tests and contract checks
+        run: |
+          node scripts/ci/run-node-tests.mjs
+          node scripts/ci/check-release-contracts.mjs
+      - name: Run Linux service network tests and shell syntax check
+        run: |
+          python3 scripts/ops/linux-service-network.test.py
+          bash scripts/ci/check-shell-syntax.sh
+      - name: Verify OpenWrt hooks & APK version ordering in pinned Alpine container
+        run: |
+          set -euo pipefail
+          image=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('release/vendor-inputs.json','utf8')).openwrtApkImage)")
+          c=$(docker create "$image" sh -eu -c '
+            sh /work/test-lifecycle.sh /work
+            test "$(apk version --test 1.0.0_alpha1-r0 1.0.0_beta1-r0)" = "<"
+            test "$(apk version --test 1.0.0_beta1-r0 1.0.0_rc1-r0)" = "<"
+            test "$(apk version --test 1.0.0_rc1-r0 1.0.0-r0)" = "<"
+          ')
+          trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
+          docker cp packaging/openwrt/. "$c:/work"
+          docker start -a "$c"
+      - name: Build installer frontend
+        run: (cd apps/installer && bun install --frozen-lockfile && bun run build)
+      - name: Check installer crate on Linux
+        run: cargo check --locked -p installer
+
+  windows:
+    name: Maintenance & Installer (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: maintenance-windows
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.3'
+      - name: Test and clippy maintenance crate natively on Windows
+        run: |
+          cargo test --locked -p maintenance
+          cargo clippy --locked -p maintenance --all-targets -- -D warnings
+      - name: Build installer frontend and check installer crate
+        shell: pwsh
+        run: |
+          Push-Location apps/installer
+          bun install --frozen-lockfile
+          bun run build
+          Pop-Location
+          cargo check --locked -p installer
+
+  macos:
+    name: Maintenance & Installer (macOS)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: maintenance-macos
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.3'
+      - name: Test and clippy maintenance crate natively on macOS
+        run: |
+          cargo test --locked -p maintenance
+          cargo clippy --locked -p maintenance --all-targets -- -D warnings
+      - name: Build installer frontend and check installer crate
+        run: |
+          (cd apps/installer && bun install --frozen-lockfile && bun run build)
+          cargo check --locked -p installer

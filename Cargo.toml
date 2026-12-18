@@ -1,0 +1,101 @@
+[workspace]
+resolver = "3"
+exclude = ["third_party/h3"]
+members = ["crates/config/config-model", "crates/config/profile", "crates/config/proxy-uri", "crates/observation", "crates/iperf3", "crates/acme", "crates/tls-capture", "crates/dns-provider", "crates/traceroute", "crates/stun", "crates/service/proxy-host", "crates/weft", "crates/bench", "crates/maintenance", "crates/probe", "crates/taut", "crates/inbound", "crates/transport", "crates/protocols/http", "crates/service/runtime", "crates/service/runtime-api", "crates/service/control", "crates/dns", "crates/session", "crates/packet", "crates/packet-relay", "crates/service/server", "crates/endpoint", "crates/flow", "crates/geo", "crates/script", "crates/policy", "crates/engine", "crates/config/subscription", "crates/protocols/socks5", "crates/outbound", "crates/tls", "crates/protocols/tuic", "crates/protocols/cage-proto", "crates/protocols/cage-cable", "crates/protocols/cage-wire", "crates/protocols/hysteria2", "crates/protocols/vless", "crates/protocols/trojan", "crates/protocols/anytls", "crates/inspect", "crates/platform/ffi", "crates/platform/linux-capture", "crates/platform/windows-capture", "crates/platform/netfilter2-sys", "crates/platform/netfilter2", "apps/desktop/src-tauri", "apps/installer/src-tauri", "apps/cli", "third_party/quinn-proto", "third_party/quinn", "third_party/quinn-udp"]
+# Tauri apps require building the frontend dist directory first; excluded from default members so cargo build succeeds in a Rust-only environment.
+default-members = ["crates/config/config-model", "crates/config/profile", "crates/config/proxy-uri", "crates/observation", "crates/iperf3", "crates/acme", "crates/tls-capture", "crates/dns-provider", "crates/traceroute", "crates/stun", "crates/service/proxy-host", "crates/weft", "crates/bench", "crates/maintenance", "crates/probe", "crates/taut", "crates/inbound", "crates/transport", "crates/protocols/http", "crates/service/runtime", "crates/service/runtime-api", "crates/service/control", "crates/dns", "crates/session", "crates/packet", "crates/packet-relay", "crates/service/server", "crates/endpoint", "crates/flow", "crates/geo", "crates/script", "crates/policy", "crates/engine", "crates/config/subscription", "crates/protocols/socks5", "crates/outbound", "crates/tls", "crates/protocols/tuic", "crates/protocols/cage-proto", "crates/protocols/cage-cable", "crates/protocols/cage-wire", "crates/protocols/hysteria2", "crates/protocols/vless", "crates/protocols/trojan", "crates/protocols/anytls", "crates/inspect", "crates/platform/ffi", "crates/platform/linux-capture", "crates/platform/windows-capture", "crates/platform/netfilter2-sys", "crates/platform/netfilter2", "apps/cli", "third_party/quinn-proto", "third_party/quinn", "third_party/quinn-udp"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+bytes = "1"
+reqwest = { version = "0.13", default-features = false }
+serde_json = "1"
+libc = "0.2"
+http = "1"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", default-features = false }
+tokio-rustls = { version = "0.26", default-features = false }
+rustls = { version = "0.23", default-features = false }
+socket2 = { version = "0.6", features = ["all"] }
+tracing = "0.1"
+traceroute = { path = "crates/traceroute" }
+stun = { path = "crates/stun" }
+iperf3 = { path = "crates/iperf3" }
+
+# Centralized internal crate paths (intermediate libraries use default-features = false; leaf crates enable features explicitly).
+acme = { path = "crates/acme", default-features = false }
+allocator = { path = "crates/allocator", default-features = false }
+anytls = { path = "crates/protocols/anytls", default-features = false }
+bench = { path = "crates/bench", default-features = false }
+taut = { path = "crates/taut", default-features = false }
+config-model = { path = "crates/config/config-model", default-features = false }
+proxy-uri = { path = "crates/config/proxy-uri", default-features = false }
+control = { path = "crates/service/control", default-features = false }
+dns = { path = "crates/dns", default-features = false }
+dns-provider = { path = "crates/dns-provider", default-features = false }
+endpoint = { path = "crates/endpoint", default-features = false }
+engine = { path = "crates/engine", default-features = false }
+flow = { path = "crates/flow", default-features = false }
+geo = { path = "crates/geo", default-features = false }
+http-proxy = { path = "crates/protocols/http", default-features = false }
+hysteria2 = { path = "crates/protocols/hysteria2", default-features = false }
+inbound = { path = "crates/inbound", default-features = false }
+inspect = { path = "crates/inspect", default-features = false }
+linux-capture = { path = "crates/platform/linux-capture", default-features = false }
+maintenance = { path = "crates/maintenance", default-features = false }
+netfilter2 = { path = "crates/platform/netfilter2", default-features = false }
+netfilter2-sys = { path = "crates/platform/netfilter2-sys", default-features = false }
+outbound = { path = "crates/outbound", default-features = false }
+observation = { path = "crates/observation", default-features = false }
+packet = { path = "crates/packet", default-features = false }
+packet-relay = { path = "crates/packet-relay", default-features = false }
+policy = { path = "crates/policy", default-features = false }
+probe = { path = "crates/probe", default-features = false }
+profile = { path = "crates/config/profile", default-features = false }
+runtime = { path = "crates/service/runtime", default-features = false }
+runtime-api = { path = "crates/service/runtime-api", default-features = false }
+proxy-host = { path = "crates/service/proxy-host", default-features = false }
+script = { path = "crates/script", default-features = false }
+server = { path = "crates/service/server", default-features = false }
+session = { path = "crates/session", default-features = false }
+socks5 = { path = "crates/protocols/socks5", default-features = false }
+cage-proto = { path = "crates/protocols/cage-proto", default-features = false }
+cage-cable = { path = "crates/protocols/cage-cable", default-features = false }
+cage-wire = { path = "crates/protocols/cage-wire", default-features = false }
+weft = { path = "crates/weft", default-features = false }
+subscription = { path = "crates/config/subscription", default-features = false }
+tls = { path = "crates/tls", default-features = false }
+tls-capture = { path = "crates/tls-capture", default-features = false }
+transport = { path = "crates/transport", default-features = false }
+trojan = { path = "crates/protocols/trojan", default-features = false }
+tuic = { path = "crates/protocols/tuic", default-features = false }
+vless = { path = "crates/protocols/vless", default-features = false }
+windows-capture = { path = "crates/platform/windows-capture", default-features = false }
+
+# Replace crates.io versions with patched in-tree Rustls, HTTP/3, and Quinn crates.
+[patch.crates-io]
+rustls = { path = "third_party/rustls" }
+h3 = { path = "third_party/h3" }
+h3-quinn = { path = "third_party/h3-quinn" }
+quinn = { path = "third_party/quinn" }
+quinn-proto = { path = "third_party/quinn-proto" }
+quinn-udp = { path = "third_party/quinn-udp" }
+
+[profile.release]
+opt-level = 2
+strip = "debuginfo"
+
+[profile.release-fast]
+inherits = "release"
+opt-level = 1
+incremental = true
+codegen-units = 256
+
+[profile.release-agent]
+inherits = "release"
+lto = "thin"
+strip = "symbols"

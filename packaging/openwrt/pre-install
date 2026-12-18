@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+[ -z "${IPKG_INSTROOT:-}" ] || exit 0
+mkdir -p /etc/cage
+chmod 700 /etc/cage
+backup=$(mktemp -d /etc/cage/backup-apk-XXXXXXXX)
+for path in /usr/bin/cage /etc/init.d/cage /usr/libexec/cage-run /usr/libexec/cage-tproxy /etc/config/cage /etc/cage/config.json /etc/cage/tproxy.nft; do
+  [ ! -f "$path" ] || { mkdir -p "$backup$(dirname "$path")"; cp -p "$path" "$backup$path"; }
+done
+enabled=0 running=0
+if [ -x /etc/init.d/cage ]; then
+  /etc/init.d/cage enabled && enabled=1
+  /etc/init.d/cage running && running=1
+fi
+printf '%s\n%s\n%s\n' "$backup" "$enabled" "$running" > /etc/cage/.apk-state
+if [ "$running" -eq 1 ]; then
+  /etc/init.d/cage stop
+  attempt=0
+  while pidof cage >/dev/null; do
+    attempt=$((attempt + 1))
+    [ "$attempt" -lt 20 ] || { echo 'Previous process has not exited; upgrade aborted' >&2; exit 1; }
+    sleep 1
+  done
+fi
+printf 'Upgrade backup: %s\n' "$backup"

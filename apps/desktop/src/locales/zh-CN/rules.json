@@ -1,0 +1,472 @@
+{
+  "tabs": {
+    "ariaLabel": "规则视图",
+    "classifier": "分类器",
+    "rules": "分流规则",
+    "ruleSets": "规则集",
+    "scripts": "脚本",
+    "statistics": "统计"
+  },
+  "actions": {
+    "unappliedChanges": "修改尚未生效",
+    "editConfigFile": "以配置文件编辑",
+    "testRules": "规则检测",
+    "editorMode": "编辑方式",
+    "modeList": "列表",
+    "modeText": "文本",
+    "applying": "正在应用…",
+    "applyRules": "应用规则",
+    "saveRules": "保存规则",
+    "validateRules": "校验规则",
+    "validating": "正在校验…",
+    "addRuleSet": "添加规则集",
+    "addRule": "添加规则",
+    "addScript": "添加脚本",
+    "applied": "规则已应用",
+    "saved": "规则已保存",
+    "valid": "规则有效",
+    "applyFailed": "应用规则失败"
+  },
+  "classifier": {
+    "title": "分类规则",
+    "description": "分类按顺序执行，同一维度以后一次赋值为准。",
+    "mustBeArray": "分类规则须为数组",
+    "invalidJson": "请输入有效的 JSON"
+  },
+  "list": {
+    "countSummary": "已启用 {{enabled}} / 共 {{total}} 条",
+    "description": "分类完成后，按顺序匹配分流规则。没有命中时直连。",
+    "textFormatHint": "规则格式为“类型,值,策略”。以 # 开头的行为注释，以 # disabled: 标记禁用规则。内联脚本用双引号包裹，表达式中的双引号写成两个。",
+    "proxyPlaceholder": "代理名称",
+    "textPlaceholder": "例如：\nDOMAIN-SUFFIX,adservice.google.com,REJECT\nDOMAIN-SUFFIX,google.com,{{proxy}}\nGEOIP,LAN,PASS\nGEOIP,CN,PASS\nGEOSITE,CN,PASS\nMATCH,PASS",
+    "typesLabel": "类型：",
+    "typesList": "DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、IP-CIDR、IP-CIDR6、SRC-IP-CIDR、SRC-MAC、GEOIP、GEOSITE、DST-PORT、SRC-PORT、NETWORK（TCP 或 UDP）、INTERFACE、INTERFACE-TYPE（WIFI、WIRED、CELLULAR 或 VIRTUAL）、INBOUND、INBOUND-PROTO、INBOUND-PORT、BUNDLE-ID、SIGNING-ID、OWNER-BUNDLE-ID、PROCESS-NAME、PROCESS-PATH-REGEX、ANCESTOR-PROCESS-NAME、ANCESTOR-PROCESS-PATH-REGEX、RULE-SET、TAG、MATCH，以及嵌套的 AND、OR、NOT",
+    "aliasesLabel": "等效写法：",
+    "aliasesList": "domain.name、domain.suffix、domain.keyword、domain.geo、src.ip、src.mac、src.port、dst.ip、dst.ip.geo、dst.port、network、network.interface、network.interface-type、inbound.name、inbound.proto、inbound.port、app.bundle-id、app.signing-id、app.owner-bundle-id、app.name、app.path-regex、app.ancestor-name、app.ancestor-path-regex、rule.set、tag、match、and、or、not，依次对应上述类型，可混用",
+    "tagsLabel": "标签：",
+    "tagsHint": "TAG,browser 匹配分类器设置的 browser=true。",
+    "policiesLabel": "策略：",
+    "policiesHint": "PASS 放行，DIRECT 直连，REJECT 阻断，或填写代理、端点与代理组名称",
+    "policiesAvailable": "（{{names}}）",
+    "listSeparator": "、"
+  },
+  "ruleSets": {
+    "description": "任一条件命中，即视为规则集命中；策略在分流规则中指定。",
+    "sourceFilterAria": "规则集来源筛选",
+    "manageSources": "管理订阅来源…",
+    "searchPlaceholder": "筛选规则集名称…",
+    "empty": "暂无规则集",
+    "noMatch": "无匹配规则集",
+    "untitled": "未命名规则集",
+    "conditionCount_other": "{{count}} 条条件",
+    "editRuleSetAria": "编辑规则集 {{name}}",
+    "editAria": "编辑 {{name}}",
+    "deleteAria": "删除 {{name}}",
+    "remoteReadOnly": "远端只读",
+    "updateFailedStale": "更新失败，继续使用上次有效内容",
+    "updateNow": "立即更新",
+    "viewRuleSetAria": "查看规则集 {{name}}",
+    "viewAria": "查看 {{name}}",
+    "viewRulesTitle": "查看规则",
+    "remoteDescription": "此规则集由远端订阅来源维护。",
+    "addTitle": "添加规则集",
+    "editTitle": "编辑规则集",
+    "sheetDescription": "每行一条匹配条件，不填写策略。",
+    "nameLabel": "名称",
+    "namePlaceholder": "规则集名称",
+    "conditionsLabel": "匹配条件",
+    "errors": {
+      "nameRequired": "请填写规则集名称",
+      "nameDuplicate": "规则集名称已存在",
+      "conditionsRequired": "请添加匹配条件"
+    }
+  },
+  "fieldGroups": {
+    "target": "域名与目标",
+    "app": "应用与进程",
+    "network": "网络与入站",
+    "other": "集合与兜底"
+  },
+  "fields": {
+    "domain_name": {
+      "label": "精确域名",
+      "description": "仅匹配完全相同的域名，不含子域名"
+    },
+    "domain_suffix": {
+      "label": "域名后缀",
+      "description": "匹配该域名及其所有子域名"
+    },
+    "domain_keyword": {
+      "label": "域名关键字",
+      "description": "域名包含指定关键字时命中"
+    },
+    "domain_geo": {
+      "label": "域名分类",
+      "description": "按内置站点分类匹配（如 CN、Google）",
+      "placeholder": "选择分类"
+    },
+    "dst_ip": {
+      "label": "目标网段",
+      "description": "按目标 IP 或网段（CIDR）匹配"
+    },
+    "dst_ip_geo": {
+      "label": "目标 IP 归属",
+      "description": "按目标 IP 所属国家或地区匹配",
+      "placeholder": "选择地区"
+    },
+    "dst_port": {
+      "label": "目标端口",
+      "description": "支持单个端口或范围（如 443、8000-8080）"
+    },
+    "src_ip": {
+      "label": "来源网段",
+      "description": "按发起连接的来源 IP 或网段匹配"
+    },
+    "src_mac": {
+      "label": "来源 MAC",
+      "description": "按局域网设备的 MAC 地址匹配"
+    },
+    "src_port": {
+      "label": "来源端口",
+      "description": "发起连接的源端口或端口范围"
+    },
+    "network": {
+      "label": "传输协议",
+      "description": "匹配 TCP 或 UDP 连接"
+    },
+    "protocol": {
+      "label": "应用层协议",
+      "description": "探测到的连接协议（如 TLS、QUIC、HTTP）"
+    },
+    "network_interface": {
+      "label": "出口网卡",
+      "description": "流量经由的物理或虚拟网卡"
+    },
+    "network_interface-type": {
+      "label": "出口网卡类型",
+      "description": "当前联网方式（Wi-Fi、有线、蜂窝等）"
+    },
+    "inbound_name": {
+      "label": "入站名称",
+      "description": "已配置的入站实例（如 mixed-local）",
+      "placeholder": "选择入站"
+    },
+    "inbound_proto": {
+      "label": "入站协议",
+      "description": "SOCKS5、HTTP 或透明代理"
+    },
+    "inbound_port": {
+      "label": "入站端口",
+      "description": "本地监听端口（如 1080、7890）"
+    },
+    "app_name": {
+      "label": "应用名称",
+      "description": "发起请求的进程或应用名称（如 Telegram）"
+    },
+    "app_path-regex": {
+      "label": "进程路径正则",
+      "description": "用正则表达式匹配进程完整路径"
+    },
+    "app_ancestor-name": {
+      "label": "父进程名称",
+      "description": "启动当前应用的父进程名称（如 Xcode）"
+    },
+    "app_ancestor-path-regex": {
+      "label": "父进程路径正则",
+      "description": "用正则表达式匹配父进程的完整路径"
+    },
+    "app_bundle-id": {
+      "label": "应用 Bundle ID",
+      "description": "应用的 Bundle ID（如 org.telegram.desktop）"
+    },
+    "app_signing-id": {
+      "label": "应用签名标识",
+      "description": "应用的代码签名标识"
+    },
+    "app_owner-bundle-id": {
+      "label": "归属应用 Bundle ID",
+      "description": "辅助或后台进程所属的宿主应用"
+    },
+    "rule_set": {
+      "label": "规则集",
+      "description": "引用已定义的规则集",
+      "placeholder": "选择规则集"
+    },
+    "script_ref": {
+      "label": "脚本引用",
+      "description": "引用已添加的脚本",
+      "placeholder": "选择脚本"
+    },
+    "script_inline": {
+      "label": "内联脚本",
+      "description": "按 JavaScript 表达式的返回值匹配",
+      "placeholder": "编辑表达式"
+    },
+    "match": {
+      "label": "其余全部",
+      "description": "兜底匹配前面所有规则均未命中的流量"
+    },
+    "choices": {
+      "wifi": "Wi-Fi",
+      "wired": "有线",
+      "cellular": "蜂窝网络",
+      "virtual": "虚拟网卡",
+      "transparent": "透明代理"
+    }
+  },
+  "editor": {
+    "builtinPolicies": {
+      "PASS": "PASS 放行",
+      "DIRECT": "DIRECT 直连",
+      "REJECT": "REJECT 阻断"
+    },
+    "emptyOptions": {
+      "ruleSet": "尚未添加规则集",
+      "script": "尚未添加脚本",
+      "inbound": "尚未配置入站",
+      "country": "无可选地区",
+      "site": "域名分类数据不可用"
+    },
+    "proxyGroupMeta": "代理组",
+    "endpointMeta": "端点",
+    "groupsAndBuiltins": "代理组与内置策略",
+    "sourceNodes": "{{source}}节点",
+    "endpointsGroup": "端点",
+    "pickFieldTitle": "选择规则类型",
+    "pickFieldSearch": "搜索规则类型、说明或关键字",
+    "pickFieldEmpty": "暂无可选规则类型",
+    "pickScriptTitle": "选择脚本",
+    "pickScriptSearch": "搜索脚本",
+    "pickRuleSetTitle": "选择规则集",
+    "pickRuleSetSearch": "搜索规则集",
+    "pickPolicyTitle": "选择分流策略",
+    "pickPolicySearch": "搜索策略或节点",
+    "pickPolicyEmpty": "暂无可选策略",
+    "emptyRules": "暂无规则",
+    "colType": "类型",
+    "colMatch": "匹配",
+    "colPolicy": "策略",
+    "colEnabled": "启用",
+    "dragRowAria": "拖动排序，第 {{row}} 行",
+    "dragTitle": "拖动排序",
+    "rawRuleTooltip": "组合规则请在文本中编辑",
+    "editExpression": "编辑表达式",
+    "editExpressionIndex": "编辑表达式 {{index}}",
+    "enableRuleAria": "启用第 {{number}} 条规则",
+    "moreActionsAria": "更多操作，第 {{row}} 行",
+    "moveTop": "置顶",
+    "moveBottom": "置底",
+    "inlineSheetTitle": "编辑内联脚本",
+    "inlineSheetDescription": "表达式通过 flow 读取连接信息，返回 true 时命中。",
+    "matchExpressionAria": "匹配表达式",
+    "notAdded": "{{name}}（未添加）",
+    "ruleTypeAria": "规则类型",
+    "ruleValueAria": "规则值",
+    "policyAria": "策略",
+    "matchesAll": "无条件命中"
+  },
+  "detector": {
+    "title": "规则检测",
+    "description": "按当前模式检测连接采用的策略，无需开启代理。",
+    "hostLabel": "目标地址",
+    "hostPlaceholder": "域名或 IP 地址",
+    "portLabel": "目标端口",
+    "transportLabel": "传输协议",
+    "destinationIpLabel": "目标 IP（可选）",
+    "destinationIpPlaceholder": "用于检测域名对应的 IP 规则",
+    "noAutoResolveHint": "域名不会自动解析。检测 IP 规则时，请填写对应 IP。",
+    "hideAdvanced": "收起补充条件",
+    "showAdvanced": "补充条件",
+    "protocolLabel": "应用层协议",
+    "executableLabel": "进程名称或路径",
+    "sourceIpLabel": "来源 IP",
+    "sourcePortLabel": "来源端口",
+    "sourceMacLabel": "来源 MAC 地址",
+    "bundleIdLabel": "应用 Bundle ID",
+    "signingIdLabel": "应用签名标识",
+    "ownerBundleIdLabel": "归属应用 Bundle ID",
+    "interfaceLabel": "网卡名称",
+    "interfaceTypeLabel": "网卡类型",
+    "serviceLabel": "网络服务名称",
+    "inboundNameLabel": "入站名称",
+    "inboundProtoLabel": "入站协议",
+    "inboundPortLabel": "入站端口",
+    "finalPolicy": "最终策略：{{strategy}}",
+    "reasonGlobal": "使用全局模式的出站",
+    "reasonDirect": "使用直连模式的出站",
+    "reasonDefaultDirect": "使用默认直连策略",
+    "reasonMatched": "最终命中：第 {{number}} 条规则",
+    "tagsResult": "分类结果：{{tags}}",
+    "ruleNumber": "第 {{number}} 条",
+    "statusDisabled": "已禁用",
+    "statusMatchedActive": "命中并生效",
+    "statusMatchedShadowed": "命中，前序规则优先",
+    "statusNoMatch": "未命中",
+    "testing": "正在检测…",
+    "errors": {
+      "portRange": "{{label}}须为 1 至 65535",
+      "hostRequired": "请填写目标域名或 IP 地址",
+      "sourcePairRequired": "来源 IP 与来源端口须一并填写",
+      "inboundIncomplete": "请补全入站名称、协议与端口",
+      "failed": "规则检测失败"
+    }
+  },
+  "scripts": {
+    "description": "在分流规则或规则集中引用脚本，复用同一组匹配逻辑。",
+    "empty": "暂无脚本",
+    "sourceFilterAria": "脚本来源筛选",
+    "searchPlaceholder": "筛选脚本名称…",
+    "noMatch": "无匹配脚本",
+    "viewRefsAria": "查看 {{name}} 的引用",
+    "refCount_other": "{{count}} 处引用",
+    "unused": "未引用",
+    "removeRefsBeforeDelete": "移除引用后可删除",
+    "deleteScriptTitle": "删除脚本",
+    "notFound": "找不到所选脚本。",
+    "deleteDialogTitle": "删除脚本",
+    "deleteDialogConfirm": "删除「{{name}}」？",
+    "saved": "脚本已保存",
+    "deleted": "脚本已删除",
+    "updatedElsewhere": "脚本已更新，请重新打开后再试",
+    "valid": "脚本校验通过",
+    "validationFailed": "脚本校验失败",
+    "remoteDescription": "由订阅来源「{{provider}}」维护。",
+    "detailsAria": "脚本详情",
+    "tabScript": "脚本",
+    "tabReferences": "引用 {{count}}",
+    "nameLabel": "名称",
+    "namePlaceholder": "脚本名称",
+    "codeEditorAria": "脚本代码",
+    "geoData": "地理数据",
+    "geoipLabel": "查询 IP 所属地区",
+    "geositeLabel": "可查询的域名分类",
+    "geositePlaceholder": "如 google, cn",
+    "validateScript": "校验脚本",
+    "noReferences": "暂无规则引用此脚本",
+    "ruleSetBadge": "规则集",
+    "viewRuleSet": "查看规则集",
+    "viewRules": "查看规则",
+    "ruleNumber": "第 {{number}} 条",
+    "disabledBadge": "已禁用",
+    "viaRuleSet": "经「{{name}}」引用",
+    "errors": {
+      "nameRequired": "请填写脚本名称",
+      "nameInvalid": "脚本名称无效",
+      "nameDuplicate": "脚本名称或标识重复",
+      "codeRequired": "请填写脚本代码"
+    }
+  },
+  "quickMenu": {
+    "addRule": "添加规则",
+    "custom": "自定义…",
+    "domainExact": "域名 {{value}}",
+    "domainSuffix": "域名及子域名 {{value}}",
+    "conditionItem": "{{kind}} {{value}}",
+    "kinds": {
+      "domain": "域名",
+      "process": "进程",
+      "ip": "目标地址",
+      "signing": "签名标识",
+      "bundle": "应用 Bundle ID",
+      "owner": "归属应用",
+      "path": "应用路径"
+    },
+    "invalidConfig": "配置无效",
+    "addedAndApplied": "规则已添加并应用，仅对后续连接生效",
+    "added": "规则已添加"
+  },
+  "topology": {
+    "columns": {
+      "client": "0. 客户端",
+      "inbound": "1. 入站流量",
+      "rule": "2. 规则与标签",
+      "policy": "3. 代理组",
+      "outbound": "4. 实际出站",
+      "target": "5. 目标服务"
+    },
+    "backends": {
+      "unknown": "—",
+      "tun": "TUN",
+      "macosFlow": "macOS 透明代理",
+      "windowsNetfilter": "Windows 透明代理",
+      "windowsVpn": "Windows VPN",
+      "macosPacket": "macOS VPN",
+      "linuxTransparent": "Linux 透明代理",
+      "mixed": "显式代理"
+    },
+    "route": {
+      "pending": "待判定",
+      "unforwarded": "未转发"
+    },
+    "groupKinds": {
+      "select": "手动选择",
+      "latency": "延迟最低",
+      "fallback": "故障切换",
+      "load-balance": "负载均衡"
+    },
+    "unknownClient": "未知客户端",
+    "sourceHost": "来源 {{host}}",
+    "noClientInfo": "未提供应用与来源信息",
+    "unknownInbound": "未知入站",
+    "noInboundName": "未提供入站名称",
+    "defaultDirect": "默认直连",
+    "noRuleRecorded": "未记录命中规则",
+    "finalMatchedRule": "最终命中规则",
+    "unknownRule": "规则归属未知",
+    "unknownOutbound": "未知出站",
+    "noRoute": "未提供去向",
+    "unknownTarget": "未知目标",
+    "sameConditionDetail": "同一匹配条件，具体规则见关联连接",
+    "setTag": "设置 {{key}}={{value}}",
+    "clickToInspect": "点击查看关联连接",
+    "otherTag_other": "其他打标（{{count}} 项）",
+    "otherItems_other": "其他（{{count}} 项）",
+    "saveFailedRetry": "保存失败，请重试",
+    "tagBadge": "打标",
+    "outboundCount_other": "{{count}} 个出站",
+    "viaProxy": "经由 {{name}}",
+    "multipleUpstreams": "多个前置代理",
+    "connectionCount_other": "{{count}} 连接",
+    "proxyGroups": "代理组",
+    "clientsAndTargets": "客户端与目标",
+    "collapseNodes": "收起节点",
+    "expandNodes": "展开节点",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "fit": "适配",
+    "filterAria": "筛选连接",
+    "filterPlaceholder": "筛选应用、域名、入站、规则或出站",
+    "statusLive": "实时连接",
+    "statusPaused": "最近快照 · 更新已暂停",
+    "statusWaiting": "等待连接数据",
+    "activeConnections_other": "{{count}} 活跃连接",
+    "snapshotConnections_other": "{{count}} 快照连接",
+    "recentBlocked": "近 1 分钟阻断记录 {{count}} 条",
+    "emptyFiltered": "没有符合条件的活跃连接",
+    "emptyLive": "当前没有活跃连接",
+    "emptyNoData": "暂无连接数据",
+    "connectionClosed": "连接已结束",
+    "nodeGone": "该节点已不在当前活跃连接中。",
+    "linkedConnections_other": "{{count}} 条关联连接",
+    "manageRules": "管理规则",
+    "detailInbound": "入站：{{value}}",
+    "unnamed": "未提供名称",
+    "detailRule": "规则：{{value}}",
+    "notRecorded": "未记录",
+    "detailOutbound": "出站：{{value}}",
+    "detailRate": "上传 {{up}} · 下载 {{down}}",
+    "detailGroup": "代理组：{{name}} → {{selected}}",
+    "noneSelected": "未选中出站",
+    "detailUpstreamProxy": "前置代理：{{chain}}",
+    "detailTagRule": "打标：{{rule}} · {{key}}={{value}}",
+    "incompleteTrace": "部分路径记录缺失。",
+    "detailTags": "标签：{{tags}}",
+    "tagSeparator": "，",
+    "first80Only": "仅展示前 80 条连接。",
+    "groupsDescription": "当前选择用于后续连接；已有连接按实际出站显示。",
+    "noProxyGroups": "尚未配置代理组。",
+    "loadBalanceHint": "按连接分配出站",
+    "currentMember": "当前：{{name}}",
+    "memberActive": "当前"
+  }
+}

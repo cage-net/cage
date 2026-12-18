@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "channels": {
+    "stable": {
+      "requireActiveUpdateKey": true,
+      "minimumOsSigning": {
+        "windows-x86_64": "none",
+        "macos-aarch64": "ad-hoc",
+        "openwrt-x86_64": "none",
+        "openwrt-aarch64": "none"
+      }
+    },
+    "prerelease": {
+      "requireActiveUpdateKey": false,
+      "minimumOsSigning": {
+        "windows-x86_64": "none",
+        "macos-aarch64": "ad-hoc",
+        "openwrt-x86_64": "none",
+        "openwrt-aarch64": "none"
+      }
+    },
+    "dry-run": {
+      "requireActiveUpdateKey": false,
+      "minimumOsSigning": {
+        "windows-x86_64": "none",
+        "macos-aarch64": "ad-hoc",
+        "openwrt-x86_64": "none",
+        "openwrt-aarch64": "none"
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+[target.x86_64-pc-windows-msvc]
+# Use rustup's bundled lld-link instead of MSVC link.exe for much faster linking.
+rustflags = ["-C", "linker=rust-lld", "-C", "linker-flavor=lld-link"]

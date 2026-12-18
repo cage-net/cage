@@ -1,0 +1,97 @@
+{
+  "proxy": "Proxy",
+  "status": {
+    "loading": "Loading status…",
+    "switching": "Switching…"
+  },
+  "profile": {
+    "current": "Profile",
+    "defaultName": "Default",
+    "switchTitle": "Profiles",
+    "count": "{{count}} total"
+  },
+  "groupType": {
+    "select": "Manual",
+    "latency": "Lowest Latency",
+    "fallback": "Fallback",
+    "loadBalance": "Load Balance",
+    "auto": "Auto",
+    "badgeBalance": "LB",
+    "badgeAuto": "Auto",
+    "badgeGroup": "Group"
+  },
+  "groups": {
+    "title": "Proxy Groups",
+    "count": "{{count}} total",
+    "healthyRatio": "{{healthy}}/{{total}} up",
+    "empty": "No nodes in this proxy group"
+  },
+  "outbound": {
+    "more": "More",
+    "itemCount": "{{count}} total",
+    "empty": "No outbounds available",
+    "testLatency": "Test latency"
+  },
+  "latency": {
+    "unhealthy": "Unhealthy",
+    "unhealthyCompact": "Down"
+  },
+  "stats": {
+    "speedAria": "Live speed",
+    "summaryAria": "Statistics",
+    "totalTraffic": "Total",
+    "activeConnections": "Active",
+    "activeConnectionsTitle": "View active connections and add quick rules",
+    "proxyShare": "Proxied"
+  },
+  "connections": {
+    "title": "Active Connections",
+    "count": "{{count}}",
+    "openAll": "View all connections in main window",
+    "empty": "No active connections",
+    "proxyOff": "Proxy is off"
+  },
+  "route": {
+    "pending": "Pending",
+    "unforwarded": "Unforwarded"
+  },
+  "quickRule": {
+    "title": "Quick Rule",
+    "currentRoute": "Current: {{route}}",
+    "matchScope": "Match scope",
+    "scope": {
+      "suffix": "Subdomains",
+      "exactDomain": "Exact",
+      "exactIp": "This IP",
+      "app": "App"
+    },
+    "addToRuleSet": "Add to Rule Set",
+    "noRuleSets": "No rule sets",
+    "ruleSetsAria": "Rule sets",
+    "selectOutbound": "Select Outbound",
+    "directHint": "Bypass proxy",
+    "rejectHint": "Block connection",
+    "added": "Rule added",
+    "appliedNewConnections": "Rule applied for new connections",
+    "addedToRuleSet": "Added to rule set \"{{name}}\""
+  },
+  "footer": {
+    "openMain": "Open Main Window",
+    "settings": "Settings",
+    "quit": "Quit"
+  },
+  "errors": {
+    "toggleFailed": "Failed to toggle proxy",
+    "switchProfileFailed": "Unable to switch profile",
+    "profileSwitchUnsupported": "Profile switching is unavailable",
+    "switchNodeFailed": "Unable to switch node",
+    "switchRoutingFailed": "Unable to switch routing mode",
+    "latencyStartFailed": "Unable to start latency test",
+    "latencyUnavailable": "Latency testing is unavailable",
+    "latencyFailed": "Latency test failed",
+    "addRuleFailed": "Unable to add rule",
+    "addRuleSetFailed": "Unable to add to rule set",
+    "openMainFailed": "Unable to open main window",
+    "statusFailed": "Unable to read proxy status"
+  }
+}

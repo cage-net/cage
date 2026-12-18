@@ -1,0 +1,17 @@
+[package]
+name = "subscription"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+config-model.workspace = true
+proxy-uri.workspace = true
+serde.workspace = true
+serde-saphyr = { version = "2.1", default-features = false, features = ["deserialize"] }
+serde_json.workspace = true
+url = "2"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+base64 = "0.23"

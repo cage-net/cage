@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "runtimeProtocol": 1,
+  "platforms": {
+    "macos-aarch64": {
+      "target": "aarch64-apple-darwin",
+      "assets": [
+        {
+          "id": "macos-app",
+          "file": "cage-macos-aarch64-app.tar.gz",
+          "role": "desktop",
+          "distribution": "github-release",
+          "format": "macos-app-tar-gz",
+          "updatable": true,
+          "profile": "desktop-macos"
+        },
+        {
+          "id": "macos-app-no-extension",
+          "file": "cage-macos-aarch64-app-no-extension.tar.gz",
+          "role": "desktop",
+          "distribution": "github-release",
+          "format": "macos-app-tar-gz",
+          "updatable": false,
+          "profile": "desktop-macos"
+        },
+        {
+          "id": "macos-cli",
+          "file": "cage-macos-aarch64.tar.gz",
+          "role": "cli",
+          "distribution": "github-release",
+          "profile": "macos-cli",
+          "protocolVersion": 1
+        }
+      ]
+    },
+    "windows-x86_64": {
+      "target": "x86_64-pc-windows-msvc",
+      "assets": [
+        {
+          "id": "win-setup",
+          "file": "cage-windows-x86_64-setup.exe",
+          "role": "desktop",
+          "distribution": "github-release",
+          "format": "windows-setup-exe",
+          "updatable": true,
+          "profile": "desktop-windows"
+        },
+        {
+          "id": "win-cli",
+          "file": "cage-windows-x86_64.zip",
+          "role": "cli",
+          "distribution": "github-release",
+          "profile": "windows-cli",
+          "protocolVersion": 1
+        }
+      ]
+    },
+    "linux-x86_64": {
+      "target": "x86_64-unknown-linux-gnu",
+      "assets": [
+        {
+          "id": "linux-deb",
+          "file": "cage-linux-x86_64-app.deb",
+          "role": "desktop",
+          "distribution": "github-release",
+          "profile": "desktop-linux"
+        },
+        {
+          "id": "linux-appimage",
+          "file": "cage-linux-x86_64-app.AppImage",
+          "role": "desktop",
+          "distribution": "github-release",
+          "profile": "desktop-linux"
+        },
+        {
+          "id": "linux-cli-x64",
+          "file": "cage-linux-x86_64.tar.gz",
+          "role": "cli",
+          "distribution": "github-release",
+          "profile": "linux-cli",
+          "protocolVersion": 1
+        }
+      ]
+    },
+    "linux-x86_64-musl": {
+      "target": "x86_64-unknown-linux-musl",
+      "assets": [
+        {
+          "id": "linux-musl-x64",
+          "file": "cage-linux-x86_64-musl.tar.gz",
+          "role": "cli",
+          "distribution": "github-release",
+          "profile": "openwrt",
+          "staticMusl": true,
+          "protocolVersion": 1
+        }
+      ]
+    },
+    "linux-aarch64-musl": {
+      "target": "aarch64-unknown-linux-musl",
+      "assets": [
+        {
+          "id": "linux-musl-arm64",
+          "file": "cage-linux-aarch64-musl.tar.gz",
+          "role": "cli",
+          "distribution": "github-release",
+          "profile": "openwrt",
+          "staticMusl": true,
+          "protocolVersion": 1
+        }
+      ]
+    },
+    "openwrt-x86_64": {
+      "target": "x86_64-unknown-linux-musl",
+      "openwrtArch": "x86_64",
+      "assets": [
+        {
+          "id": "openwrt-x64",
+          "fileTemplate": "cage-{apkVersion}_x86_64.apk",
+          "role": "openwrt-apk",
+          "distribution": "github-release",
+          "profile": "openwrt"
+        }
+      ]
+    },
+    "openwrt-aarch64": {
+      "target": "aarch64-unknown-linux-musl",
+      "openwrtArch": "aarch64_cortex-a53",
+      "assets": [
+        {
+          "id": "openwrt-arm64",
+          "fileTemplate": "cage-{apkVersion}_aarch64_cortex-a53.apk",
+          "role": "openwrt-apk",
+          "distribution": "github-release",
+          "profile": "openwrt"
+        }
+      ]
+    },
+    "linux-x86_64-agent-musl": {
+      "target": "x86_64-unknown-linux-musl",
+      "assets": [
+        {
+          "id": "linux-agent-musl",
+          "file": "cage-linux-x86_64-agent-musl.tar.gz",
+          "role": "agent",
+          "distribution": "docker-only",
+          "profile": "agent",
+          "staticMusl": true,
+          "protocolVersion": null
+        }
+      ]
+    }
+  },
+  "dockerVariants": [
+    {
+      "variant": "full",
+      "platform": "linux-x86_64",
+      "archive": "cage-linux-x86_64.tar.gz",
+      "dockerfile": "packaging/docker/Dockerfile",
+      "suffix": "",
+      "defaultTag": "latest"
+    },
+    {
+      "variant": "slim",
+      "platform": "linux-x86_64-musl",
+      "archive": "cage-linux-x86_64-musl.tar.gz",
+      "dockerfile": "packaging/docker/Dockerfile.slim",
+      "suffix": "-slim",
+      "defaultTag": "slim"
+    },
+    {
+      "variant": "agent",
+      "platform": "linux-x86_64-agent-musl",
+      "archive": "cage-linux-x86_64-agent-musl.tar.gz",
+      "dockerfile": "packaging/docker/Dockerfile.agent",
+      "suffix": "-agent",
+      "defaultTag": "agent"
+    }
+  ],
+  "versionExceptions": [
+    {
+      "path": "apps/windows/vpn-plugin/AppxManifest.xml",
+      "reason": "Independent development-only Windows VPN plugin AppX package"
+    }
+  ]
+}

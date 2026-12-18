@@ -1,0 +1,65 @@
+{
+  "$schema": "https://cage.rs/schemas/config.v1.schema.json",
+  "routing": { "mode": "rule" },
+  "capture": {
+    "bypass": { "cidrs": ["192.168.0.0/16", "10.0.0.0/8"] }
+  },
+  "dns": {
+    "upstreams": [
+      { "type": "system", "name": "local" },
+      { "type": "doh", "name": "cf", "url": "https://cloudflare-dns.com/dns-query", "bootstrap": ["1.1.1.1"], "outbound": "primary" },
+      { "type": "doh", "name": "cf-bootstrap", "url": "https://cloudflare-dns.com/dns-query", "bootstrap": ["1.1.1.1"], "outbound": "DIRECT" }
+    ],
+    "routing": {
+      "mode": "dns-rules",
+      "rules": [
+        { "match": { "type": "domain.geo", "value": "cn" }, "upstreams": "local" }
+      ],
+      "fallback": "cf"
+    },
+    "hijack": ["udp:53", "tcp:53"],
+    "cacheCapacity": 4096,
+    "fakeIp": { "mode": "exclude", "geosite": ["cn"], "ttlSecs": 1 }
+  },
+  "proxies": [
+    {
+      "name": "jp-cable",
+      "type": "cage-cable",
+      "server": "edge.example.com",
+      "port": 443,
+      "uuid": "f81c4f7a-3b5d-4e9a-8c21-0abcdef01234",
+      "psk": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "congestion": "taut",
+      "tls": {
+        "fingerprint": "chrome",
+        "ech": { "type": "dns", "upstream": "cf-bootstrap" }
+      }
+    },
+    {
+      "name": "hk-wire",
+      "type": "cage-wire",
+      "server": "wire.example.com",
+      "port": 443,
+      "uuid": "f81c4f7a-3b5d-4e9a-8c21-0abcdef01234",
+      "psk": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "tls": { "fingerprint": "chrome" }
+    }
+  ],
+  "groups": [
+    {
+      "name": "primary",
+      "type": "latency",
+      "source": { "type": "all" },
+      "check": { "intervalSecs": 300 }
+    }
+  ],
+  "rules": [
+    {
+      "name": "Pass LAN",
+      "when": { "type": "dst.ip", "value": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] },
+      "action": { "type": "route", "target": "PASS" }
+    },
+    "GEOSITE,cn,DIRECT",
+    "MATCH,primary"
+  ]
+}

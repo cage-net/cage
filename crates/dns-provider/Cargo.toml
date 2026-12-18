@@ -1,0 +1,14 @@
+[package]
+name = "dns-provider"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+reqwest = { workspace = true, features = ["rustls-no-provider", "json"] }
+serde.workspace = true
+serde_json.workspace = true
+tls.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }

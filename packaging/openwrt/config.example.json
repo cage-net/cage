@@ -1,0 +1,9 @@
+{
+  "inbounds": [
+    { "name": "transparent-v4", "type": "transparent", "listen": "0.0.0.0:12345", "bypassMark": 255 },
+    { "name": "transparent-v6", "type": "transparent", "listen": "[::]:12345", "bypassMark": 255 },
+    { "name": "mixed", "type": "mixed", "listen": "127.0.0.1:19001" }
+  ],
+  "proxies": [],
+  "rules": ["MATCH,DIRECT"]
+}

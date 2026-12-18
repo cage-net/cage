@@ -1,0 +1,22 @@
+[package]
+name = "cage-wire"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cage-proto = { workspace = true, features = ["crypto"] }
+getrandom = "0.4"
+http.workspace = true
+httparse = "1"
+inbound.workspace = true
+outbound.workspace = true
+ring = "0.17"
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+transport.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tls.workspace = true
+tokio-rustls = { workspace = true, features = ["ring"] }

@@ -1,0 +1,6935 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "description": "Root of the v1 configuration document.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "acme": {
+      "$ref": "#/definitions/AcmeConfig_for_AcmeAccount"
+    },
+    "capture": {
+      "$ref": "#/definitions/CaptureConfig"
+    },
+    "certs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/CertificateSource"
+      }
+    },
+    "classifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ClassifierRule"
+      }
+    },
+    "controller": {
+      "$ref": "#/definitions/ControllerConfig"
+    },
+    "dns": {
+      "$ref": "#/definitions/DnsConfig"
+    },
+    "egress": {
+      "$ref": "#/definitions/EgressConfig"
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/EndpointNode"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Group"
+      }
+    },
+    "inbounds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/InboundConfig"
+      }
+    },
+    "ingress": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/IngressConfig"
+      }
+    },
+    "observability": {
+      "$ref": "#/definitions/ObservabilityConfig"
+    },
+    "platforms": {
+      "$ref": "#/definitions/Platforms"
+    },
+    "privacy": {
+      "$ref": "#/definitions/PrivacyConfig"
+    },
+    "provider": {
+      "$ref": "#/definitions/ProviderConfig"
+    },
+    "proxies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ProxyNode"
+      }
+    },
+    "routing": {
+      "$ref": "#/definitions/RoutingConfig"
+    },
+    "ruleSets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RuleSet"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RuleEntry"
+      }
+    },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ScriptDefinition"
+      }
+    },
+    "tweak": {
+      "$ref": "#/definitions/Tweak"
+    },
+    "version": {
+      "description": "Configuration document major version (fixed to 1 for v1; omitted implies 1).",
+      "type": "integer",
+      "const": 1,
+      "minimum": 0.0
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "AcmeAccount": {
+      "type": "object",
+      "required": [
+        "directory"
+      ],
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "eab": {
+          "$ref": "#/definitions/AcmeEab"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AcmeAccountInline": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "description": "Defaults to letsencrypt when omitted at every level.",
+          "type": "string"
+        },
+        "eab": {
+          "$ref": "#/definitions/AcmeEab"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AcmeChallenge": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "mode": {
+              "description": "Defaults to on-demand.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Http01Mode"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "http-01"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "dns-01"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dns-persist-01"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AcmeConfig_for_AcmeAccount": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/RefOr_for_AcmeAccountInline"
+        },
+        "accounts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/AcmeAccount"
+          }
+        },
+        "challenge": {
+          "$ref": "#/definitions/AcmeChallenge"
+        },
+        "dnsProviders": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/DnsProvider"
+          }
+        },
+        "dnsZones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "profile": {
+          "type": "string"
+        },
+        "renewBeforeDays": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "storage": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AcmeConfig_for_AcmeAccountInline": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/RefOr_for_AcmeAccountInline"
+        },
+        "accounts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/AcmeAccountInline"
+          }
+        },
+        "challenge": {
+          "$ref": "#/definitions/AcmeChallenge"
+        },
+        "dnsProviders": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/DnsProvider"
+          }
+        },
+        "dnsZones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "profile": {
+          "type": "string"
+        },
+        "renewBeforeDays": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "storage": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AcmeEab": {
+      "type": "object",
+      "required": [
+        "hmacKey",
+        "kid"
+      ],
+      "properties": {
+        "hmacKey": {
+          "type": "string"
+        },
+        "kid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AdaptiveProtocol": {
+      "type": "string",
+      "enum": [
+        "vless",
+        "trojan",
+        "tuic",
+        "hysteria2",
+        "http"
+      ]
+    },
+    "AdaptiveUser": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BalanceStrategy": {
+      "type": "string",
+      "enum": [
+        "consistent-hash",
+        "round-robin",
+        "least-load"
+      ]
+    },
+    "Bandwidth": {
+      "description": "Nominal bandwidth: a single rate applies to both directions, or specify upload and download separately.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/NumericUnit_for_uint64"
+        },
+        {
+          "$ref": "#/definitions/RateLimit"
+        }
+      ]
+    },
+    "CableCapabilities": {
+      "type": "object",
+      "properties": {
+        "h3Datagram": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "innerAesGcm": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "udpMultiTarget": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CableCarrier": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "h2",
+        "h3",
+        "ws"
+      ]
+    },
+    "CableH2": {
+      "type": "object",
+      "properties": {
+        "bulkSendBufferKiB": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 512.0,
+          "minimum": 64.0
+        },
+        "interactiveSendBufferKiB": {
+          "description": "Defaults to 64.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 512.0,
+          "minimum": 16.0
+        },
+        "maxFrameSizeKiB": {
+          "description": "Defaults to 72.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 136.0,
+          "minimum": 16.0
+        },
+        "softStreamLimit": {
+          "description": "Defaults to 2.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 128.0,
+          "minimum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "CableUser": {
+      "type": "object",
+      "required": [
+        "psk",
+        "uuid"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "previousPsk": {
+          "type": "string"
+        },
+        "psk": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptureApps": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mode": {
+          "$ref": "#/definitions/CaptureAppsMode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptureAppsMode": {
+      "type": "string",
+      "enum": [
+        "all",
+        "include",
+        "exclude"
+      ]
+    },
+    "CaptureAppsOverride": {
+      "type": "object",
+      "properties": {
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mode": {
+          "$ref": "#/definitions/CaptureAppsMode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptureBypass": {
+      "type": "object",
+      "properties": {
+        "cidrs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "maximum": 65535.0,
+            "minimum": 1.0
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptureConfig": {
+      "type": "object",
+      "properties": {
+        "apps": {
+          "$ref": "#/definitions/CaptureApps"
+        },
+        "bypass": {
+          "$ref": "#/definitions/CaptureBypass"
+        },
+        "ebpf": {
+          "$ref": "#/definitions/EbpfCaptureConfig"
+        },
+        "netfilter": {
+          "$ref": "#/definitions/NetfilterCaptureConfig"
+        },
+        "sourceMacInterfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CaptureOverride": {
+      "type": "object",
+      "properties": {
+        "apps": {
+          "$ref": "#/definitions/CaptureAppsOverride"
+        },
+        "bypass": {
+          "$ref": "#/definitions/CaptureBypass"
+        },
+        "ebpf": {
+          "$ref": "#/definitions/EbpfCaptureOverride"
+        },
+        "netfilter": {
+          "$ref": "#/definitions/NetfilterCaptureConfig"
+        },
+        "sourceMacInterfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CarrierAccess": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "cdn"
+      ]
+    },
+    "CertificateSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "certificate",
+            "privateKey",
+            "type"
+          ],
+          "properties": {
+            "certificate": {
+              "type": "string"
+            },
+            "privateKey": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "file"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "hosts",
+            "type"
+          ],
+          "properties": {
+            "account": {
+              "$ref": "#/definitions/RefOr_for_AcmeAccountInline"
+            },
+            "challenge": {
+              "$ref": "#/definitions/AcmeChallenge"
+            },
+            "hosts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "profile": {
+              "type": "string"
+            },
+            "renewBeforeDays": {
+              "type": "integer",
+              "format": "uint32",
+              "maximum": 4294967295.0,
+              "minimum": 0.0
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "acme"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClassifierCondition": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/ClassifierConditionObject"
+        }
+      ]
+    },
+    "ClassifierConditionObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "match"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "conditions",
+            "type"
+          ],
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ClassifierCondition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "and"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "conditions",
+            "type"
+          ],
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ClassifierCondition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "or"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "condition",
+            "type"
+          ],
+          "properties": {
+            "condition": {
+              "$ref": "#/definitions/ClassifierCondition"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "not"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "key",
+            "type",
+            "value"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tag"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_TagValue"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.suffix"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.keyword"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.geo"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.ip"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.ip"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.mac"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.ip.geo"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "protocol"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network.interface"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network.interface-type"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.proto"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "rule.set"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.path-regex"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.ancestor-name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.ancestor-path-regex"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.bundle-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.signing-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.owner-bundle-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClassifierRule": {
+      "type": "object",
+      "required": [
+        "set",
+        "when"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/TagValue"
+          }
+        },
+        "when": {
+          "$ref": "#/definitions/ClassifierCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClientEch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "configList",
+            "type"
+          ],
+          "properties": {
+            "configList": {
+              "type": "string"
+            },
+            "enabled": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "config-list"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "upstream"
+          ],
+          "properties": {
+            "enabled": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "dns"
+              ]
+            },
+            "upstream": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClientStreamTransport": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "tcp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "path": {
+              "description": "Defaults to /.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "ws"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "serviceName": {
+              "description": "Defaults to GunService.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "grpc"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClientTls": {
+      "type": "object",
+      "properties": {
+        "alpn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ech": {
+          "$ref": "#/definitions/ClientEch"
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "skipCertVerify": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "sni": {
+          "type": "string"
+        },
+        "verifyName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Congestion": {
+      "type": "string",
+      "enum": [
+        "cubic",
+        "bbr",
+        "bbr-quiche",
+        "bbr2",
+        "new-reno",
+        "taut"
+      ]
+    },
+    "ConnectionTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "address",
+            "type"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "upstream"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ConnectionTweak": {
+      "type": "object",
+      "properties": {
+        "connectTimeoutMs": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 300000.0,
+          "minimum": 1000.0
+        },
+        "udpIdleTimeoutMs": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 3600000.0,
+          "minimum": 1000.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ControllerConfig": {
+      "type": "object",
+      "required": [
+        "listen"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "httpsHost": {
+          "type": "string"
+        },
+        "lanHttp": {
+          "type": "string"
+        },
+        "listen": {
+          "$ref": "#/definitions/OneOrMany_for_String"
+        },
+        "virtualIp": {
+          "description": "Defaults to 198.19.255.254.",
+          "type": "string",
+          "format": "ipv4"
+        },
+        "webui": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ControllerOverride": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "httpsHost": {
+          "type": "string"
+        },
+        "lanHttp": {
+          "type": "string"
+        },
+        "listen": {
+          "$ref": "#/definitions/OneOrMany_for_String"
+        },
+        "virtualIp": {
+          "description": "Defaults to 198.19.255.254.",
+          "type": "string",
+          "format": "ipv4"
+        },
+        "webui": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsConfig": {
+      "type": "object",
+      "required": [
+        "upstreams"
+      ],
+      "properties": {
+        "cacheCapacity": {
+          "description": "Zero disables caching.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 1000000.0,
+          "minimum": 0.0
+        },
+        "fakeIp": {
+          "$ref": "#/definitions/FakeIp"
+        },
+        "hijack": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Hijack"
+          }
+        },
+        "listen": {
+          "$ref": "#/definitions/OneOrMany_for_DnsListener"
+        },
+        "maxInflight": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 65536.0,
+          "minimum": 1.0
+        },
+        "routing": {
+          "$ref": "#/definitions/DnsRouting"
+        },
+        "timeoutMs": {
+          "description": "Defaults to 5000.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 300000.0,
+          "minimum": 1.0
+        },
+        "upstreams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DnsUpstream"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsListener": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/EncryptedDnsListener"
+        }
+      ]
+    },
+    "DnsMatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.suffix"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.geo"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "query.type"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "geosite": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "script.inline"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DnsOverride": {
+      "description": "Per-routing-mode overrides do not change listeners or caches.",
+      "type": "object",
+      "properties": {
+        "maxInflight": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 65536.0,
+          "minimum": 1.0
+        },
+        "routing": {
+          "$ref": "#/definitions/DnsRouting"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 300000.0,
+          "minimum": 1.0
+        },
+        "upstreams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DnsUpstream"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsPlatformOverride": {
+      "description": "A platform may inherit the base upstream list.",
+      "type": "object",
+      "properties": {
+        "cacheCapacity": {
+          "description": "Zero disables caching.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 1000000.0,
+          "minimum": 0.0
+        },
+        "fakeIp": {
+          "$ref": "#/definitions/FakeIp"
+        },
+        "hijack": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Hijack"
+          }
+        },
+        "listen": {
+          "$ref": "#/definitions/OneOrMany_for_DnsListener"
+        },
+        "maxInflight": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 65536.0,
+          "minimum": 1.0
+        },
+        "routing": {
+          "$ref": "#/definitions/DnsRouting"
+        },
+        "timeoutMs": {
+          "description": "Defaults to 5000.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 300000.0,
+          "minimum": 1.0
+        },
+        "upstreams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DnsUpstream"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsProvider": {
+      "type": "object",
+      "required": [
+        "apiTokenFile",
+        "type"
+      ],
+      "properties": {
+        "apiTokenFile": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/DnsProviderKind"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsProviderKind": {
+      "type": "string",
+      "enum": [
+        "cloudflare",
+        "digitalocean"
+      ]
+    },
+    "DnsRouting": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "fallback",
+            "mode"
+          ],
+          "properties": {
+            "fallback": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "dns-rules"
+              ]
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DnsRule"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "traffic-rules"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DnsRule": {
+      "type": "object",
+      "required": [
+        "match",
+        "upstreams"
+      ],
+      "properties": {
+        "match": {
+          "$ref": "#/definitions/DnsMatch"
+        },
+        "upstreams": {
+          "$ref": "#/definitions/OneOrMany_for_String"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DnsUpstream": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "system"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bootstrap": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "outbound": {
+              "type": "string"
+            },
+            "port": {
+              "description": "Defaults to 53.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "server": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "udp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bootstrap": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "outbound": {
+              "type": "string"
+            },
+            "port": {
+              "description": "Defaults to 53.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "server": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tcp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bootstrap": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "outbound": {
+              "type": "string"
+            },
+            "port": {
+              "description": "Defaults to 853.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "server": {
+              "type": "string"
+            },
+            "sni": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "dot"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bootstrap": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "outbound": {
+              "type": "string"
+            },
+            "port": {
+              "description": "Defaults to 853.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "server": {
+              "type": "string"
+            },
+            "sni": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "doq"
+              ]
+            },
+            "zeroRtt": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "url"
+          ],
+          "properties": {
+            "bootstrap": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "outbound": {
+              "type": "string"
+            },
+            "sni": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "doh"
+              ]
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "EbpfCaptureConfig": {
+      "type": "object",
+      "required": [
+        "destinations",
+        "inbound"
+      ],
+      "properties": {
+        "bypassUids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "maximum": 4294967295.0,
+            "minimum": 0.0
+          }
+        },
+        "captureMark": {
+          "description": "Defaults to 1.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "cgroupPath": {
+          "description": "Defaults to /sys/fs/cgroup.",
+          "type": "string"
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "description": "Defaults to true when the block is present.",
+          "type": "boolean"
+        },
+        "inbound": {
+          "type": "string"
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "local": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "maximum": 65535.0,
+            "minimum": 0.0
+          }
+        },
+        "routeTable": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "rulePriority": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "tcPriority": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "EbpfCaptureOverride": {
+      "type": "object",
+      "properties": {
+        "bypassUids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "maximum": 4294967295.0,
+            "minimum": 0.0
+          }
+        },
+        "captureMark": {
+          "description": "Defaults to 1.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "cgroupPath": {
+          "description": "Defaults to /sys/fs/cgroup.",
+          "type": "string"
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "description": "Defaults to true when the block is present.",
+          "type": "boolean"
+        },
+        "inbound": {
+          "type": "string"
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "local": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "maximum": 65535.0,
+            "minimum": 0.0
+          }
+        },
+        "routeTable": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "rulePriority": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "tcPriority": {
+          "description": "Defaults to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "EgressConfig": {
+      "type": "object",
+      "properties": {
+        "dscp": {
+          "description": "Defaults to 0.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 63.0,
+          "minimum": 0.0
+        },
+        "interface": {
+          "type": "string"
+        },
+        "mark": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 1.0
+        },
+        "sourceIpv4": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "sourceIpv6": {
+          "type": "string",
+          "format": "ipv6"
+        },
+        "targetFamily": {
+          "description": "Defaults to dual.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/TargetFamily"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "EncryptedDnsListener": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "address",
+            "cert",
+            "type"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "allowPublic": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "cert": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "dot"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "address",
+            "cert",
+            "type"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "allowPublic": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "cert": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "doq"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "address",
+            "cert",
+            "type"
+          ],
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "allowPublic": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "cert": {
+              "type": "string"
+            },
+            "path": {
+              "description": "Defaults to /dns-query.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "doh"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "EndpointNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "interface",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "interface": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "interface"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "peers",
+            "privateKey",
+            "type"
+          ],
+          "properties": {
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "ip"
+              }
+            },
+            "ipv4": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "ipv6": {
+              "type": "string",
+              "format": "ipv6"
+            },
+            "mtu": {
+              "description": "Defaults to 1420.",
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 1500.0,
+              "minimum": 576.0
+            },
+            "name": {
+              "type": "string"
+            },
+            "peers": {
+              "description": "V1 supports exactly one peer.",
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/WireguardPeer"
+              },
+              "maxItems": 1,
+              "minItems": 1
+            },
+            "privateKey": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "wireguard"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "account",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "account": {
+              "$ref": "#/definitions/WarpAccount"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "h2Server": {
+              "type": "string"
+            },
+            "mtu": {
+              "description": "Defaults to 1280.",
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 1500.0,
+              "minimum": 576.0
+            },
+            "name": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "transport": {
+              "description": "Defaults to auto.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/WarpTransport"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "warp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FakeIp": {
+      "type": "object",
+      "properties": {
+        "domainSuffixes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "description": "Defaults to true when this block is present.",
+          "type": "boolean"
+        },
+        "geosite": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ipv4Range": {
+          "description": "Defaults to 198.18.0.0/15.",
+          "type": "string"
+        },
+        "ipv6Range": {
+          "type": "string"
+        },
+        "mode": {
+          "description": "Defaults to exclude.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/FakeIpMode"
+            }
+          ]
+        },
+        "ttlSecs": {
+          "description": "Defaults to 1.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 3600.0,
+          "minimum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "FakeIpMode": {
+      "type": "string",
+      "enum": [
+        "all",
+        "include",
+        "exclude"
+      ]
+    },
+    "Group": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "source",
+            "type"
+          ],
+          "properties": {
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "selected": {
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/definitions/GroupSource"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "select"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "source",
+            "type"
+          ],
+          "properties": {
+            "check": {
+              "$ref": "#/definitions/GroupCheck"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/definitions/GroupSource"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "fallback"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "source",
+            "type"
+          ],
+          "properties": {
+            "check": {
+              "$ref": "#/definitions/GroupCheck"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/definitions/GroupSource"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "latency"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "source",
+            "type"
+          ],
+          "properties": {
+            "check": {
+              "$ref": "#/definitions/GroupCheck"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/definitions/GroupSource"
+            },
+            "strategy": {
+              "description": "Defaults to consistent-hash.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BalanceStrategy"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "load-balance"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "GroupCheck": {
+      "type": "object",
+      "properties": {
+        "expectedStatus": {
+          "description": "Defaults to 204.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 299.0,
+          "minimum": 200.0
+        },
+        "intervalSecs": {
+          "description": "Defaults to 300.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 3600.0,
+          "minimum": 30.0
+        },
+        "url": {
+          "description": "Defaults to https://www.gstatic.com/generate_204.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GroupSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "all"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "members",
+            "type"
+          ],
+          "properties": {
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "manual"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "countries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "providers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "filter"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Hijack": {
+      "type": "string",
+      "enum": [
+        "udp:53",
+        "tcp:53"
+      ]
+    },
+    "Http01Mode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "on-demand"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "redirectToHttps": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "persistent"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "path",
+            "type"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "webroot"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "HttpAlpn": {
+      "type": "string",
+      "enum": [
+        "http/1.1",
+        "h2",
+        "h3"
+      ]
+    },
+    "HttpProtocol": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "h1"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "h2"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "quicVersion": {
+              "$ref": "#/definitions/QuicVersion"
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "h3"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "HttpTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "origin",
+            "type"
+          ],
+          "properties": {
+            "origin": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "upstream"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "allowPublic": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "doh"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "HysteriaCongestion": {
+      "type": "string",
+      "enum": [
+        "cubic",
+        "bbr-quiche"
+      ]
+    },
+    "HysteriaPort": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "InboundConfig": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "listen",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "mixed"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "bypassMark",
+            "listen",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "bypassMark": {
+              "type": "integer",
+              "format": "uint32",
+              "maximum": 4294967295.0,
+              "minimum": 0.0
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "transparent"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "bypass",
+            "interfaceName",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "bypass": {
+              "$ref": "#/definitions/TunBypass"
+            },
+            "interfaceName": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tun"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "listen",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "socks5"
+              ]
+            },
+            "udp": {
+              "type": "boolean"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Socks5User"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "fallback": {
+              "type": "string"
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "maxConnections": {
+              "description": "Defaults to 1024.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 1.0
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "http"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UuidPasswordUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "transport": {
+              "description": "Defaults to tcp.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ServerStreamTransport"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "vless"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/VlessUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "transport": {
+              "description": "Defaults to tcp.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ServerStreamTransport"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "trojan"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PasswordUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "anytls"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PasswordUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerQuicTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tuic"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UuidPasswordUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "congestion": {
+              "description": "Defaults to bbr-quiche.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/HysteriaCongestion"
+                }
+              ]
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "masquerade": {
+              "$ref": "#/definitions/Masquerade"
+            },
+            "name": {
+              "type": "string"
+            },
+            "obfsPassword": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "hysteria2"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PasswordUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "access": {
+              "$ref": "#/definitions/OneOrMany_for_CarrierAccess"
+            },
+            "altSvc": {
+              "type": "string"
+            },
+            "authHeader": {
+              "type": "string"
+            },
+            "capabilities": {
+              "$ref": "#/definitions/CableCapabilities"
+            },
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "fallback": {
+              "type": "string"
+            },
+            "h2": {
+              "$ref": "#/definitions/CableH2"
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "maxConnections": {
+              "description": "Defaults to 1024.",
+              "type": "integer",
+              "format": "uint",
+              "minimum": 1.0
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "proofHeader": {
+              "type": "string"
+            },
+            "recordSizeKiB": {
+              "description": "Defaults to 64.",
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 128.0,
+              "minimum": 1.0
+            },
+            "serviceId": {
+              "type": "string"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "cage-cable"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CableUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "serviceId",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "allowUdp": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            },
+            "authHeader": {
+              "description": "Defaults to authorization.",
+              "type": "string"
+            },
+            "ktls": {
+              "$ref": "#/definitions/WireKtls"
+            },
+            "limits": {
+              "$ref": "#/definitions/WireLimits"
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "openTimeoutSecs": {
+              "description": "Defaults to 10.",
+              "type": "integer",
+              "format": "uint32",
+              "maximum": 4294967295.0,
+              "minimum": 1.0
+            },
+            "path": {
+              "description": "Defaults to /.",
+              "type": "string"
+            },
+            "preauthTimeoutSecs": {
+              "description": "Defaults to 5.",
+              "type": "integer",
+              "format": "uint32",
+              "maximum": 4294967295.0,
+              "minimum": 1.0
+            },
+            "reuse": {
+              "$ref": "#/definitions/WireServerReuse"
+            },
+            "serviceId": {
+              "type": "string"
+            },
+            "tcp": {
+              "$ref": "#/definitions/WireServerTcp"
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "cage-wire"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/WireUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "type",
+            "users"
+          ],
+          "properties": {
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "fallback": {
+              "type": "string"
+            },
+            "listen": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            },
+            "name": {
+              "type": "string"
+            },
+            "protocols": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AdaptiveProtocol"
+              }
+            },
+            "tls": {
+              "$ref": "#/definitions/ServerQuicTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "adaptive"
+              ]
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AdaptiveUser"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "InboundTweak": {
+      "type": "object",
+      "properties": {
+        "maxFlows": {
+          "description": "Defaults to 1024.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "IngressConfig": {
+      "type": "object",
+      "required": [
+        "listen",
+        "name",
+        "routes",
+        "tls"
+      ],
+      "properties": {
+        "fallback": {
+          "type": "string"
+        },
+        "h3": {
+          "description": "Omission disables HTTP/3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/IngressH3"
+            }
+          ]
+        },
+        "listen": {
+          "$ref": "#/definitions/OneOrMany_for_String"
+        },
+        "name": {
+          "type": "string"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IngressRoute"
+          }
+        },
+        "tls": {
+          "$ref": "#/definitions/IngressTls"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IngressH3": {
+      "type": "object",
+      "properties": {
+        "congestion": {
+          "description": "Defaults to taut.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Congestion"
+            }
+          ]
+        },
+        "enabled": {
+          "description": "Defaults to true when the block is present.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IngressPath": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "exact"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "prefix"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "IngressRoute": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "type"
+          ],
+          "properties": {
+            "alpn": {
+              "type": "string"
+            },
+            "ech": {
+              "type": "boolean"
+            },
+            "sni": {
+              "type": "string"
+            },
+            "target": {
+              "$ref": "#/definitions/ConnectionTarget"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "connection"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "type"
+          ],
+          "properties": {
+            "alpn": {
+              "$ref": "#/definitions/HttpAlpn"
+            },
+            "ech": {
+              "type": "boolean"
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "host": {
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/definitions/IngressPath"
+            },
+            "sni": {
+              "type": "string"
+            },
+            "target": {
+              "$ref": "#/definitions/HttpTarget"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "http"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "IngressTls": {
+      "type": "object",
+      "required": [
+        "cert"
+      ],
+      "properties": {
+        "alpn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alpnBySni": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "cert": {
+          "$ref": "#/definitions/RefOr_for_CertificateSource"
+        },
+        "ech": {
+          "$ref": "#/definitions/ServerEch"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InitialPadding": {
+      "type": "string",
+      "enum": [
+        "off",
+        "auto",
+        "always"
+      ]
+    },
+    "InnerCipher": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "chacha20",
+        "aes-256-gcm"
+      ]
+    },
+    "Masquerade": {
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "contentType": {
+          "description": "Defaults to text/html; charset=utf-8.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Defaults to 200.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Multiplier": {
+      "type": "number",
+      "format": "double",
+      "minimum": 0.0
+    },
+    "NetfilterCaptureConfig": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true when the block is present.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NumericUnit_for_uint64": {
+      "description": "Accepts either a raw number or a string with a unit suffix. Default units and parsing rules are defined by the consumer.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "ObservabilityConfig": {
+      "type": "object",
+      "properties": {
+        "connectionRateHistory": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OneOrMany_for_CarrierAccess": {
+      "description": "An item or an array of items, preserving the original representation.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CarrierAccess"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CarrierAccess"
+          }
+        }
+      ]
+    },
+    "OneOrMany_for_DnsListener": {
+      "description": "An item or an array of items, preserving the original representation.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DnsListener"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DnsListener"
+          }
+        }
+      ]
+    },
+    "OneOrMany_for_String": {
+      "description": "An item or an array of items, preserving the original representation.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "OneOrMany_for_TagValue": {
+      "description": "An item or an array of items, preserving the original representation.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TagValue"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TagValue"
+          }
+        }
+      ]
+    },
+    "OneOrMany_for_uint16": {
+      "description": "An item or an array of items, preserving the original representation.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "maximum": 65535.0,
+            "minimum": 0.0
+          }
+        }
+      ]
+    },
+    "OutboundMode": {
+      "type": "object",
+      "properties": {
+        "dns": {
+          "$ref": "#/definitions/DnsOverride"
+        },
+        "outbound": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PasswordUser": {
+      "type": "object",
+      "required": [
+        "password"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PlatformOverride": {
+      "description": "Partial configuration for one operating system. Required inherited fields are checked after merging.",
+      "type": "object",
+      "properties": {
+        "acme": {
+          "$ref": "#/definitions/AcmeConfig_for_AcmeAccountInline"
+        },
+        "capture": {
+          "$ref": "#/definitions/CaptureOverride"
+        },
+        "certs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/CertificateSource"
+          }
+        },
+        "classifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassifierRule"
+          }
+        },
+        "controller": {
+          "$ref": "#/definitions/ControllerOverride"
+        },
+        "dns": {
+          "$ref": "#/definitions/DnsPlatformOverride"
+        },
+        "egress": {
+          "$ref": "#/definitions/EgressConfig"
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EndpointNode"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Group"
+          }
+        },
+        "inbounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InboundConfig"
+          }
+        },
+        "ingress": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IngressConfig"
+          }
+        },
+        "observability": {
+          "$ref": "#/definitions/ObservabilityConfig"
+        },
+        "privacy": {
+          "$ref": "#/definitions/PrivacyConfig"
+        },
+        "provider": {
+          "$ref": "#/definitions/ProviderConfig"
+        },
+        "proxies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProxyNode"
+          }
+        },
+        "routing": {
+          "$ref": "#/definitions/RoutingConfig"
+        },
+        "ruleSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RuleSet"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RuleEntry"
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScriptDefinition"
+          }
+        },
+        "tweak": {
+          "$ref": "#/definitions/Tweak"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Platforms": {
+      "description": "Only the five supported operating systems can have overrides.",
+      "type": "object",
+      "properties": {
+        "android": {
+          "$ref": "#/definitions/PlatformOverride"
+        },
+        "ios": {
+          "$ref": "#/definitions/PlatformOverride"
+        },
+        "linux": {
+          "$ref": "#/definitions/PlatformOverride"
+        },
+        "macos": {
+          "$ref": "#/definitions/PlatformOverride"
+        },
+        "windows": {
+          "$ref": "#/definitions/PlatformOverride"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PrivacyConfig": {
+      "type": "object",
+      "properties": {
+        "blockStun": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProviderConfig": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProviderSource"
+          }
+        },
+        "update": {
+          "$ref": "#/definitions/ProviderUpdate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProviderFormat": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "clash-domain",
+        "clash-ipcidr",
+        "clash-classical",
+        "sing-box-json",
+        "sing-box-srs",
+        "geoip-mmdb",
+        "geosite-dat",
+        "asn-mmdb"
+      ]
+    },
+    "ProviderSource": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "url"
+      ],
+      "properties": {
+        "authorization": {
+          "type": "string"
+        },
+        "format": {
+          "description": "Defaults to auto.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/ProviderFormat"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oauthCredentialId": {
+          "type": "string"
+        },
+        "update": {
+          "$ref": "#/definitions/ProviderUpdate"
+        },
+        "updateIntervalHours": {
+          "description": "Defaults to 24; zero means manual updates only.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 8760.0,
+          "minimum": 0.0
+        },
+        "url": {
+          "type": "string"
+        },
+        "userAgent": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProviderUpdate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "direct"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "outbound"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "outbound"
+              ]
+            },
+            "outbound": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "outbound"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "direct-first"
+              ]
+            },
+            "outbound": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ProxyDns": {
+      "type": "object",
+      "properties": {
+        "dnssec": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "upstream": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProxyNode": {
+      "description": "A node exposes only parameters supported by its protocol.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "port",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "socks5"
+              ]
+            },
+            "udp": {
+              "description": "Defaults to true for plaintext and false for TLS.",
+              "type": "boolean"
+            },
+            "username": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "port",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "protocol": {
+              "description": "Defaults to h1.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/HttpProtocol"
+                }
+              ]
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "http"
+              ]
+            },
+            "username": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "port",
+            "server",
+            "tls",
+            "type",
+            "uuid"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "flow": {
+              "$ref": "#/definitions/VisionFlow"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "prewarm": {
+              "$ref": "#/definitions/VlessPrewarm"
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/VlessTls"
+            },
+            "transport": {
+              "description": "Defaults to tcp.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClientStreamTransport"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "vless"
+              ]
+            },
+            "uuid": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "password",
+            "port",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "transport": {
+              "description": "Defaults to tcp.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClientStreamTransport"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "trojan"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "password",
+            "port",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "anytls"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "password",
+            "port",
+            "server",
+            "type",
+            "uuid"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "quicVersion": {
+              "$ref": "#/definitions/QuicVersion"
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tuic"
+              ]
+            },
+            "udpRelayMode": {
+              "description": "Defaults to native.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/UdpRelayMode"
+                }
+              ]
+            },
+            "uuid": {
+              "type": "string"
+            },
+            "zeroRtt": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "password",
+            "port",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "hopIntervalSecs": {
+              "description": "Defaults to 30.",
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 1.8446744073709552e+19,
+              "minimum": 5.0
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "obfsPassword": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "$ref": "#/definitions/HysteriaPort"
+            },
+            "quicVersion": {
+              "$ref": "#/definitions/QuicVersion"
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "hysteria2"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "port",
+            "psk",
+            "server",
+            "type",
+            "uuid"
+          ],
+          "properties": {
+            "access": {
+              "description": "Defaults to direct.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/CarrierAccess"
+                }
+              ]
+            },
+            "authHeader": {
+              "type": "string"
+            },
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "carrier": {
+              "description": "Defaults to auto.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/CableCarrier"
+                }
+              ]
+            },
+            "congestion": {
+              "description": "Defaults to taut.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Congestion"
+                }
+              ]
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "h2": {
+              "$ref": "#/definitions/CableH2"
+            },
+            "h3Datagram": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "innerCipher": {
+              "$ref": "#/definitions/InnerCipher"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "proofHeader": {
+              "type": "string"
+            },
+            "psk": {
+              "type": "string"
+            },
+            "quicVersion": {
+              "$ref": "#/definitions/QuicVersion"
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "recordSizeKiB": {
+              "description": "Defaults to 64.",
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 128.0,
+              "minimum": 1.0
+            },
+            "server": {
+              "type": "string"
+            },
+            "serviceId": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tls": {
+              "$ref": "#/definitions/ClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "cage-cable"
+              ]
+            },
+            "udpMultiTarget": {
+              "description": "Defaults to false.",
+              "type": "boolean"
+            },
+            "uuid": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "port",
+            "psk",
+            "server",
+            "type",
+            "uuid"
+          ],
+          "properties": {
+            "authHeader": {
+              "description": "Defaults to authorization.",
+              "type": "string"
+            },
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ktls": {
+              "$ref": "#/definitions/WireKtls"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "openTimeoutSecs": {
+              "description": "Defaults to 10.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "path": {
+              "description": "Defaults to /.",
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "prewarm": {
+              "$ref": "#/definitions/WirePrewarm"
+            },
+            "psk": {
+              "type": "string"
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "recycleConfirmTimeoutSecs": {
+              "description": "Defaults to 5.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0.0
+            },
+            "reuse": {
+              "description": "Defaults to true.",
+              "type": "boolean"
+            },
+            "server": {
+              "type": "string"
+            },
+            "serviceId": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "tcp": {
+              "$ref": "#/definitions/WireClientTcp"
+            },
+            "tls": {
+              "$ref": "#/definitions/WireClientTls"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "cage-wire"
+              ]
+            },
+            "uuid": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "account",
+            "name",
+            "type"
+          ],
+          "properties": {
+            "account": {
+              "$ref": "#/definitions/WarpL4Account"
+            },
+            "bandwidth": {
+              "$ref": "#/definitions/Bandwidth"
+            },
+            "country": {
+              "type": "string"
+            },
+            "dialer": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/definitions/ProxyDns"
+            },
+            "id": {
+              "type": "string"
+            },
+            "multiplier": {
+              "$ref": "#/definitions/Multiplier"
+            },
+            "name": {
+              "type": "string"
+            },
+            "port": {
+              "description": "Defaults to 443.",
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535.0,
+              "minimum": 0.0
+            },
+            "rateLimit": {
+              "$ref": "#/definitions/RateLimit"
+            },
+            "server": {
+              "description": "Defaults to 162.159.198.1.",
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "targetFamily": {
+              "description": "Inherits egress.targetFamily, then dual.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TargetFamily"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "warp-l4"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "QuicTweak": {
+      "type": "object",
+      "properties": {
+        "adaptiveTransmitBudget": {
+          "type": "boolean"
+        },
+        "appleBatch": {
+          "type": "boolean"
+        },
+        "dedicatedDrivers": {
+          "type": "boolean"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 16.0,
+          "minimum": 1.0
+        },
+        "maxTransmitDatagrams": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 1024.0,
+          "minimum": 1.0
+        },
+        "maxTransmitSegments": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 64.0,
+          "minimum": 1.0
+        },
+        "receiveWindowBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 268435456.0,
+          "minimum": 65536.0
+        },
+        "sendWindowBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 268435456.0,
+          "minimum": 65536.0
+        },
+        "streamReceiveWindowBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 268435456.0,
+          "minimum": 65536.0
+        },
+        "streamsPerConnection": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 1024.0,
+          "minimum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuicVersion": {
+      "type": "string",
+      "enum": [
+        "v1",
+        "v2"
+      ]
+    },
+    "RateLimit": {
+      "type": "object",
+      "properties": {
+        "download": {
+          "$ref": "#/definitions/NumericUnit_for_uint64"
+        },
+        "upload": {
+          "$ref": "#/definitions/NumericUnit_for_uint64"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawEscalationBytes": {
+      "description": "Explicit null disables the automatic upgrade; omission retains the runtime default.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "RefOr_for_AcmeAccountInline": {
+      "description": "A reference to a named resource, or its inline definition.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/AcmeAccountInline"
+        }
+      ]
+    },
+    "RefOr_for_CertificateSource": {
+      "description": "A reference to a named resource, or its inline definition.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/CertificateSource"
+        }
+      ]
+    },
+    "RoutingConfig": {
+      "type": "object",
+      "properties": {
+        "direct": {
+          "$ref": "#/definitions/OutboundMode"
+        },
+        "global": {
+          "$ref": "#/definitions/OutboundMode"
+        },
+        "mode": {
+          "description": "Defaults to rule.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RoutingMode"
+            }
+          ]
+        },
+        "rule": {
+          "$ref": "#/definitions/RuleMode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RoutingMode": {
+      "type": "string",
+      "enum": [
+        "rule",
+        "global",
+        "direct"
+      ]
+    },
+    "RuleAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "type"
+          ],
+          "properties": {
+            "target": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "route"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RuleCondition": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/RuleConditionObject"
+        }
+      ]
+    },
+    "RuleConditionObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "match"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "conditions",
+            "type"
+          ],
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/RuleCondition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "and"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "conditions",
+            "type"
+          ],
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/RuleCondition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "or"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "condition",
+            "type"
+          ],
+          "properties": {
+            "condition": {
+              "$ref": "#/definitions/RuleCondition"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "not"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "key",
+            "type",
+            "value"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tag"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_TagValue"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.port"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_uint16"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.suffix"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.keyword"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "domain.geo"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.ip"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.ip"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "src.mac"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dst.ip.geo"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "protocol"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network.interface"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "network.interface-type"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "inbound.proto"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "rule.set"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.path-regex"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.ancestor-name"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.ancestor-path-regex"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.bundle-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.signing-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "app.owner-bundle-id"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "script.ref"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/OneOrMany_for_String"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "script.inline"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RuleEntry": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/StructuredRule"
+        }
+      ]
+    },
+    "RuleMode": {
+      "type": "object",
+      "properties": {
+        "dns": {
+          "$ref": "#/definitions/DnsOverride"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RuleSet": {
+      "type": "object",
+      "required": [
+        "name",
+        "rules"
+      ],
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ScriptDefinition": {
+      "type": "object",
+      "required": [
+        "code",
+        "name"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "geoip": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "geosite": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServerEch": {
+      "type": "object",
+      "required": [
+        "keys",
+        "publicCertificate",
+        "publicPrivateKey"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ServerEchKey"
+          }
+        },
+        "publicCertificate": {
+          "type": "string"
+        },
+        "publicPrivateKey": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServerEchKey": {
+      "type": "object",
+      "required": [
+        "config",
+        "privateKey",
+        "retry"
+      ],
+      "properties": {
+        "config": {
+          "type": "string"
+        },
+        "privateKey": {
+          "type": "string"
+        },
+        "retry": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServerQuicTls": {
+      "type": "object",
+      "required": [
+        "cert"
+      ],
+      "properties": {
+        "alpn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cert": {
+          "$ref": "#/definitions/RefOr_for_CertificateSource"
+        },
+        "ech": {
+          "$ref": "#/definitions/ServerEch"
+        },
+        "zeroRtt": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServerStreamTransport": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "tcp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "path": {
+              "description": "Defaults to /.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "ws"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "serviceName": {
+              "description": "Defaults to GunService.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "grpc"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ServerTls": {
+      "type": "object",
+      "required": [
+        "cert"
+      ],
+      "properties": {
+        "alpn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cert": {
+          "$ref": "#/definitions/RefOr_for_CertificateSource"
+        },
+        "ech": {
+          "$ref": "#/definitions/ServerEch"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Socks5User": {
+      "type": "object",
+      "required": [
+        "password",
+        "username"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "StackTweak": {
+      "type": "object",
+      "properties": {
+        "tcpReceiveBufferBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 16777216.0,
+          "minimum": 16384.0
+        },
+        "tcpSendBufferBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 16777216.0,
+          "minimum": 16384.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "StructuredRule": {
+      "type": "object",
+      "required": [
+        "action",
+        "when"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/definitions/RuleAction"
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/RuleCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TagValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TargetFamily": {
+      "type": "string",
+      "enum": [
+        "dual",
+        "ipv4",
+        "ipv6"
+      ]
+    },
+    "TcpTweak": {
+      "type": "object",
+      "properties": {
+        "notSentLowatBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 16777216.0,
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "TunBypass": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "mark",
+            "type"
+          ],
+          "properties": {
+            "mark": {
+              "type": "integer",
+              "format": "uint32",
+              "maximum": 4294967295.0,
+              "minimum": 0.0
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "mark"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "interface",
+            "type"
+          ],
+          "properties": {
+            "interface": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "interface"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Tweak": {
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/ConnectionTweak"
+        },
+        "inbound": {
+          "$ref": "#/definitions/InboundTweak"
+        },
+        "quic": {
+          "$ref": "#/definitions/QuicTweak"
+        },
+        "stack": {
+          "$ref": "#/definitions/StackTweak"
+        },
+        "tcp": {
+          "$ref": "#/definitions/TcpTweak"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UdpRelayMode": {
+      "type": "string",
+      "enum": [
+        "native",
+        "quic"
+      ]
+    },
+    "UuidPasswordUser": {
+      "type": "object",
+      "required": [
+        "password",
+        "uuid"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VisionFlow": {
+      "type": "string",
+      "enum": [
+        "xtls-rprx-vision"
+      ]
+    },
+    "VlessPrewarm": {
+      "type": "object",
+      "properties": {
+        "activeMs": {
+          "description": "Defaults to 3000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "capacity": {
+          "description": "Defaults to 1.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "connectTimeoutMs": {
+          "description": "Defaults to 3000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "maxIdleMs": {
+          "description": "Defaults to 2000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "VlessTls": {
+      "description": "VLESS requires an explicit choice between plaintext and TLS.",
+      "anyOf": [
+        {
+          "type": "boolean",
+          "const": false
+        },
+        {
+          "$ref": "#/definitions/ClientTls"
+        }
+      ]
+    },
+    "VlessUser": {
+      "type": "object",
+      "required": [
+        "uuid"
+      ],
+      "properties": {
+        "flow": {
+          "$ref": "#/definitions/VisionFlow"
+        },
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WarpAccount": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "acceptTerms",
+            "type"
+          ],
+          "properties": {
+            "acceptTerms": {
+              "type": "boolean",
+              "const": true
+            },
+            "license": {
+              "type": "string"
+            },
+            "server": {
+              "type": "string"
+            },
+            "storage": {
+              "$ref": "#/definitions/WarpStorage"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "auto"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "ipv4",
+            "peerPublicKey",
+            "privateKey",
+            "server",
+            "type"
+          ],
+          "properties": {
+            "ipv4": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "ipv6": {
+              "type": "string",
+              "format": "ipv6"
+            },
+            "peerPublicKey": {
+              "type": "string"
+            },
+            "privateKey": {
+              "type": "string"
+            },
+            "server": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "manual"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "WarpL4Account": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "acceptTerms",
+            "type"
+          ],
+          "properties": {
+            "acceptTerms": {
+              "type": "boolean",
+              "const": true
+            },
+            "license": {
+              "type": "string"
+            },
+            "storage": {
+              "$ref": "#/definitions/WarpStorage"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "auto"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "peerPublicKey",
+            "privateKey",
+            "type"
+          ],
+          "properties": {
+            "peerPublicKey": {
+              "type": "string"
+            },
+            "privateKey": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "manual"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "WarpStorage": {
+      "type": "string",
+      "enum": [
+        "persistent",
+        "memory"
+      ]
+    },
+    "WarpTransport": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "h3",
+        "h2",
+        "wireguard"
+      ]
+    },
+    "WireClientTcp": {
+      "type": "object",
+      "properties": {
+        "flowTrailer": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "initialPadding": {
+          "description": "Defaults to auto.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/InitialPadding"
+            }
+          ]
+        },
+        "mode": {
+          "description": "Defaults to chunked.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/WireTcpMode"
+            }
+          ]
+        },
+        "rawEscalationBytes": {
+          "description": "Defaults to 1048576 bytes; null disables automatic upgrade.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RawEscalationBytes"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireClientTls": {
+      "type": "object",
+      "properties": {
+        "alpn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ech": {
+          "$ref": "#/definitions/ClientEch"
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "sessionResumption": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "skipCertVerify": {
+          "description": "Defaults to false.",
+          "type": "boolean"
+        },
+        "sni": {
+          "type": "string"
+        },
+        "verifyName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireKtls": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Defaults to true when the block is present.",
+          "type": "boolean"
+        },
+        "pipeSizeKiB": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 512.0,
+          "minimum": 4.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireLimits": {
+      "type": "object",
+      "properties": {
+        "maxCarriers": {
+          "description": "Defaults to 2048.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxCarriersPerUser": {
+          "description": "Defaults to 128.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxOpening": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxOpeningPerUser": {
+          "description": "Defaults to maxCarriersPerUser (128 with the default carrier limit).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxPreauth": {
+          "description": "Defaults to 256.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxPredialBufferedBytes": {
+          "description": "Defaults to 33554432.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "WirePrewarm": {
+      "type": "object",
+      "properties": {
+        "deactivateAfterSecs": {
+          "description": "Defaults to 120.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "idleTimeoutSecs": {
+          "description": "Defaults to 45.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "maxIdle": {
+          "description": "Defaults to 4.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "minIdle": {
+          "description": "Defaults to 2.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireServerReuse": {
+      "type": "object",
+      "properties": {
+        "drainGraceSecs": {
+          "description": "Defaults to 30.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "enabled": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "idleTimeoutSecs": {
+          "description": "Defaults to 75.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        "maxCarrierAgeSecs": {
+          "description": "Defaults to 900.",
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "maxFlowsPerCarrier": {
+          "description": "Defaults to 128.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        "maxIdlePerUser": {
+          "description": "Defaults to 16.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "maxIdleTotal": {
+          "description": "Defaults to 512.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireServerTcp": {
+      "type": "object",
+      "properties": {
+        "allowFlowTrailer": {
+          "description": "Defaults to true.",
+          "type": "boolean"
+        },
+        "rawEscalationBytes": {
+          "description": "Defaults to 1048576 bytes; null disables automatic upgrade.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RawEscalationBytes"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireTcpMode": {
+      "type": "string",
+      "enum": [
+        "chunked",
+        "raw"
+      ]
+    },
+    "WireUser": {
+      "type": "object",
+      "required": [
+        "psk",
+        "uuid"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "maxConnections": {
+          "type": "integer",
+          "format": "uint32",
+          "maximum": 4294967295.0,
+          "minimum": 0.0
+        },
+        "name": {
+          "type": "string"
+        },
+        "previousPsk": {
+          "type": "string"
+        },
+        "psk": {
+          "type": "string"
+        },
+        "rateLimit": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireguardPeer": {
+      "type": "object",
+      "required": [
+        "publicKey",
+        "server"
+      ],
+      "properties": {
+        "keepaliveSecs": {
+          "description": "Defaults to 25.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        "port": {
+          "description": "Defaults to 51820.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535.0,
+          "minimum": 0.0
+        },
+        "preSharedKey": {
+          "type": "string"
+        },
+        "publicKey": {
+          "type": "string"
+        },
+        "reserved": {
+          "$ref": "#/definitions/WireguardReserved"
+        },
+        "server": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WireguardReserved": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "maximum": 255.0,
+            "minimum": 0.0
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

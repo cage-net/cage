@@ -1,0 +1,32 @@
+[package]
+name = "hysteria2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+transport = { workspace = true }
+inbound = { workspace = true }
+outbound = { workspace = true }
+tls = { workspace = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+http.workspace = true
+bytes.workspace = true
+blake2 = "0.10"
+getrandom = "0.3"
+tracing.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+serde_json.workspace = true
+tempfile = "3"
+socks5 = { workspace = true }

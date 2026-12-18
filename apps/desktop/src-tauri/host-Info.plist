@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>zh-Hans</string>
+  </array>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSSystemExtensionUsageDescription</key>
+  <string>Identifies network connections and routes traffic according to your rules.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Used to discover devices running Cage on your local network.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_cage-share._tcp</string>
+    <string>_cage-device._udp</string>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Cage Profile Package</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Owner</string>
+      <key>LSItemContentTypes</key>
+      <array><string>rs.cage.profile</string></array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>rs.cage.profile</string>
+      <key>UTTypeDescription</key>
+      <string>Cage Profile Package</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.json</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>cageprofile</string></array>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

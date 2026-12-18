@@ -1,0 +1,47 @@
+[package]
+name = "dns"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+quality-statistics = ["dep:sha2", "dep:serde_json"]
+persistent-cache = ["dep:rusqlite", "dep:sha2", "dep:serde_json"]
+script = ["script/quickjs"]
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled", "hooks"], optional = true }
+sha2 = { version = "0.10", optional = true }
+serde_json = { workspace = true, optional = true }
+tracing.workspace = true
+serde.workspace = true
+flow = { workspace = true }
+geo = { workspace = true }
+script = { workspace = true }
+outbound = { workspace = true }
+tls = { workspace = true }
+hickory-proto = { version = "0.26", default-features = false }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+tokio-rustls = { workspace = true, features = ["ring"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+h2 = "0.4"
+http.workspace = true
+bytes.workspace = true
+url = "2"
+rand = "0.9"
+ipnet = { version = "2", features = ["serde"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_NetworkManagement_Dns", "Win32_Networking_WinSock", "Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"

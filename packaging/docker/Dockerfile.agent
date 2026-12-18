@@ -1,0 +1,23 @@
+# Minimal managed-agent image: static musl agent binary and HTTPS trust roots.
+# Expects a staged build context (e.g. build/docker in release-docker.yml)
+# containing the prebuilt static musl agent `cage` binary.
+# Runs as non-root (65532:65532) by default; with `--network host` and privileged
+# ports (<1024), pass `--user 0 --cap-drop=ALL --cap-add=NET_BIND_SERVICE`.
+FROM alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0 AS base
+
+RUN mkdir -p /rootfs/tmp /rootfs/var/lib/cage \
+    && chmod 1777 /rootfs/tmp \
+    && chown 65532:65532 /rootfs/var/lib/cage \
+    && chmod 0750 /rootfs/var/lib/cage
+
+FROM scratch
+
+COPY --from=base /rootfs/ /
+COPY --from=base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --chmod=755 cage /usr/local/bin/cage
+
+ENV CAGE_DATA_DIR=/var/lib/cage CAGE_GEO_DIR=/usr/share/cage/geo
+WORKDIR /var/lib/cage
+USER 65532:65532
+
+ENTRYPOINT ["/usr/local/bin/cage", "agent"]

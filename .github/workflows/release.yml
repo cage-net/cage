@@ -1,0 +1,761 @@
+name: Release Pipeline
+
+# Four-stage credential-isolated release pipeline:
+#   Stage 0: Plan & validate contracts / tag ancestry / update trust root (0 secrets)
+#   Stage 1: Untrusted builds & smoke tests across all platforms (0 secrets, contents: read)
+#   Stage 2: Isolated signing & assembly on fresh runners (NO caches, NO compilation;
+#            GitHub Environments ONLY on genuine push tags; separate dry-run jobs on dispatch)
+#   Stage 3a: Publish signed Schema v1 release.json + inventory + GitHub Release (release-publish)
+#   Stage 3b: Independent OIDC SLSA provenance attestation (0 secrets, id-token + attestations)
+#   Stage 4: Push verified OCI layout archives to GHCR & monotonically promote tags (0 docker build/run)
+on:
+  push:
+    tags:
+      - 'v*'
+      - '!experiment/**'
+      - '!archive/**'
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'all, or comma-separated: macos-aarch64, windows-x86_64, linux-x86_64, openwrt-aarch64, openwrt-x86_64'
+        default: all
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  # =========================================================================
+  # Stage 0: Plan & Contract Verification (0 secrets, contents: read)
+  # =========================================================================
+  plan:
+    name: Stage 0 - Plan & Verify Contracts
+    if: github.event.deleted != true && !startsWith(github.ref, 'refs/tags/experiment/') && !startsWith(github.ref, 'refs/tags/archive/')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      is_production_push: ${{ steps.plan.outputs.is_production_push }}
+      channel: ${{ steps.plan.outputs.channel }}
+      version: ${{ steps.plan.outputs.version }}
+      core_version: ${{ steps.plan.outputs.core_version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      apk_version: ${{ steps.plan.outputs.apk_version }}
+      selected: ${{ steps.plan.outputs.selected }}
+      enable_updates: ${{ steps.plan.outputs.enable_updates }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - name: Verify production tag ancestry on protected main
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo 'Release tag must point to a commit on protected main' >&2
+            exit 1
+          fi
+      - id: plan
+        name: Run Stage 0 planner
+        env:
+          GITHUB_EVENT_DELETED: ${{ github.event.deleted == true && 'true' || 'false' }}
+          INPUT_PLATFORMS: ${{ inputs.platforms || 'all' }}
+          CAGE_RELEASE_REPOSITORY: ${{ github.repository }}
+          CAGE_UPDATE_PUBLIC_KEYS: ${{ vars.CAGE_UPDATE_PUBLIC_KEYS }}
+          CAGE_UPDATE_MIRRORS: ${{ vars.CAGE_UPDATE_MIRRORS }}
+          CAGE_WINDOWS_PUBLISHERS: ${{ vars.CAGE_WINDOWS_PUBLISHERS }}
+          CAGE_UPDATE_CONFIG_JSON: ${{ vars.CAGE_UPDATE_CONFIG_JSON }}
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+          node scripts/release/plan.mjs
+
+  # =========================================================================
+  # Stage 1: Untrusted Builds & Smoke Tests (0 secrets, contents: read)
+  # =========================================================================
+  build-macos:
+    name: Stage 1 - macOS Build
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'macos-aarch64')
+    uses: ./.github/workflows/release-build-desktop.yml
+    with:
+      platform: macos-aarch64
+      runner: macos-26
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+      enable-updates: ${{ needs.plan.outputs.enable_updates }}
+      update-public-keys: ${{ vars.CAGE_UPDATE_PUBLIC_KEYS }}
+      update-mirrors: ${{ vars.CAGE_UPDATE_MIRRORS }}
+      windows-publishers: ${{ vars.CAGE_WINDOWS_PUBLISHERS }}
+      update-config-json: ${{ vars.CAGE_UPDATE_CONFIG_JSON }}
+      app-link-host: ${{ vars.CAGE_APP_LINK_HOST }}
+
+  build-windows:
+    name: Stage 1 - Windows Build
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'windows-x86_64')
+    uses: ./.github/workflows/release-build-desktop.yml
+    with:
+      platform: windows-x86_64
+      runner: windows-2025
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+      enable-updates: ${{ needs.plan.outputs.enable_updates }}
+      update-public-keys: ${{ vars.CAGE_UPDATE_PUBLIC_KEYS }}
+      update-mirrors: ${{ vars.CAGE_UPDATE_MIRRORS }}
+      windows-publishers: ${{ vars.CAGE_WINDOWS_PUBLISHERS }}
+      update-config-json: ${{ vars.CAGE_UPDATE_CONFIG_JSON }}
+      app-link-host: ${{ vars.CAGE_APP_LINK_HOST }}
+
+  build-linux-cli:
+    name: Stage 1 - Linux glibc CLI
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'linux-x86_64')
+    uses: ./.github/workflows/release-build-linux.yml
+    with:
+      platform: linux-x86_64
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+
+  build-musl-x86-cli:
+    name: Stage 1 - Linux musl x86_64 CLI
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'openwrt-x86_64')
+    uses: ./.github/workflows/release-build-linux.yml
+    with:
+      platform: linux-x86_64-musl
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+
+  build-musl-arm-cli:
+    name: Stage 1 - Linux musl aarch64 CLI
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'openwrt-aarch64')
+    uses: ./.github/workflows/release-build-linux.yml
+    with:
+      platform: linux-aarch64-musl
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+
+  build-linux-agent:
+    name: Stage 1 - Linux Agent musl (Docker-only)
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.selected), 'linux-x86_64') && vars.CAGE_PUBLISH_AGENT == 'true'
+    uses: ./.github/workflows/release-build-linux.yml
+    with:
+      platform: linux-x86_64-agent-musl
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+
+  build-linux-desktop:
+    name: Stage 1 - Linux Desktop (.deb & .AppImage)
+    needs: [plan, build-linux-cli]
+    uses: ./.github/workflows/release-build-desktop.yml
+    with:
+      platform: linux-x86_64
+      runner: ubuntu-24.04
+      version: ${{ needs.plan.outputs.version }}
+      channel: ${{ needs.plan.outputs.channel }}
+      enable-updates: '0'
+      cli-artifact: stage1-cli-linux-x86_64
+      app-link-host: ${{ vars.CAGE_APP_LINK_HOST }}
+
+  build-openwrt-x86:
+    name: Stage 1 - OpenWrt x86_64 APK (unsigned + hooks test)
+    needs: [plan, build-musl-x86-cli]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-cli-linux-x86_64-musl
+          path: build/downloads
+      - name: Build unsigned OpenWrt x86_64 APK and run lifecycle tests
+        env:
+          APK_VERSION: ${{ needs.plan.outputs.apk_version }}
+        run: |
+          set -euo pipefail
+          (cd build/downloads && sha256sum --check SHA256SUMS)
+          mkdir -p build/runtime
+          tar -xzf build/downloads/cage-linux-x86_64-musl.tar.gz -C build/runtime
+          SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD) \
+            bash scripts/release/build-openwrt.sh \
+            --arch x86_64 \
+            --version "$APK_VERSION" \
+            --binary build/runtime/cage \
+            --features-file build/runtime/cage-features.txt \
+            --output build/staging/openwrt-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage1-openwrt-x86_64
+          path: build/staging/openwrt-x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-openwrt-arm:
+    name: Stage 1 - OpenWrt aarch64 APK (unsigned + hooks test)
+    needs: [plan, build-musl-arm-cli]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-cli-linux-aarch64-musl
+          path: build/downloads
+      - name: Build unsigned OpenWrt aarch64 APK and run lifecycle tests
+        env:
+          APK_VERSION: ${{ needs.plan.outputs.apk_version }}
+        run: |
+          set -euo pipefail
+          (cd build/downloads && sha256sum --check SHA256SUMS)
+          mkdir -p build/runtime
+          tar -xzf build/downloads/cage-linux-aarch64-musl.tar.gz -C build/runtime
+          SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD) \
+            bash scripts/release/build-openwrt.sh \
+            --arch aarch64_cortex-a53 \
+            --version "$APK_VERSION" \
+            --binary build/runtime/cage \
+            --features-file build/runtime/cage-features.txt \
+            --output build/staging/openwrt-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage1-openwrt-aarch64
+          path: build/staging/openwrt-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-docker-full:
+    name: Stage 1 - Docker full
+    needs: [plan, build-linux-cli]
+    uses: ./.github/workflows/release-docker.yml
+    with:
+      variant: full
+      artifact: stage1-cli-linux-x86_64
+      archive: cage-linux-x86_64.tar.gz
+      dockerfile: packaging/docker/Dockerfile
+      suffix: ''
+      export-oci: ${{ needs.plan.outputs.is_production_push == 'true' }}
+
+  build-docker-slim:
+    name: Stage 1 - Docker slim
+    needs: [plan, build-musl-x86-cli]
+    uses: ./.github/workflows/release-docker.yml
+    with:
+      variant: slim
+      artifact: stage1-cli-linux-x86_64-musl
+      archive: cage-linux-x86_64-musl.tar.gz
+      dockerfile: packaging/docker/Dockerfile.slim
+      suffix: '-slim'
+      export-oci: ${{ needs.plan.outputs.is_production_push == 'true' }}
+
+  build-docker-agent:
+    name: Stage 1 - Docker agent
+    needs: [plan, build-linux-agent]
+    uses: ./.github/workflows/release-docker.yml
+    with:
+      variant: agent
+      artifact: stage1-agent-musl
+      archive: cage-linux-x86_64-agent-musl.tar.gz
+      dockerfile: packaging/docker/Dockerfile.agent
+      suffix: '-agent'
+      export-oci: ${{ needs.plan.outputs.is_production_push == 'true' }}
+
+  # =========================================================================
+  # Stage 2 (Production Push Tags ONLY): Isolated Signing & Assembly
+  # Fresh ephemeral runners, ZERO build caches, ZERO compilation/package installs.
+  # =========================================================================
+  sign-windows:
+    name: Stage 2 - Sign & Assemble Windows
+    needs: [plan, build-windows]
+    if: needs.plan.outputs.is_production_push == 'true'
+    environment: sign-windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-windows-x86_64
+          path: build/staging/windows-x86_64
+      - name: Verify, sign, assemble PE overlay, and dual-verify Windows release
+        shell: pwsh
+        env:
+          CAGE_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+          WINDOWS_SIGN_PROVIDER: ${{ vars.WINDOWS_SIGN_PROVIDER }}
+          WINDOWS_SIGN_PFX_BASE64: ${{ secrets.WINDOWS_SIGN_PFX_BASE64 }}
+          WINDOWS_SIGN_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGN_PFX_PASSWORD }}
+          WINDOWS_SIGN_HSM_COMMAND: ${{ vars.WINDOWS_SIGN_HSM_COMMAND }}
+          WINDOWS_TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node scripts/release/sign-windows.mjs `
+            --channel "$env:CAGE_RELEASE_CHANNEL" `
+            --staging build/staging/windows-x86_64 `
+            --output build/artifacts/windows-x86_64
+          if ($LASTEXITCODE -ne 0) { throw 'Windows Stage 2 signing/assembly failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage2-windows-x86_64
+          path: build/artifacts/windows-x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  sign-macos:
+    name: Stage 2 - Sign & Assemble macOS
+    needs: [plan, build-macos]
+    if: needs.plan.outputs.is_production_push == 'true'
+    environment: sign-macos
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-macos-aarch64
+          path: build/staging/macos-aarch64
+      - name: Verify, sign inside-out, optionally notarize, and re-verify macOS release
+        env:
+          CAGE_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+          CAGE_APP_LINK_HOST: ${{ vars.CAGE_APP_LINK_HOST }}
+          APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ vars.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_NOTARY_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ vars.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ vars.APPLE_NOTARY_ISSUER_ID }}
+          MACOS_HOST_PROFILE_BASE64: ${{ secrets.MACOS_HOST_PROFILE_BASE64 }}
+          MACOS_EXTENSION_PROFILE_BASE64: ${{ secrets.MACOS_EXTENSION_PROFILE_BASE64 }}
+          MACOS_WIDGET_PROFILE_BASE64: ${{ secrets.MACOS_WIDGET_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          node scripts/release/sign-macos.mjs \
+            --channel "$CAGE_RELEASE_CHANNEL" \
+            --network-extension both \
+            --staging build/staging/macos-aarch64 \
+            --output build/artifacts/macos-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage2-macos-aarch64
+          path: build/artifacts/macos-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  sign-openwrt-x86:
+    name: Stage 2 - Sign OpenWrt x86_64 APK
+    needs: [plan, build-openwrt-x86]
+    if: needs.plan.outputs.is_production_push == 'true'
+    environment: sign-openwrt
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-openwrt-x86_64
+          path: build/staging/openwrt-x86_64
+      - name: Sign & strictly verify OpenWrt x86_64 APK
+        env:
+          CAGE_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+          OPENWRT_APK_SIGN_KEY: ${{ secrets.OPENWRT_APK_SIGN_KEY }}
+          OPENWRT_APK_PUBLIC_KEY: ${{ vars.OPENWRT_APK_PUBLIC_KEY }}
+        run: |
+          bash scripts/release/sign-openwrt.sh \
+            --channel "$CAGE_RELEASE_CHANNEL" \
+            --staging build/staging/openwrt-x86_64 \
+            --output build/artifacts/openwrt-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage2-openwrt-x86_64
+          path: build/artifacts/openwrt-x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  sign-openwrt-arm:
+    name: Stage 2 - Sign OpenWrt aarch64 APK
+    needs: [plan, build-openwrt-arm]
+    if: needs.plan.outputs.is_production_push == 'true'
+    environment: sign-openwrt
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-openwrt-aarch64
+          path: build/staging/openwrt-aarch64
+      - name: Sign & strictly verify OpenWrt aarch64 APK
+        env:
+          CAGE_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+          OPENWRT_APK_SIGN_KEY: ${{ secrets.OPENWRT_APK_SIGN_KEY }}
+          OPENWRT_APK_PUBLIC_KEY: ${{ vars.OPENWRT_APK_PUBLIC_KEY }}
+        run: |
+          bash scripts/release/sign-openwrt.sh \
+            --channel "$CAGE_RELEASE_CHANNEL" \
+            --staging build/staging/openwrt-aarch64 \
+            --output build/artifacts/openwrt-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage2-openwrt-aarch64
+          path: build/artifacts/openwrt-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # =========================================================================
+  # Stage 2 (Dry-Run Dispatch ONLY): ZERO Environments, ZERO Secrets
+  # Even if workflow_dispatch is invoked against an existing v* tag, it runs here.
+  # =========================================================================
+  assemble-windows-dryrun:
+    name: Stage 2 (Dry-Run) - Assemble Windows Unsigned
+    needs: [plan, build-windows]
+    if: needs.plan.outputs.is_production_push != 'true'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-windows-x86_64
+          path: build/staging/windows-x86_64
+      - name: Assemble unsigned Windows dry-run package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node scripts/release/sign-windows.mjs --channel dry-run --staging build/staging/windows-x86_64 --output build/artifacts/windows-x86_64
+          if ($LASTEXITCODE -ne 0) { throw 'Windows dry-run assembly failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dryrun-windows-x86_64
+          path: build/artifacts/windows-x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  assemble-macos-dryrun:
+    name: Stage 2 (Dry-Run) - Assemble macOS Ad-Hoc
+    needs: [plan, build-macos]
+    if: needs.plan.outputs.is_production_push != 'true'
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-macos-aarch64
+          path: build/staging/macos-aarch64
+      - name: Assemble ad-hoc macOS dry-run packages
+        run: node scripts/release/sign-macos.mjs --channel dry-run --network-extension both --staging build/staging/macos-aarch64 --output build/artifacts/macos-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dryrun-macos-aarch64
+          path: build/artifacts/macos-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  assemble-openwrt-x86-dryrun:
+    name: Stage 2 (Dry-Run) - OpenWrt x86_64 Unsigned
+    needs: [plan, build-openwrt-x86]
+    if: needs.plan.outputs.is_production_push != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-openwrt-x86_64
+          path: build/staging/openwrt-x86_64
+      - name: Assemble unsigned OpenWrt x86_64 dry-run package
+        run: bash scripts/release/sign-openwrt.sh --channel dry-run --staging build/staging/openwrt-x86_64 --output build/artifacts/openwrt-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dryrun-openwrt-x86_64
+          path: build/artifacts/openwrt-x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  assemble-openwrt-arm-dryrun:
+    name: Stage 2 (Dry-Run) - OpenWrt aarch64 Unsigned
+    needs: [plan, build-openwrt-arm]
+    if: needs.plan.outputs.is_production_push != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stage1-openwrt-aarch64
+          path: build/staging/openwrt-aarch64
+      - name: Assemble unsigned OpenWrt aarch64 dry-run package
+        run: bash scripts/release/sign-openwrt.sh --channel dry-run --staging build/staging/openwrt-aarch64 --output build/artifacts/openwrt-aarch64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dryrun-openwrt-aarch64
+          path: build/artifacts/openwrt-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # =========================================================================
+  # Stage 3a: Sign Manifest & Atomic GitHub Release (Environment: release-publish)
+  # Only holds Ed25519 update key + contents: write. Zero OS cert secrets, zero OIDC token.
+  # =========================================================================
+  publish-release:
+    name: Stage 3a - Publish GitHub Release
+    needs:
+      - plan
+      - sign-windows
+      - sign-macos
+      - build-linux-desktop
+      - build-linux-cli
+      - build-musl-x86-cli
+      - build-musl-arm-cli
+      - sign-openwrt-x86
+      - sign-openwrt-arm
+    if: needs.plan.outputs.is_production_push == 'true'
+    environment: release-publish
+    concurrency:
+      group: release-promote-stable
+      cancel-in-progress: false
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      promoted_latest: ${{ steps.publish.outputs.promoted_latest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage2-windows-x86_64, path: build/in/windows-x86_64 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage2-macos-aarch64, path: build/in/macos-aarch64 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-linux-x86_64-desktop, path: build/in/linux-x86_64-desktop }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-cli-linux-x86_64, path: build/in/linux-x86_64-cli }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-cli-linux-x86_64-musl, path: build/in/linux-x86_64-musl }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-cli-linux-aarch64-musl, path: build/in/linux-aarch64-musl }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage2-openwrt-x86_64, path: build/in/openwrt-x86_64 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage2-openwrt-aarch64, path: build/in/openwrt-aarch64 }
+      - name: Verify per-platform SHA256SUMS and assemble final inventory
+        run: |
+          set -euo pipefail
+          mkdir -p build/release-assets build/release-receipts
+          for dir in build/in/*; do
+            (cd "$dir" && sha256sum --check SHA256SUMS)
+            for item in "$dir"/*; do
+              name=$(basename "$item")
+              [[ "$name" == SHA256SUMS ]] && continue
+              if [[ "$name" == receipt-*.json ]]; then
+                [[ -f "$item" && ! -e "build/release-receipts/$name" ]]
+                cp "$item" "build/release-receipts/$name"
+              else
+                [[ -f "$item" && ! -e "build/release-assets/$name" ]]
+                cp "$item" "build/release-assets/$name"
+              fi
+            done
+          done
+      - name: Generate signed Schema v1 manifest and identity-bound checksums
+        env:
+          CAGE_UPDATE_SIGNING_KEY: ${{ secrets.CAGE_UPDATE_SIGNING_KEY }}
+          CAGE_UPDATE_SIGNING_KEY_ID: ${{ vars.CAGE_UPDATE_SIGNING_KEY_ID }}
+          CAGE_UPDATE_PUBLIC_KEYS: ${{ vars.CAGE_UPDATE_PUBLIC_KEYS }}
+          CAGE_UPDATE_MIRRORS: ${{ vars.CAGE_UPDATE_MIRRORS }}
+          CAGE_WINDOWS_PUBLISHERS: ${{ vars.CAGE_WINDOWS_PUBLISHERS }}
+          CAGE_UPDATE_CONFIG_JSON: ${{ vars.CAGE_UPDATE_CONFIG_JSON }}
+          CAGE_UPDATE_MINIMUM_VERSION: ${{ vars.CAGE_UPDATE_MINIMUM_VERSION }}
+          CAGE_UPDATE_MIRROR_BASES: ${{ vars.CAGE_UPDATE_MIRROR_BASES }}
+          CAGE_RELEASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node scripts/release/manifest.mjs build/release-assets build/release-receipts build/release-meta
+          cp build/release-meta/* build/release-assets/
+      - id: publish
+        name: Atomically publish GitHub Release with monotonic latest promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAGE_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+        run: |
+          set -euo pipefail
+          node scripts/release/publish-release.mjs \
+            --assets build/release-assets \
+            --tag "${{ needs.plan.outputs.tag }}" \
+            --channel "$CAGE_RELEASE_CHANNEL" \
+            --repo "${{ github.repository }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-final-assets
+          path: build/release-assets/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  # =========================================================================
+  # Stage 3b: OIDC Build Provenance Attestation (ZERO secrets, NO Environment)
+  # =========================================================================
+  attest-release:
+    name: Stage 3b - Attest Release Provenance
+    needs: [plan, publish-release]
+    if: needs.plan.outputs.is_production_push == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-final-assets
+          path: build/release-assets
+      - name: Verify checksums before attestation
+        run: (cd build/release-assets && sha256sum --check SHA256SUMS)
+      - name: Generate SLSA build provenance attestations
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            build/release-assets/cage-*
+            build/release-assets/SHA256SUMS
+            build/release-assets/release-checksums.json
+
+  # =========================================================================
+  # Stage 4: Push Verified OCI Layout Archives & Promote GHCR Tags
+  # ZERO docker build, ZERO docker run, independently retryable.
+  # =========================================================================
+  publish-docker:
+    name: Stage 4 - Push & Promote Docker OCI Images
+    needs: [plan, publish-release, build-docker-full, build-docker-slim, build-docker-agent]
+    if: >-
+      always() &&
+      needs.plan.result == 'success' &&
+      needs.publish-release.result == 'success' &&
+      needs.build-docker-full.result == 'success' &&
+      needs.build-docker-slim.result == 'success' &&
+      (needs.build-docker-agent.result == 'success' || needs.build-docker-agent.result == 'skipped') &&
+      needs.plan.outputs.is_production_push == 'true'
+    environment: release-docker
+    concurrency:
+      group: release-promote-docker-stable
+      cancel-in-progress: false
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-oci-full, path: build/docker-oci }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-oci-slim, path: build/docker-oci }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: vars.CAGE_PUBLISH_AGENT == 'true'
+        with: { name: stage1-oci-agent, path: build/docker-oci }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify OCI archive digests, push to GHCR, and promote tags
+        env:
+          CAGE_PROMOTE_DEFAULTS: ${{ needs.publish-release.outputs.promoted_latest }}
+          CAGE_DOCKER_VARIANTS: ${{ vars.CAGE_PUBLISH_AGENT == 'true' && 'full slim agent' || 'full slim' }}
+        run: bash scripts/release/publish-docker.sh all build/docker-oci

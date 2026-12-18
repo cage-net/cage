@@ -1,0 +1,97 @@
+{
+  "proxy": "代理",
+  "status": {
+    "loading": "正在读取状态…",
+    "switching": "正在切换…"
+  },
+  "profile": {
+    "current": "当前配置",
+    "defaultName": "默认配置",
+    "switchTitle": "切换配置",
+    "count": "共 {{count}} 份"
+  },
+  "groupType": {
+    "select": "手动选择",
+    "latency": "延迟最低",
+    "fallback": "故障切换",
+    "loadBalance": "负载均衡",
+    "auto": "自动选择",
+    "badgeBalance": "均衡",
+    "badgeAuto": "自动",
+    "badgeGroup": "组"
+  },
+  "groups": {
+    "title": "代理组",
+    "count": "共 {{count}} 组",
+    "healthyRatio": "{{healthy}}/{{total}} 可用",
+    "empty": "此代理组暂无可用节点"
+  },
+  "outbound": {
+    "more": "更多",
+    "itemCount": "共 {{count}} 项",
+    "empty": "暂无可用出站",
+    "testLatency": "测试延迟"
+  },
+  "latency": {
+    "unhealthy": "异常",
+    "unhealthyCompact": "异常"
+  },
+  "stats": {
+    "speedAria": "实时速率",
+    "summaryAria": "统计",
+    "totalTraffic": "累计流量",
+    "activeConnections": "活跃连接",
+    "activeConnectionsTitle": "查看活跃连接与快捷分流",
+    "proxyShare": "代理占比"
+  },
+  "connections": {
+    "title": "活跃连接",
+    "count": "{{count}} 条",
+    "openAll": "在主窗口查看全部连接",
+    "empty": "当前暂无活跃连接",
+    "proxyOff": "代理未开启"
+  },
+  "route": {
+    "pending": "待判定",
+    "unforwarded": "未转发"
+  },
+  "quickRule": {
+    "title": "快捷分流",
+    "currentRoute": "当前：{{route}}",
+    "matchScope": "匹配范围",
+    "scope": {
+      "suffix": "含子域名",
+      "exactDomain": "仅此域名",
+      "exactIp": "此地址",
+      "app": "此应用"
+    },
+    "addToRuleSet": "添加到规则集",
+    "noRuleSets": "暂无规则集",
+    "ruleSetsAria": "规则集",
+    "selectOutbound": "选择出站策略",
+    "directHint": "不经代理",
+    "rejectHint": "阻断连接",
+    "added": "规则已添加",
+    "appliedNewConnections": "规则已应用，仅对后续连接生效",
+    "addedToRuleSet": "已添加到规则集「{{name}}」"
+  },
+  "footer": {
+    "openMain": "打开主窗口",
+    "settings": "设置",
+    "quit": "退出"
+  },
+  "errors": {
+    "toggleFailed": "代理切换失败",
+    "switchProfileFailed": "无法切换配置",
+    "profileSwitchUnsupported": "当前不支持切换配置",
+    "switchNodeFailed": "无法切换节点",
+    "switchRoutingFailed": "无法切换路由模式",
+    "latencyStartFailed": "无法发起延迟检测",
+    "latencyUnavailable": "当前无法检测延迟",
+    "latencyFailed": "延迟检测失败",
+    "addRuleFailed": "无法添加规则",
+    "addRuleSetFailed": "无法添加到规则集",
+    "openMainFailed": "无法打开主窗口",
+    "statusFailed": "无法读取代理状态"
+  }
+}

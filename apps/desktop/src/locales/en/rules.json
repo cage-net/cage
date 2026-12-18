@@ -1,0 +1,481 @@
+{
+  "tabs": {
+    "ariaLabel": "Rules views",
+    "classifier": "Classifier",
+    "rules": "Rules",
+    "ruleSets": "Rule Sets",
+    "scripts": "Scripts",
+    "statistics": "Statistics"
+  },
+  "actions": {
+    "unappliedChanges": "Unapplied changes",
+    "editConfigFile": "Edit Config File",
+    "testRules": "Test Rules",
+    "editorMode": "Editor mode",
+    "modeList": "List",
+    "modeText": "Text",
+    "applying": "Applying…",
+    "applyRules": "Apply Rules",
+    "saveRules": "Save Rules",
+    "validateRules": "Validate Rules",
+    "validating": "Validating…",
+    "addRuleSet": "Add Rule Set",
+    "addRule": "Add Rule",
+    "addScript": "Add Script",
+    "applied": "Rules applied",
+    "saved": "Rules saved",
+    "valid": "Rules are valid",
+    "applyFailed": "Failed to apply rules"
+  },
+  "classifier": {
+    "title": "Classifier Rules",
+    "description": "Classifier rules run in order; later assignments override earlier ones for the same dimension.",
+    "mustBeArray": "Classifier rules must be a JSON array",
+    "invalidJson": "Please enter valid JSON"
+  },
+  "list": {
+    "countSummary": "{{enabled}} enabled / {{total}} total",
+    "description": "Evaluated in order after classification. Unmatched traffic goes direct.",
+    "textFormatHint": " Format: \"type,value,policy\". Lines starting with # are comments; prefix # disabled: to disable a rule. Wrap inline scripts in double quotes and escape inner quotes as \"\".",
+    "proxyPlaceholder": "ProxyName",
+    "textPlaceholder": "Example:\nDOMAIN-SUFFIX,adservice.google.com,REJECT\nDOMAIN-SUFFIX,google.com,{{proxy}}\nGEOIP,LAN,PASS\nGEOIP,CN,PASS\nGEOSITE,CN,PASS\nMATCH,PASS",
+    "typesLabel": "Types: ",
+    "typesList": "DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6, SRC-IP-CIDR, SRC-MAC, GEOIP, GEOSITE, DST-PORT, SRC-PORT, NETWORK (TCP or UDP), INTERFACE, INTERFACE-TYPE (WIFI, WIRED, CELLULAR, or VIRTUAL), INBOUND, INBOUND-PROTO, INBOUND-PORT, BUNDLE-ID, SIGNING-ID, OWNER-BUNDLE-ID, PROCESS-NAME, PROCESS-PATH-REGEX, ANCESTOR-PROCESS-NAME, ANCESTOR-PROCESS-PATH-REGEX, RULE-SET, TAG, MATCH, and nested AND, OR, NOT",
+    "aliasesLabel": "Aliases: ",
+    "aliasesList": "domain.name, domain.suffix, domain.keyword, domain.geo, src.ip, src.mac, src.port, dst.ip, dst.ip.geo, dst.port, network, network.interface, network.interface-type, inbound.name, inbound.proto, inbound.port, app.bundle-id, app.signing-id, app.owner-bundle-id, app.name, app.path-regex, app.ancestor-name, app.ancestor-path-regex, rule.set, tag, match, and, or, not (interchangeable with the types above)",
+    "tagsLabel": "Tags: ",
+    "tagsHint": "TAG,browser matches browser=true set by the classifier.",
+    "policiesLabel": "Policies: ",
+    "policiesHint": "PASS (Pass), DIRECT (Direct), REJECT (Reject), or a proxy, endpoint, or proxy group name",
+    "policiesAvailable": " ({{names}})",
+    "listSeparator": ", "
+  },
+  "ruleSets": {
+    "description": "Matches if any condition in the set matches. Assign the policy in Rules.",
+    "sourceFilterAria": "Filter rule set sources",
+    "manageSources": "Manage Sources…",
+    "searchPlaceholder": "Filter rule sets…",
+    "empty": "No rule sets yet",
+    "noMatch": "No matching rule sets",
+    "untitled": "Untitled Rule Set",
+    "conditionCount_one": "{{count}} condition",
+    "conditionCount_other": "{{count}} conditions",
+    "editRuleSetAria": "Edit rule set {{name}}",
+    "editAria": "Edit {{name}}",
+    "deleteAria": "Delete {{name}}",
+    "remoteReadOnly": "Remote · Read-only",
+    "updateFailedStale": "Update failed; using last valid version",
+    "updateNow": "Update Now",
+    "viewRuleSetAria": "View rule set {{name}}",
+    "viewAria": "View {{name}}",
+    "viewRulesTitle": "View rules",
+    "remoteDescription": "Maintained by a remote subscription source.",
+    "addTitle": "Add Rule Set",
+    "editTitle": "Edit Rule Set",
+    "sheetDescription": "One match condition per line, without a policy.",
+    "nameLabel": "Name",
+    "namePlaceholder": "Rule set name",
+    "conditionsLabel": "Match Conditions",
+    "errors": {
+      "nameRequired": "Please enter a rule set name",
+      "nameDuplicate": "A rule set with this name already exists",
+      "conditionsRequired": "Please add at least one match condition"
+    }
+  },
+  "fieldGroups": {
+    "target": "Domain & Target",
+    "app": "App & Process",
+    "network": "Network & Inbound",
+    "other": "Sets & Fallback"
+  },
+  "fields": {
+    "domain_name": {
+      "label": "Exact Domain",
+      "description": "Matches the exact domain name, excluding subdomains"
+    },
+    "domain_suffix": {
+      "label": "Domain Suffix",
+      "description": "Matches the domain and all of its subdomains"
+    },
+    "domain_keyword": {
+      "label": "Domain Keyword",
+      "description": "Matches when the domain contains the keyword"
+    },
+    "domain_geo": {
+      "label": "Domain Category",
+      "description": "Matches a built-in Geosite category (e.g. CN, Google)",
+      "placeholder": "Select category"
+    },
+    "dst_ip": {
+      "label": "Destination CIDR",
+      "description": "Matches a destination IP address or CIDR range"
+    },
+    "dst_ip_geo": {
+      "label": "Destination Region",
+      "description": "Matches the destination IP's country or region",
+      "placeholder": "Select region"
+    },
+    "dst_port": {
+      "label": "Destination Port",
+      "description": "Single port or range (e.g. 443, 8000-8080)"
+    },
+    "src_ip": {
+      "label": "Source CIDR",
+      "description": "Matches a source IP address or CIDR range"
+    },
+    "src_mac": {
+      "label": "Source MAC",
+      "description": "Matches a LAN device's MAC address"
+    },
+    "src_port": {
+      "label": "Source Port",
+      "description": "Single port or range of the initiating connection"
+    },
+    "network": {
+      "label": "Transport",
+      "description": "Matches TCP or UDP traffic"
+    },
+    "protocol": {
+      "label": "App Protocol",
+      "description": "Detected connection protocol (e.g. TLS, QUIC, HTTP)"
+    },
+    "network_interface": {
+      "label": "Egress Interface",
+      "description": "Physical or virtual interface carrying the traffic"
+    },
+    "network_interface-type": {
+      "label": "Interface Type",
+      "description": "Current network link type (Wi-Fi, Wired, Cellular, etc.)"
+    },
+    "inbound_name": {
+      "label": "Inbound Name",
+      "description": "Named inbound listener receiving the traffic",
+      "placeholder": "Select inbound"
+    },
+    "inbound_proto": {
+      "label": "Inbound Protocol",
+      "description": "SOCKS5, HTTP, or Transparent Proxy listener"
+    },
+    "inbound_port": {
+      "label": "Inbound Port",
+      "description": "Local listener port (e.g. 1080, 7890)"
+    },
+    "app_name": {
+      "label": "App Name",
+      "description": "Process or app name initiating the request (e.g. Telegram)"
+    },
+    "app_path-regex": {
+      "label": "Process Path Regex",
+      "description": "Regular expression matching the executable path"
+    },
+    "app_ancestor-name": {
+      "label": "Parent Process",
+      "description": "Name of the parent process that launched the app"
+    },
+    "app_ancestor-path-regex": {
+      "label": "Parent Path Regex",
+      "description": "Regular expression matching a parent process path"
+    },
+    "app_bundle-id": {
+      "label": "Bundle ID",
+      "description": "App identifier (e.g. org.telegram.desktop)"
+    },
+    "app_signing-id": {
+      "label": "Signing ID",
+      "description": "Code signing identifier of the app"
+    },
+    "app_owner-bundle-id": {
+      "label": "Owner Bundle ID",
+      "description": "Host app owning a helper or background process"
+    },
+    "rule_set": {
+      "label": "Rule Set",
+      "description": "References a defined rule set",
+      "placeholder": "Select rule set"
+    },
+    "script_ref": {
+      "label": "Named Script",
+      "description": "References an added script",
+      "placeholder": "Select script"
+    },
+    "script_inline": {
+      "label": "Inline Script",
+      "description": "Matches using a JavaScript expression",
+      "placeholder": "Edit expression"
+    },
+    "match": {
+      "label": "Fallback (All Other)",
+      "description": "Catches all traffic not matched by preceding rules"
+    },
+    "choices": {
+      "wifi": "Wi-Fi",
+      "wired": "Wired",
+      "cellular": "Cellular",
+      "virtual": "Virtual",
+      "transparent": "Transparent Proxy"
+    }
+  },
+  "editor": {
+    "builtinPolicies": {
+      "PASS": "PASS",
+      "DIRECT": "DIRECT",
+      "REJECT": "REJECT"
+    },
+    "emptyOptions": {
+      "ruleSet": "No rule sets added yet",
+      "script": "No scripts added yet",
+      "inbound": "No inbounds configured yet",
+      "country": "No regions available",
+      "site": "Domain category data unavailable"
+    },
+    "proxyGroupMeta": "Proxy Group",
+    "endpointMeta": "Endpoint",
+    "groupsAndBuiltins": "Proxy Groups & Built-in Policies",
+    "sourceNodes": "{{source}} Nodes",
+    "endpointsGroup": "Endpoints",
+    "pickFieldTitle": "Select Rule Type",
+    "pickFieldSearch": "Search rule type, description, or keyword",
+    "pickFieldEmpty": "No rule types available",
+    "pickScriptTitle": "Select Script",
+    "pickScriptSearch": "Search scripts",
+    "pickRuleSetTitle": "Select Rule Set",
+    "pickRuleSetSearch": "Search rule sets",
+    "pickPolicyTitle": "Select Policy",
+    "pickPolicySearch": "Search policies or nodes",
+    "pickPolicyEmpty": "No policies available",
+    "emptyRules": "No rules yet",
+    "colType": "Type",
+    "colMatch": "Match",
+    "colPolicy": "Policy",
+    "colEnabled": "Enabled",
+    "dragRowAria": "Drag to reorder, row {{row}}",
+    "dragTitle": "Drag to reorder",
+    "rawRuleTooltip": "Edit compound rules in Text mode",
+    "editExpression": "Edit expression",
+    "editExpressionIndex": "Edit Expression {{index}}",
+    "enableRuleAria": "Enable rule #{{number}}",
+    "moreActionsAria": "More actions, row {{row}}",
+    "moveTop": "Move to Top",
+    "moveBottom": "Move to Bottom",
+    "inlineSheetTitle": "Edit Inline Script",
+    "inlineSheetDescription": "Inspect connection details via flow and return true to match.",
+    "matchExpressionAria": "Match expression",
+    "notAdded": "{{name}} (Not Added)",
+    "ruleTypeAria": "Rule type",
+    "ruleValueAria": "Rule value",
+    "policyAria": "Policy",
+    "matchesAll": "Matches all"
+  },
+  "detector": {
+    "title": "Rule Tester",
+    "description": "Simulate how a connection is routed under the current mode without starting the proxy.",
+    "hostLabel": "Destination",
+    "hostPlaceholder": "Domain or IP address",
+    "portLabel": "Destination Port",
+    "transportLabel": "Transport",
+    "destinationIpLabel": "Destination IP (optional)",
+    "destinationIpPlaceholder": "Used to match IP rules for a domain",
+    "noAutoResolveHint": "Domains are not resolved automatically. Enter an IP address to test IP rules.",
+    "hideAdvanced": "Hide Advanced Conditions",
+    "showAdvanced": "More Conditions",
+    "protocolLabel": "App Protocol",
+    "executableLabel": "Process Name or Path",
+    "sourceIpLabel": "Source IP",
+    "sourcePortLabel": "Source Port",
+    "sourceMacLabel": "Source MAC",
+    "bundleIdLabel": "Bundle ID",
+    "signingIdLabel": "Signing ID",
+    "ownerBundleIdLabel": "Owner Bundle ID",
+    "interfaceLabel": "Interface Name",
+    "interfaceTypeLabel": "Interface Type",
+    "serviceLabel": "Network Service",
+    "inboundNameLabel": "Inbound Name",
+    "inboundProtoLabel": "Inbound Protocol",
+    "inboundPortLabel": "Inbound Port",
+    "finalPolicy": "Final Policy: {{strategy}}",
+    "reasonGlobal": "Using Global mode outbound",
+    "reasonDirect": "Using Direct mode outbound",
+    "reasonDefaultDirect": "Using default Direct policy",
+    "reasonMatched": "Matched rule #{{number}}",
+    "tagsResult": "Tags: {{tags}}",
+    "ruleNumber": "Rule #{{number}}",
+    "statusDisabled": "Disabled",
+    "statusMatchedActive": "Matched (Active)",
+    "statusMatchedShadowed": "Matched (Shadowed)",
+    "statusNoMatch": "No Match",
+    "testing": "Testing…",
+    "errors": {
+      "portRange": "{{label}} must be between 1 and 65535",
+      "hostRequired": "Please enter a destination domain or IP address",
+      "sourcePairRequired": "Source IP and source port must both be filled in",
+      "inboundIncomplete": "Please fill in inbound name, protocol, and port",
+      "failed": "Rule test failed"
+    }
+  },
+  "scripts": {
+    "description": "Reference scripts in rules or rule sets to reuse matching logic.",
+    "empty": "No scripts yet",
+    "sourceFilterAria": "Filter script sources",
+    "searchPlaceholder": "Filter scripts…",
+    "noMatch": "No matching scripts",
+    "viewRefsAria": "View references for {{name}}",
+    "refCount_one": "{{count}} reference",
+    "refCount_other": "{{count}} references",
+    "unused": "Unused",
+    "removeRefsBeforeDelete": "Remove references before deleting",
+    "deleteScriptTitle": "Delete script",
+    "notFound": "Selected script not found.",
+    "deleteDialogTitle": "Delete Script",
+    "deleteDialogConfirm": "Delete \"{{name}}\"?",
+    "saved": "Script saved",
+    "deleted": "Script deleted",
+    "updatedElsewhere": "Script was updated elsewhere. Reopen and try again.",
+    "valid": "Script is valid",
+    "validationFailed": "Script validation failed",
+    "remoteDescription": "Maintained by subscription source \"{{provider}}\".",
+    "detailsAria": "Script details",
+    "tabScript": "Script",
+    "tabReferences": "References ({{count}})",
+    "nameLabel": "Name",
+    "namePlaceholder": "Script name",
+    "codeEditorAria": "Script code",
+    "geoData": "Geo Data",
+    "geoipLabel": "Enable GeoIP lookup",
+    "geositeLabel": "Allowed Geosite categories",
+    "geositePlaceholder": "e.g. google, cn",
+    "validateScript": "Validate Script",
+    "noReferences": "No rules reference this script",
+    "ruleSetBadge": "Rule Set",
+    "viewRuleSet": "View Rule Set",
+    "viewRules": "View Rules",
+    "ruleNumber": "Rule #{{number}}",
+    "disabledBadge": "Disabled",
+    "viaRuleSet": "via \"{{name}}\"",
+    "errors": {
+      "nameRequired": "Please enter a script name",
+      "nameInvalid": "Invalid script name",
+      "nameDuplicate": "Script name or ID already exists",
+      "codeRequired": "Please enter script code"
+    }
+  },
+  "quickMenu": {
+    "addRule": "Add Rule",
+    "custom": "Custom…",
+    "domainExact": "Domain {{value}}",
+    "domainSuffix": "Domain & Subdomains {{value}}",
+    "conditionItem": "{{kind}} {{value}}",
+    "kinds": {
+      "domain": "Domain",
+      "process": "Process",
+      "ip": "Destination IP",
+      "signing": "Signing ID",
+      "bundle": "Bundle ID",
+      "owner": "Owner App",
+      "path": "App Path"
+    },
+    "invalidConfig": "Invalid configuration",
+    "addedAndApplied": "Rule added and applied (applies to new connections)",
+    "added": "Rule added"
+  },
+  "topology": {
+    "columns": {
+      "client": "0. Clients",
+      "inbound": "1. Inbounds",
+      "rule": "2. Rules & Tags",
+      "policy": "3. Proxy Groups",
+      "outbound": "4. Outbounds",
+      "target": "5. Targets"
+    },
+    "backends": {
+      "unknown": "—",
+      "tun": "TUN",
+      "macosFlow": "macOS Transparent Proxy",
+      "windowsNetfilter": "Windows Transparent Proxy",
+      "windowsVpn": "Windows VPN",
+      "macosPacket": "macOS VPN",
+      "linuxTransparent": "Linux Transparent Proxy",
+      "mixed": "Explicit Proxy"
+    },
+    "route": {
+      "pending": "Pending",
+      "unforwarded": "Unforwarded"
+    },
+    "groupKinds": {
+      "select": "Manual",
+      "latency": "Lowest Latency",
+      "fallback": "Fallback",
+      "load-balance": "Load Balance"
+    },
+    "unknownClient": "Unknown Client",
+    "sourceHost": "Source {{host}}",
+    "noClientInfo": "No app or source info",
+    "unknownInbound": "Unknown Inbound",
+    "noInboundName": "No inbound name",
+    "defaultDirect": "Default Direct",
+    "noRuleRecorded": "No matching rule recorded",
+    "finalMatchedRule": "Final matched rule",
+    "unknownRule": "Unknown rule attribution",
+    "unknownOutbound": "Unknown Outbound",
+    "noRoute": "No route recorded",
+    "unknownTarget": "Unknown Target",
+    "sameConditionDetail": "Same match condition; see linked connections for details",
+    "setTag": "Set {{key}}={{value}}",
+    "clickToInspect": "Click to inspect linked connections",
+    "otherTag_one": "Other Tag ({{count}})",
+    "otherTag_other": "Other Tags ({{count}})",
+    "otherItems_one": "Other ({{count}})",
+    "otherItems_other": "Other ({{count}})",
+    "saveFailedRetry": "Failed to save. Please try again.",
+    "tagBadge": "Tag",
+    "outboundCount_one": "{{count}} outbound",
+    "outboundCount_other": "{{count}} outbounds",
+    "viaProxy": "Via {{name}}",
+    "multipleUpstreams": "Multiple upstream proxies",
+    "connectionCount_one": "{{count}} connection",
+    "connectionCount_other": "{{count}} connections",
+    "proxyGroups": "Proxy Groups",
+    "clientsAndTargets": "Clients & Targets",
+    "collapseNodes": "Collapse Nodes",
+    "expandNodes": "Expand Nodes",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fit": "Fit",
+    "filterAria": "Filter connections",
+    "filterPlaceholder": "Filter app, domain, inbound, rule, or outbound",
+    "statusLive": "Live connections",
+    "statusPaused": "Last snapshot · Updates paused",
+    "statusWaiting": "Waiting for connection data",
+    "activeConnections_one": "{{count}} active connection",
+    "activeConnections_other": "{{count}} active connections",
+    "snapshotConnections_one": "{{count}} snapshot connection",
+    "snapshotConnections_other": "{{count}} snapshot connections",
+    "recentBlocked": "{{count}} blocked in last 1m",
+    "emptyFiltered": "No matching active connections",
+    "emptyLive": "No active connections",
+    "emptyNoData": "No connection data",
+    "connectionClosed": "Connection Closed",
+    "nodeGone": "This node is no longer part of any active connection.",
+    "linkedConnections_one": "{{count}} linked connection",
+    "linkedConnections_other": "{{count}} linked connections",
+    "manageRules": "Manage Rules",
+    "detailInbound": "Inbound: {{value}}",
+    "unnamed": "Unnamed",
+    "detailRule": "Rule: {{value}}",
+    "notRecorded": "Not recorded",
+    "detailOutbound": "Outbound: {{value}}",
+    "detailRate": "Upload {{up}} · Download {{down}}",
+    "detailGroup": "Proxy Group: {{name}} → {{selected}}",
+    "noneSelected": "None selected",
+    "detailUpstreamProxy": "Upstream Proxy: {{chain}}",
+    "detailTagRule": "Tag Rule: {{rule}} · {{key}}={{value}}",
+    "incompleteTrace": "Incomplete route trace.",
+    "detailTags": "Tags: {{tags}}",
+    "tagSeparator": ", ",
+    "first80Only": "Showing first 80 connections only.",
+    "groupsDescription": "Current selection applies to new connections; existing connections show their actual outbound.",
+    "noProxyGroups": "No proxy groups configured.",
+    "loadBalanceHint": "Distributes connections across nodes",
+    "currentMember": "Current: {{name}}",
+    "memberActive": "Current"
+  }
+}

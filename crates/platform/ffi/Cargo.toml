@@ -1,0 +1,52 @@
+[package]
+name = "ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["tun", "post-quantum", "script"]
+tun = ["dep:packet", "dep:packet-relay", "dep:ipnet"]
+acme = ["runtime/acme", "control/acme", "server/acme"]
+mitm = ["runtime/mitm", "control/mitm"]
+connection-history = ["runtime/connection-history"]
+network-diagnostics = ["runtime/network-diagnostics", "control/network-diagnostics"]
+ech = ["runtime/ech", "server/ech"]
+tls-fingerprint = ["runtime/tls-fingerprint", "server/tls-fingerprint"]
+post-quantum = ["runtime/post-quantum", "server/post-quantum"]
+script = ["runtime/script", "server/script"]
+mimalloc = ["allocator/mimalloc"]
+jemalloc = ["allocator/jemalloc"]
+
+[dependencies]
+allocator = { workspace = true }
+packet = { workspace = true, optional = true }
+packet-relay = { workspace = true, optional = true }
+ipnet = { version = "2", optional = true }
+geo = { workspace = true }
+session = { workspace = true }
+runtime = { workspace = true }
+engine = { workspace = true }
+flow = { workspace = true }
+outbound = { workspace = true }
+policy = { workspace = true }
+inspect = { workspace = true }
+libc.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+tracing.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "io-util", "net", "time", "sync", "macros"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+control = { workspace = true }
+server = { workspace = true }
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+subscription = { workspace = true }
+profile = { workspace = true, features = ["sync"] }
+
+[dev-dependencies]
+etherparse = "0.16"

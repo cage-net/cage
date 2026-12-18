@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Cage</title>
+  <g fill="#808080">
+    <rect x="11.46" y="11.2" width="8.0" height="41.6" rx="2.4"/>
+    <rect x="28.0" y="11.2" width="8.0" height="41.6" rx="2.4"/>
+    <rect x="44.54" y="11.2" width="8.0" height="41.6" rx="2.4"/>
+  </g>
+</svg>

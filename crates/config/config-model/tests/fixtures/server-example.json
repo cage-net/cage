@@ -1,0 +1,60 @@
+{
+  "$schema": "https://cage.rs/schemas/config.v1.schema.json",
+  "acme": {
+    "accounts": {
+      "le": { "directory": "letsencrypt", "email": "ops@example.com" }
+    },
+    "account": "le",
+    "challenge": { "type": "http-01", "mode": { "type": "on-demand", "listen": "0.0.0.0:80" } }
+  },
+  "certs": {
+    "edge": {
+      "type": "acme",
+      "hosts": ["edge.example.com", "wire.example.com"]
+    }
+  },
+  "ingress": [
+    {
+      "name": "https-443",
+      "listen": ["0.0.0.0:443", "[::]:443"],
+      "tls": {
+        "cert": "edge",
+        "alpnBySni": { "wire.example.com": ["http/1.1"] }
+      },
+      "h3": { "congestion": "taut" },
+      "routes": [
+        {
+          "type": "http",
+          "host": "edge.example.com",
+          "path": { "type": "exact", "value": "/api.v1.SyncService/Stream" },
+          "target": { "type": "inbound", "name": "cable-in" }
+        },
+        {
+          "type": "http",
+          "host": "wire.example.com",
+          "path": { "type": "exact", "value": "/" },
+          "target": { "type": "inbound", "name": "wire-in" }
+        }
+      ],
+      "fallback": "http://127.0.0.1:8080"
+    }
+  ],
+  "inbounds": [
+    {
+      "name": "cable-in",
+      "type": "cage-cable",
+      "serviceId": "edge.example.com",
+      "users": [
+        { "uuid": "f81c4f7a-3b5d-4e9a-8c21-0abcdef01234", "psk": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU", "rateLimit": { "download": "500mbps" } }
+      ]
+    },
+    {
+      "name": "wire-in",
+      "type": "cage-wire",
+      "serviceId": "wire.example.com",
+      "users": [
+        { "id": "wire-user", "uuid": "f81c4f7a-3b5d-4e9a-8c21-0abcdef01234", "psk": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU" }
+      ]
+    }
+  ]
+}

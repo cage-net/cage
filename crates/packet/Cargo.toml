@@ -1,0 +1,12 @@
+[package]
+name = "packet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync", "time", "io-util", "macros"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros", "io-util", "time", "test-util"] }

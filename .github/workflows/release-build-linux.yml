@@ -1,0 +1,189 @@
+name: Stage 1 - Build Linux CLI & Agent
+
+# Untrusted Stage 1 build: zero secrets, contents: read only.
+# Produces verified CLI archives, full profile-derived capability checks, and immutable receipts.
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Linux CLI or Agent platform (linux-x86_64, linux-x86_64-musl, linux-aarch64-musl, linux-x86_64-agent-musl)
+        required: true
+        type: string
+      version:
+        description: Canonical repository SemVer version from Stage 0
+        required: true
+        type: string
+      channel:
+        description: Release channel from Stage 0 (stable, prerelease, dry-run)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  cli:
+    name: Build CLI (${{ inputs.platform }})
+    runs-on: ${{ endsWith(inputs.platform, '-musl') && 'ubuntu-26.04' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - name: Select target
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          case "$PLATFORM" in
+            linux-x86_64) target=x86_64-unknown-linux-gnu ;;
+            linux-x86_64-musl|linux-x86_64-agent-musl) target=x86_64-unknown-linux-musl ;;
+            linux-aarch64-musl) target=aarch64-unknown-linux-musl ;;
+            *) echo "Unknown CLI platform: $PLATFORM" >&2; exit 1 ;;
+          esac
+          echo "RUST_TARGET=$target" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: ${{ env.RUST_TARGET }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: cli-${{ inputs.platform }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: inputs.platform != 'linux-x86_64-agent-musl'
+        with:
+          bun-version: '1.4.3'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: inputs.platform != 'linux-x86_64-agent-musl'
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('apps/*/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: Install native build dependencies
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          packages=(cmake g++ libclang-dev)
+          if [[ "$PLATFORM" == linux-x86_64 ]]; then
+            packages+=(clang libbpf-dev libelf-dev zlib1g-dev)
+          elif [[ "$RUST_TARGET" == aarch64-* ]]; then
+            packages+=(qemu-user)
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          if [[ "$PLATFORM" == linux-x86_64 ]]; then
+            bpf_path=$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('release/vendor-inputs.json','utf8')).linuxBpfHeader.path)")
+            bpf_sha=$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('release/vendor-inputs.json','utf8')).linuxBpfHeader.sha256)")
+            printf '%s  %s\n' "$bpf_sha" "$bpf_path" | sha256sum --check
+            echo "BPF_INCLUDE=$GITHUB_WORKSPACE/crates/platform/linux-capture/bpf/include" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: endsWith(inputs.platform, '-musl')
+        with:
+          python-version: '3.15'
+      - name: Install pinned cross compiler
+        if: endsWith(inputs.platform, '-musl')
+        run: |
+          set -euo pipefail
+          zigbuild_ver=$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('release/vendor-inputs.json','utf8')).linuxCrossToolchain.cargoZigbuild)")
+          zig_ver=$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('release/vendor-inputs.json','utf8')).linuxCrossToolchain.ziglang)")
+          python -m pip install "cargo-zigbuild==${zigbuild_ver}" "ziglang==${zig_ver}"
+      - name: Build embedded WebUI
+        if: inputs.platform != 'linux-x86_64-agent-musl'
+        working-directory: apps/desktop
+        run: |
+          bun install --frozen-lockfile
+          bun run build:web
+      - name: Build CLI
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          if [[ "$PLATFORM" == linux-x86_64-agent-musl ]]; then
+            features=$(<release/profiles/agent.txt)
+            cargo zigbuild --locked --profile release-agent -p cli --bin cage --no-default-features --features "$features" --target "$RUST_TARGET"
+          elif [[ "$PLATFORM" == *-musl ]]; then
+            features=$(<release/profiles/openwrt.txt)
+            cargo zigbuild --locked --release -p cli --bin cage --no-default-features --features "$features" --target "$RUST_TARGET"
+            mkdir -p build/cli-package
+            printf '%s\n' "$features" > build/cli-package/cage-features.txt
+          else
+            features=$(<release/profiles/linux-cli.txt)
+            cargo build --locked --release -p cli --bin cage --no-default-features --features "$features" --target "$RUST_TARGET"
+          fi
+      - name: Verify full CLI capability contract and package archive
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          profile=release
+          if [[ "$PLATFORM" == linux-x86_64-agent-musl ]]; then
+            profile=release-agent
+          fi
+          binary="target/$RUST_TARGET/$profile/cage"
+          if [[ "$RUST_TARGET" == aarch64-* ]]; then
+            readelf -h "$binary" | grep -F AArch64
+            node scripts/ci/check-cli-artifact.mjs --platform "$PLATFORM" --binary "$binary" --version "$EXPECTED_VERSION" --runner qemu-aarch64
+          else
+            readelf -h "$binary" | grep -F 'Advanced Micro Devices X86-64'
+            node scripts/ci/check-cli-artifact.mjs --platform "$PLATFORM" --binary "$binary" --version "$EXPECTED_VERSION"
+          fi
+          if [[ "$PLATFORM" == *-musl ]]; then
+            if readelf -l "$binary" | grep -q INTERP; then
+              echo 'Unexpected dynamic interpreter' >&2; exit 1
+            fi
+            if readelf -d "$binary" | grep -q NEEDED; then
+              echo 'Unexpected shared library dependency' >&2; exit 1
+            fi
+          fi
+          mkdir -p build/artifacts build/cli-package
+          cp "$binary" build/cli-package/cage
+          archive="cage-${PLATFORM}.tar.gz"
+          tar -czf "build/artifacts/$archive" -C build/cli-package .
+          node -e "
+            const fs = require('node:fs');
+            const crypto = require('node:crypto');
+            const path = require('node:path');
+            const platform = process.env.PLATFORM;
+            const archive = 'cage-' + platform + '.tar.gz';
+            const bytes = fs.readFileSync(path.join('build/artifacts', archive));
+            const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+            const receiptPlatform = platform === 'linux-x86_64' ? 'linux-x86_64-cli' : platform;
+            const receipt = {
+              schema: 1,
+              stage: 'build',
+              platform: receiptPlatform,
+              target: process.env.RUST_TARGET,
+              version: process.env.EXPECTED_VERSION,
+              channel: process.env.RELEASE_CHANNEL,
+              commit: process.env.GITHUB_SHA || '',
+              osSigning: 'none',
+              assets: [{
+                file: archive,
+                size: bytes.length,
+                sha256,
+                role: platform === 'linux-x86_64-agent-musl' ? 'agent' : 'cli',
+                updatable: false,
+                osSigning: 'none',
+              }],
+            };
+            fs.writeFileSync(path.join('build/artifacts', 'receipt-' + receiptPlatform + '.json'), JSON.stringify(receipt, null, 2) + '\n', 'utf8');
+            fs.writeFileSync(path.join('build/artifacts', 'SHA256SUMS'), sha256 + '  ' + archive + '\n', 'utf8');
+          "
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.platform == 'linux-x86_64-agent-musl' && 'stage1-agent-musl' || format('stage1-cli-{0}', inputs.platform) }}
+          path: build/artifacts/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

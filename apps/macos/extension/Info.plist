@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>CageNetworkExtension</string>
+	<key>CFBundleIdentifier</key>
+	<string>rs.cage.desktop.network-extension</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>CageNetworkExtension</string>
+	<key>CFBundlePackageType</key>
+	<string>SYSX</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>296</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>Identifies network connections and routes traffic according to your rules.</string>
+	<key>NetworkExtension</key>
+	<dict>
+		<key>NEMachServiceName</key>
+		<string>group.rs.cage.desktop.logs</string>
+		<key>NEProviderClasses</key>
+		<dict>
+			<key>com.apple.networkextension.app-proxy</key>
+			<string>CageNetworkExtension.TransparentProxyProvider</string>
+			<key>com.apple.networkextension.dns-proxy</key>
+			<string>CageNetworkExtension.DNSProxyProvider</string>
+			<key>com.apple.networkextension.packet-tunnel</key>
+			<string>CageNetworkExtension.PacketTunnelProvider</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

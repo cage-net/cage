@@ -1,0 +1,21 @@
+[package]
+name = "trojan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+inbound = { workspace = true }
+outbound = { workspace = true }
+transport = { workspace = true }
+sha2 = "0.10"
+tokio = { workspace = true, features = ["io-util", "net", "time", "sync", "rt"] }
+tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

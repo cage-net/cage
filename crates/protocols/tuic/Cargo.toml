@@ -1,0 +1,32 @@
+[package]
+name = "tuic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+transport = { workspace = true }
+taut = { workspace = true }
+inbound = { workspace = true }
+tracing.workspace = true
+outbound = { workspace = true }
+tls = { workspace = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { workspace = true, features = ["ring", "std"] }
+bytes.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+socket2.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+socks5 = { workspace = true }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt-multi-thread"] }

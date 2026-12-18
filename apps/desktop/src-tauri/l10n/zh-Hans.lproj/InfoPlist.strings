@@ -1,0 +1,3 @@
+"NSSystemExtensionUsageDescription" = "识别连接并按规则管理网络流量。";
+"NSLocalNetworkUsageDescription" = "用于发现局域网内运行 Cage 的设备。";
+"Cage Profile Package" = "Cage 配置包";

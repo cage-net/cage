@@ -1,0 +1,25 @@
+[package]
+name = "installer"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+description = "Cage installation and maintenance interface"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.7.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.12.0", features = [] }
+maintenance = { workspace = true }
+serde = { workspace = true }
+serde_json.workspace = true
+uuid = { version = "1", features = ["v4"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_WindowsAndMessaging"] }

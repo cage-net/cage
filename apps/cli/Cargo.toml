@@ -1,0 +1,91 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cage"
+path = "src/main.rs"
+
+[features]
+default = [
+  "serve",
+  "daemon",
+  "tun",
+  "acme",
+  "post-quantum",
+  "script",
+  "mitm",
+  "connection-history",
+  "network-diagnostics",
+  "probe",
+  "bench",
+]
+
+# Runtime roles
+serve = []
+daemon = ["dep:proxy-host", "dep:runtime", "dep:runtime-api", "dep:rpassword", "dep:windows-service"]
+webui = ["daemon", "proxy-host/webui"]
+agent = ["server/agent"]
+
+# Optional runtime extensions
+mitm = ["daemon", "proxy-host/mitm"]
+connection-history = ["daemon", "proxy-host/connection-history"]
+network-diagnostics = ["engine/network-diagnostics", "proxy-host?/network-diagnostics"]
+
+# Standalone utility commands
+probe = ["dep:probe"]
+bench = ["dep:bench"]
+
+# Data-plane and core extensions (weak dependencies avoid pulling in proxy-host / runtime)
+tun = ["server/tun", "proxy-host?/tun"]
+ebpf = ["dep:linux-capture", "server/ebpf", "proxy-host?/ebpf"]
+netfilter = ["dep:windows-capture", "windows-capture/netfilter", "proxy-host?/netfilter"]
+acme = ["dep:acme", "server/acme", "proxy-host?/acme"]
+ech = ["server/ech", "proxy-host?/ech"]
+tls-fingerprint = ["server/tls-fingerprint", "proxy-host?/tls-fingerprint"]
+post-quantum = ["server/post-quantum", "proxy-host?/post-quantum"]
+script = ["server/script", "proxy-host?/script"]
+
+# Leaf-crate allocators (mutually exclusive)
+mimalloc = ["allocator/mimalloc"]
+jemalloc = ["allocator/jemalloc"]
+
+[dependencies]
+allocator = { workspace = true }
+bench = { workspace = true, optional = true, default-features = false }
+probe = { workspace = true, optional = true }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+runtime = { workspace = true, optional = true, default-features = false }
+runtime-api = { workspace = true, optional = true }
+proxy-host = { workspace = true, optional = true, default-features = false }
+acme = { workspace = true, optional = true }
+serde.workspace = true
+session = { workspace = true }
+server = { workspace = true, default-features = false }
+engine = { workspace = true, default-features = false }
+flow = { workspace = true }
+dns = { workspace = true }
+geo = { workspace = true }
+outbound = { workspace = true }
+serde_json.workspace = true
+rpassword = { version = "7", optional = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time", "signal"] }
+clap = { version = "4", features = ["derive", "env"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+linux-capture = { workspace = true, optional = true, default-features = false }
+libc.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-capture = { workspace = true, optional = true, default-features = false }
+windows-service = { version = "0.8", optional = true }
+
+[dev-dependencies]
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+libc.workspace = true
+etherparse = "0.16"

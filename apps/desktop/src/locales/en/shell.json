@@ -1,0 +1,245 @@
+{
+  "pageTitle": {
+    "overview": "Overview",
+    "connections": "Connections",
+    "routes": "Routes",
+    "http-records": "HTTP Capture",
+    "quality": "Quality",
+    "usage": "Usage",
+    "logs": "Event Logs",
+    "flows": "Event Logs",
+    "profiles": "Profiles",
+    "proxies": "Proxies",
+    "providers": "Subscriptions",
+    "inbounds": "Inbounds",
+    "dns": "DNS",
+    "scripts": "Scripts",
+    "rules": "Rules",
+    "topology": "Routing Topology",
+    "settings": "Settings",
+    "tweak": "Tweak",
+    "config": "Configuration",
+    "system": "System",
+    "diagnostics": "Diagnostics",
+    "tls-capture": "TLS Decryption",
+    "nearby-devices": "Nearby Devices"
+  },
+  "loadingConfig": "Loading current configuration…",
+  "profile": {
+    "localCopySuffix": "Local Copy",
+    "readOnlyBanner": "Profile \"{{name}}\" is read-only and cannot be edited directly.",
+    "duplicateAsLocal": "Duplicate as Local Profile",
+    "duplicating": "Duplicating…"
+  },
+  "errors": {
+    "configUpdating": "Configuration is being updated. Please try again shortly.",
+    "readConfigRetrying": "Unable to load current configuration. Retrying…",
+    "readDnsStatus": "Unable to read DNS logging status",
+    "enableProxyFailed": "Unable to turn on proxy. Check system settings.",
+    "disableProxyFailed": "Unable to turn off proxy. Please try again.",
+    "configNotReady": "Configuration has not finished loading.",
+    "readingConfig": "Reading configuration. Please try again shortly.",
+    "cannotManageLocalProfiles": "Unable to manage local profiles",
+    "profileNotFound": "Profile not found",
+    "profileSyncing": "Profile is syncing. Please try again shortly.",
+    "missingSyncCredentials": "Please enter a GitHub token",
+    "invalidProxyConfig": "Invalid proxy configuration",
+    "switchProfileFailed": "Unable to switch profile",
+    "invalidRuleConfig": "Invalid rule configuration",
+    "invalidConfig": "Invalid configuration",
+    "duplicateProfileFailed": "Unable to duplicate profile"
+  },
+  "httpRecords": {
+    "tabsAria": "HTTP Capture views",
+    "tabs": {
+      "records": "Records",
+      "settings": "TLS Decryption",
+      "certificate": "Root Certificate"
+    }
+  },
+  "login": {
+    "title": "Cage Management Sign In",
+    "reconnectTitle": "Reconnect to Remote Service",
+    "httpsRequired": "Access the management page over HTTPS.",
+    "insecureLanHttp": "Using LAN HTTP. Credentials will not be encrypted.",
+    "password": "Management Password",
+    "verifying": "Verifying…",
+    "reauthorize": "Reauthorize",
+    "signIn": "Sign In",
+    "passwordNotConfigured": "Set a management password on the managed device first.",
+    "connecting": "Connecting to service…",
+    "deviceAuthExpired": "Device authorization expired. Enter the management password again.",
+    "cookieRequired": "Unable to start a login session. Check that cookies are allowed for this site."
+  },
+  "sidebar": {
+    "groups": {
+      "runtime": "Monitor",
+      "routing": "Routing",
+      "system": "System"
+    },
+    "nav": {
+      "overview": "Overview",
+      "connections": "Connections",
+      "http-records": "HTTP Capture",
+      "topology": "Topology",
+      "quality": "Quality",
+      "usage": "Usage",
+      "logs": "Event Logs",
+      "profiles": "Profiles",
+      "proxies": "Proxies",
+      "rules": "Rules",
+      "dns": "DNS",
+      "inbounds": "Inbounds",
+      "diagnostics": "Diagnostics",
+      "settings": "Settings"
+    },
+    "proxy": "Proxy",
+    "proxyActive": "Proxy Active",
+    "expand": "Expand Sidebar",
+    "collapse": "Collapse Sidebar",
+    "filterByApp": "Filter by app",
+    "unhealthyNodes_one": "{{count}} proxy node unhealthy",
+    "unhealthyNodes_other": "{{count}} proxy nodes unhealthy",
+    "moreUnhealthyNodes_one": "+{{count}} more unhealthy node",
+    "moreUnhealthyNodes_other": "+{{count}} more unhealthy nodes",
+    "captureMode": {
+      "transparent": "Transparent Proxy",
+      "vpn": "VPN",
+      "tun": "TUN",
+      "systemProxy": "System Proxy",
+      "listeners": "Proxy Inbounds"
+    }
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore"
+  },
+  "backendSwitcher": {
+    "triggerAria": "Switch service, current: {{name}}",
+    "currentAria": "Current service",
+    "add": "Add Remote Service",
+    "removeCurrent": "Remove Current Service",
+    "addTitle": "Add Remote Service",
+    "removeTitle": "Remove Remote Service",
+    "address": "Management Address",
+    "removeDescription": "After removing \"{{name}}\", you will need to enter the management password to reconnect."
+  },
+  "profileSwitcher": {
+    "triggerAria": "Switch profile, current: {{name}}",
+    "currentAria": "Current profile",
+    "manage": "Manage Profiles"
+  },
+  "nearbyDevices": {
+    "desktopOnly": "Use the desktop app to view nearby devices.",
+    "searching": "Searching for nearby devices…",
+    "unavailable": "Unable to discover nearby devices right now.",
+    "empty": "No nearby devices found"
+  },
+  "routes": {
+    "focused": "Focused · {{label}}",
+    "clearFocus": "Clear focus",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetView": "Reset view",
+    "canvasGlobeAria": "Route globe",
+    "canvasFlatAria": "Flat route map"
+  },
+  "overview": {
+    "mapStyleAria": "Map style",
+    "mapView": {
+      "flat": "Map",
+      "globe": "Globe"
+    },
+    "recheck": "Recheck",
+    "listSeparator": ", ",
+    "regionListMore": "{{items}} ({{count}} regions)",
+    "nodeListMore": "{{items}} ({{count}} nodes)",
+    "unknownRegion": "Unknown region",
+    "selectedApp": "Selected app",
+    "other": "Other",
+    "defaultPolicy": "Default Policy",
+    "metrics": {
+      "total": "Total <value/>",
+      "activeConnections": "Active Connections",
+      "proxyDirect": "Proxy {{proxied}} · Direct {{direct}}",
+      "totalProxied": "Proxied <count/> total",
+      "targetRegions": "Target Regions",
+      "regionListShortMore": "{{items}} and more",
+      "unlocatedShort_one": "{{count}} connection with unknown region",
+      "unlocatedShort_other": "{{count}} connections with unknown region",
+      "noRegions": "No target regions",
+      "currentSpeed": "Current Speed",
+      "activeTraffic": "Active Traffic <value/>",
+      "noLiveTraffic": "No live traffic",
+      "nodesInUse": "Nodes in Use",
+      "primaryNode": "Primary: {{name}}",
+      "primaryNodeWithDirect": "Primary: {{name}} · Direct",
+      "directOnly": "Direct only",
+      "noNodesInUse": "No nodes in use"
+    },
+    "rateChart": {
+      "ariaLabel": "Speed trend",
+      "now": "Now",
+      "secondsAgo": "{{count}}s ago",
+      "last5m": "Last 5 min",
+      "focusSpeed": "Upload {{upload}} · Download {{download}}",
+      "peak": "Peak",
+      "runtimeMarkersAria": "Runtime events in traffic window"
+    },
+    "panels": {
+      "proxies": "Proxies",
+      "nodes": "Nodes",
+      "totalTraffic": "Total traffic",
+      "currentSpeed": "Current speed",
+      "activeTraffic": "Active traffic",
+      "noTraffic": "No traffic",
+      "ruleHits": "Rule Hits",
+      "totalHits": "<count/> total",
+      "noRecords": "No records",
+      "targetRegions": "Target Regions",
+      "regionCount_one": "{{count}} region",
+      "regionCount_other": "{{count}} regions",
+      "noLocatedRegions": "No identified regions",
+      "unlocatedDetail_one": "{{count}} connection with unknown target region",
+      "unlocatedDetail_other": "{{count}} connections with unknown target region",
+      "appTraffic": "App Traffic",
+      "activeApps": "Active Apps",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "noLocatedNodes": "No geolocated nodes",
+      "noActiveApps": "No active apps",
+      "noActiveConnections": "No active connections",
+      "emptyRoutesHint": "Nodes, destination regions, and active apps will appear here once traffic flows."
+    },
+    "rows": {
+      "connections_one": "{{count}} connection",
+      "connections_other": "{{count}} connections",
+      "activeConnections_one": "{{count}} active connection",
+      "activeConnections_other": "{{count}} active connections",
+      "outboundDetailSpeed": "{{connections}} · {{bytes}} · {{regions}}",
+      "outboundDetail": "{{connections}} · {{regions}}",
+      "regionDetail": "{{connections}} · via {{nodes}}",
+      "viaNodes": "via {{nodes}}",
+      "collapseNodes": "Show fewer nodes",
+      "expandNodes_one": "Show {{count}} more node",
+      "expandNodes_other": "Show {{count}} more nodes",
+      "collapseRegions": "Show fewer regions",
+      "expandRegions_one": "Show {{count}} more region",
+      "expandRegions_other": "Show {{count}} more regions",
+      "collapseApps": "Show fewer apps",
+      "expandApps_one": "Show {{count}} more app",
+      "expandApps_other": "Show {{count}} more apps"
+    },
+    "legend": {
+      "proxyNode": "Proxy Node",
+      "targetRegion": "Target Region"
+    },
+    "tooltip": {
+      "localSummary": "{{connections}} · Proxy {{proxied}} · Direct {{direct}}",
+      "localTraffic": "{{speed}} · Active traffic {{bytes}}",
+      "nodeSummary": "{{connections}} · {{speed}} · {{bytes}}",
+      "flowSummary": "{{name}} · {{connections}} · {{traffic}}"
+    }
+  }
+}

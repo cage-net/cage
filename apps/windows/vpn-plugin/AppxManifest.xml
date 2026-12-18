@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="CageVpnDev" Publisher="CN=CageDev" Version="0.1.0.0" ProcessorArchitecture="x64" />
+  <Properties><DisplayName>Cage VPN</DisplayName><PublisherDisplayName>Cage</PublisherDisplayName><Logo>logo.png</Logo></Properties>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
+  <Resources><Resource Language="en-US" /></Resources>
+  <Applications>
+    <Application Id="App" Executable="control.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Cage VPN" Description="Cage VPN Plugin" Square150x150Logo="logo.png" Square44x44Logo="logo.png" BackgroundColor="transparent"><uap:SplashScreen Image="logo.png" /></uap:VisualElements>
+      <Extensions>
+        <Extension Category="windows.backgroundTasks" Executable="host.exe" EntryPoint="CageVpn.Task">
+          <BackgroundTasks><uap:Task Type="vpnClient" /></BackgroundTasks>
+        </Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="privateNetworkClientServer" /><Capability Name="internetClientServer" />
+    <rescap:Capability Name="runFullTrust" /><rescap:Capability Name="networkingVpnProvider" />
+  </Capabilities>
+  <Extensions>
+    <Extension Category="windows.activatableClass.inProcessServer">
+      <InProcessServer><Path>plugin.dll</Path><ActivatableClass ActivatableClassId="CageVpn.Task" ThreadingModel="both" /></InProcessServer>
+    </Extension>
+  </Extensions>
+</Package>

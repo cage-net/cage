@@ -1,0 +1,79 @@
+name: Feature matrix and dependency redlines
+
+on:
+  pull_request:
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '**/Cargo.toml'
+      - 'release/profiles/**'
+      - 'scripts/ci/check-feature-matrix.sh'
+      - 'crates/**'
+      - 'apps/cli/**'
+      - 'apps/desktop/src-tauri/**'
+      - '.github/workflows/feature-matrix.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '**/Cargo.toml'
+      - 'release/profiles/**'
+      - 'scripts/ci/check-feature-matrix.sh'
+      - 'crates/**'
+      - 'apps/cli/**'
+      - 'apps/desktop/src-tauri/**'
+      - '.github/workflows/feature-matrix.yml'
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feature-matrix-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+  # Strip dev/test DWARF debuginfo across the 30+ feature-matrix compilations to avoid
+  # exhausting GitHub runner disk space (SIGBUS in rust-lld during multi-feature linking).
+  CARGO_PROFILE_DEV_DEBUG: '0'
+
+jobs:
+  feature-matrix:
+    name: Feature matrix (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: feature-matrix
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ libclang-dev
+      - name: Run feature matrix and dependency redlines
+        run: bash scripts/ci/check-feature-matrix.sh
+      - name: Verify transport ECH and TLS fingerprint independence
+        run: |
+          cargo test --locked -p transport --no-default-features --lib
+          cargo test --locked -p transport --no-default-features --features ech --lib
+          cargo test --locked -p transport --no-default-features --features tls-fingerprint --lib
+          cargo test --locked -p transport --no-default-features --features ech,tls-fingerprint --lib
+      - name: Verify script and runtime feature stubs
+        run: |
+          cargo test --locked -p geo --lib
+          cargo test --locked -p script --no-default-features
+          cargo test --locked -p script --features quickjs
+          cargo test --locked -p dns --no-default-features --lib
+          cargo test --locked -p policy --no-default-features --lib
+          cargo test --locked -p engine --no-default-features --lib
+          cargo test --locked -p runtime --no-default-features --lib
+          cargo test --locked -p control --no-default-features --lib

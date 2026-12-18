@@ -1,0 +1,61 @@
+[package]
+name = "engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+acme = []
+ech = ["transport/ech", "http-proxy/ech", "vless/ech", "trojan/ech", "anytls/ech", "hysteria2/ech", "tuic/ech", "cage-cable/ech"]
+tls-fingerprint = ["transport/tls-fingerprint", "http-proxy/tls-fingerprint", "vless/tls-fingerprint", "trojan/tls-fingerprint", "anytls/tls-fingerprint", "hysteria2/tls-fingerprint", "tuic/tls-fingerprint", "cage-cable/tls-fingerprint"]
+post-quantum = ["tls/post-quantum"]
+script = ["script/quickjs", "dns/script", "policy/script"]
+network-diagnostics = ["dep:iperf3", "dep:traceroute", "dep:stun"]
+
+[dependencies]
+config-model.workspace = true
+proxy-uri.workspace = true
+traceroute = { workspace = true, optional = true }
+stun = { workspace = true, optional = true }
+iperf3 = { workspace = true, optional = true }
+socket2.workspace = true
+tracing.workspace = true
+trojan = { workspace = true }
+anytls = { workspace = true }
+http-proxy = { workspace = true }
+socks5 = { workspace = true }
+dns = { workspace = true }
+endpoint = { workspace = true }
+flow = { workspace = true }
+geo = { workspace = true }
+outbound = { workspace = true }
+policy = { workspace = true }
+script = { workspace = true }
+hysteria2 = { workspace = true }
+tuic = { workspace = true }
+cage-cable = { workspace = true }
+cage-wire = { workspace = true }
+transport = { workspace = true }
+vless = { workspace = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+ipnet = { version = "2", features = ["serde"] }
+tokio = { workspace = true, features = ["rt", "time", "io-util", "sync", "macros", "fs"] }
+tls = { workspace = true }
+tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
+bytes.workspace = true
+url = "2"
+regex = "1.13.1"
+http.workspace = true
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tempfile = "3"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros", "net", "io-util", "test-util"] }
+
+[build-dependencies]
+sha2 = "0.10"

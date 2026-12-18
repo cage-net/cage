@@ -1,0 +1,82 @@
+{
+  "applicationFilter": {
+    "mustBeObject": "Per-app capture filter must be an object",
+    "unsupportedFields": "Per-app capture filter contains unsupported fields",
+    "invalidMode": "Invalid per-app capture mode",
+    "processNamesArray": "Process names must be an array with at most 256 entries",
+    "processNameInvalid": "Process names must be exact file names without paths or wildcards"
+  },
+  "privacy": {
+    "mustBeObject": "Privacy settings must be an object",
+    "unsupportedField": "Privacy settings do not support field \"{{field}}\"",
+    "blockStunBoolean": "Block STUN option must be a boolean"
+  },
+  "dns": {
+    "serverNameRequired": "Enter a server name",
+    "serverNameDuplicate": "Server name already exists",
+    "dohUrlRequired": "Enter a DoH URL",
+    "dohUrlHttpsOnly": "DoH URL must be an HTTPS URL without credentials or fragments",
+    "dohUrlInvalid": "Invalid DoH URL",
+    "serverAddressInvalid": "Invalid DNS server address",
+    "serverPortInvalid": "Invalid DNS server port",
+    "bootstrapRequired": "DNS server \"{{name}}\" requires a bootstrap resolver IP",
+    "bootstrapMustBeIp": "Bootstrap addresses must be IP addresses",
+    "routingModeInvalid": "Invalid DNS routing mode",
+    "fallbackInvalid": "DNS fallback must specify existing, unique servers",
+    "ruleUpstreamInvalid": "DNS routing rules must specify existing, unique servers",
+    "fakeIpIpv4RangeInvalid": "Invalid FakeIP IPv4 CIDR range",
+    "fakeIpIpv6RangeInvalid": "Invalid FakeIP IPv6 CIDR range",
+    "fakeIpTtlRange": "FakeIP TTL must be between 1 and 3600 seconds",
+    "serversEmptyOrDuplicate": "Configure at least one DNS server with unique, non-empty names",
+    "timeoutOrInflightInvalid": "Invalid DNS query timeout or max concurrency",
+    "cacheCapacityRange": "DNS cache capacity must be an integer between 0 and 1,000,000",
+    "listenAddressInvalid": "Invalid or duplicate DNS listen address"
+  },
+  "settings": {
+    "bypassDscpRange": "DSCP bypass value must be an integer between 0 and 63",
+    "egressMarkRange": "Egress mark must be an integer between 1 and 4294967295",
+    "sourceIpv4Invalid": "Invalid outbound IPv4 source address",
+    "sourceIpv6Invalid": "Invalid outbound IPv6 source address",
+    "bypassPortsRange": "Bypass ports must be an array of integers between 1 and 65535",
+    "bypassCidrInvalid": "Invalid bypass CIDR \"{{cidr}}\""
+  },
+  "controller": {
+    "listenInvalid": "Invalid or duplicate controller listen address",
+    "loopbackOnly": "Controller only supports listening on loopback addresses",
+    "domainRequiresDns": "Controller domain requires DNS to be enabled"
+  },
+  "inbound": {
+    "nameEmptyOrDuplicate": "Inbound name is empty or duplicated",
+    "tlsAndPasswordRequired": "TLS certificate and user password are required",
+    "duplicatePassword": "Duplicate user password",
+    "invalidUuid": "Invalid user UUID",
+    "duplicateUuid": "Duplicate user UUID",
+    "tuicTlsAndPasswordRequired": "This inbound requires a TLS certificate and user password",
+    "cablePskRequired": "Cage Cable inbound requires a PSK for each user",
+    "cableDirectTlsRequired": "Cage Cable direct mode requires a TLS certificate",
+    "wirePskRequired": "Cage Wire inbound requires a PSK for each user",
+    "wirePreviousPskSame": "Cage Wire rotation key cannot match the current PSK",
+    "wireServiceIdInvalid": "Cage Wire inbound requires a valid serviceId (no port or path)",
+    "wireTlsRequired": "Cage Wire inbound requires a TLS certificate",
+    "wireKtlsPipeSizeRange": "Cage Wire ktls.pipeSizeKiB must be between 4 and 512",
+    "visionRequiresTcpTls": "Vision requires TCP with TLS",
+    "certAndKeyRequired": "Enter certificate and private key paths",
+    "cableEchDirectOnly": "ECH is only supported in Cage Cable direct mode",
+    "visionEchUnsupported": "VLESS Vision does not support ECH",
+    "echZeroRttUnsupported": "QUIC 0-RTT is not supported when ECH is enabled",
+    "echFieldsRequired": "ECH public certificate, private key, and at least one retry key are required",
+    "tunInterfaceInvalid": "Invalid TUN interface name",
+    "tunBypassRequired": "TUN requires a valid bypass mark or separate egress interface",
+    "listenInvalid": "Invalid or duplicate inbound listen address",
+    "bypassMarkInvalid": "Invalid inbound bypass mark",
+    "listenDuplicate": "Duplicate inbound listen address",
+    "tunInterfaceDuplicate": "Duplicate TUN interface name",
+    "tunBypassConflict": "Egress interface cannot be a TUN inbound interface"
+  },
+  "backend": {
+    "unreachable": "Cannot connect to the background service",
+    "requestFailed": "Request failed ({{status}})",
+    "dnsLogsUnsupported": "DNS logs are not supported in the current connection mode",
+    "serviceRestarted": "The background service restarted. Refresh and try again."
+  }
+}

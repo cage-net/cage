@@ -1,0 +1,35 @@
+[package]
+name = "proxy-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+webui = ["control/webui"]
+acme = ["server/acme", "control/acme"]
+mitm = ["control/mitm"]
+connection-history = ["runtime/connection-history"]
+network-diagnostics = ["control/network-diagnostics"]
+netfilter = ["windows-capture/netfilter"]
+ebpf = ["server/ebpf"]
+tun = ["server/tun"]
+ech = ["server/ech", "runtime/ech"]
+tls-fingerprint = ["server/tls-fingerprint", "runtime/tls-fingerprint"]
+post-quantum = ["server/post-quantum", "runtime/post-quantum"]
+script = ["server/script", "runtime/script"]
+
+[dependencies]
+runtime = { workspace = true, default-features = false }
+engine = { workspace = true, default-features = false }
+server = { workspace = true, default-features = false }
+control = { workspace = true, default-features = false }
+tracing.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "time", "sync", "macros"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-capture = { workspace = true, default-features = false }
+
+[dev-dependencies]
+session.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "tls"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+post-quantum = ["rustls/aws-lc-rs", "rustls/prefer-post-quantum"]
+# For registering local test CAs in workspace integration tests only; disabled in non-test builds.
+internal-test-roots = []
+
+[dependencies]
+rustls-pemfile = "2"
+rustls = { workspace = true, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+zeroize = "1"
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }

@@ -1,0 +1,5 @@
+import "windows.applicationmodel.background.idl";
+namespace CageVpn {
+    [version(1.0), activatable(1.0)]
+    runtimeclass Task { [default] interface Windows.ApplicationModel.Background.IBackgroundTask; }
+}

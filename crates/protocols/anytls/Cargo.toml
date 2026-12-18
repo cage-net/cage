@@ -1,0 +1,24 @@
+[package]
+name = "anytls"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+bytes.workspace = true
+fastrand = "2"
+inbound = { workspace = true }
+md5 = "0.8"
+outbound = { workspace = true }
+sha2 = "0.10"
+socks5 = { workspace = true }
+subtle = "2"
+tokio = { workspace = true, features = ["io-util", "macros", "rt", "sync", "time"] }
+tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+transport = { workspace = true }

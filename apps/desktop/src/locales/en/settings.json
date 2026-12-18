@@ -1,0 +1,671 @@
+{
+  "tabsAria": "Settings sections",
+  "tabs": {
+    "general": "General",
+    "network": "Network",
+    "tweak": "Tweak",
+    "advanced": "Advanced",
+    "data": "Data",
+    "system": "System"
+  },
+  "dataOffline": "Connect to a service to manage statistics and history.",
+  "guide": {
+    "sectionTitle": "Setup Guide",
+    "rowTitle": "Initial Setup",
+    "description": "Review appearance, capture mode, and profile setup.",
+    "open": "Open Guide"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "theme": "Theme",
+    "themeAria": "Appearance theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "languageSystem": "System"
+  },
+  "trafficPanel": {
+    "title": "Floating Traffic Panel",
+    "styleAria": "Floating panel style",
+    "styles": {
+      "standard": "Standard",
+      "compact": "Compact",
+      "minimal": "Minimal"
+    },
+    "preview": {
+      "active": "Proxy On",
+      "proxiedConnections": "Proxied"
+    },
+    "errors": {
+      "loadFailed": "Unable to load panel style",
+      "updateFailed": "Unable to update panel style"
+    }
+  },
+  "managementPassword": {
+    "title": "Remote Management",
+    "signOut": "Sign Out",
+    "setButton": "Set Management Password",
+    "saved": "Management password saved.",
+    "dialogTitle": "Set Management Password",
+    "dialogDescription": "Password must be 15 to 256 characters. Active web sessions will need to sign in again.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "mismatch": "Passwords do not match."
+  },
+  "updates": {
+    "title": "App Updates",
+    "downloading": "Downloading update ({{progress}}%)…",
+    "checking": "Checking for updates…",
+    "loading": "Loading update status…",
+    "activeSource": "Installed from: {{label}}",
+    "sourceButton": "Source",
+    "sourceButtonTitle": "Configure update source",
+    "restartToUpdate": "Restart to Update",
+    "downloadUpdate": "Download Update",
+    "checkUpdates": "Check for Updates",
+    "manualRequired": "Manual installation required: {{url}}",
+    "openDownload": "Open Download",
+    "sourcePanelTitle": "Update Source",
+    "currentSource": "Current: {{label}}",
+    "sourceAuto": "Official (Auto)",
+    "sourceCustom": "Custom HTTPS Mirror",
+    "sourceCustomCurrent": "Custom mirror: {{url}}",
+    "customMirrorHint": "Must be an HTTPS URL (custom ports allowed) serving officially signed packages using the /release.json and /v<version>/<file> layout. Custom mode never falls back to GitHub.",
+    "errors": {
+      "loadFailed": "Unable to load update status right now.",
+      "actionFailed": "Unable to process the update. Please try again.",
+      "saveSourceFailed": "Unable to save update source settings."
+    }
+  },
+  "advanced": {
+    "traffic": {
+      "title": "Traffic Statistics",
+      "connectionRateHistory": "Record Connection Rates",
+      "connectionRateHistoryHint": "Keep the last 60 seconds of per-connection rates in the background service."
+    },
+    "controller": {
+      "title": "Controller",
+      "enable": "Enable Controller",
+      "listen": "Listen Addresses",
+      "listenHint": "Local addresses only, one per line.",
+      "webui": "Enable Web UI",
+      "domain": "Controller Domain",
+      "domainHint": "Optional. Requires DNS to be enabled.",
+      "httpsHost": "HTTPS Management Domain",
+      "lanHttp": "LAN HTTP Management Address",
+      "lanHttpHint": "Enter a LAN IP and port. Use only on trusted networks.",
+      "address": "Controller Virtual Address"
+    }
+  },
+  "network": {
+    "privacy": {
+      "title": "Privacy",
+      "blockStun": "Block STUN",
+      "blockStunHint": "Block plaintext UDP STUN requests in captured traffic to reduce WebRTC IP leaks. May affect voice/video calls and P2P connections."
+    },
+    "appFilter": {
+      "title": "Per-App Capture",
+      "scopeLegend": "Capture Scope",
+      "modes": {
+        "all": {
+          "title": "All Apps",
+          "description": "Capture traffic from every app"
+        },
+        "include": {
+          "title": "Include Only",
+          "description": "Capture only listed apps"
+        },
+        "exclude": {
+          "title": "Exclude",
+          "description": "Skip listed apps"
+        }
+      },
+      "processNames": "Process Names",
+      "processNamesHint": "One executable name per line; add helper processes separately. When empty, Include Only captures no apps and Exclude captures all apps.",
+      "transparentOnly": "Applies to Transparent Proxy mode only."
+    },
+    "bypass": {
+      "title": "Bypass",
+      "cidr": "Bypass CIDRs",
+      "cidrHint": "One CIDR per line. Matching destinations bypass Transparent Proxy.",
+      "dscp": "Bypass DSCP Mark",
+      "dscpHint": "Set to 0 to disable. Upstream routers can use this mark to bypass capture."
+    },
+    "egress": {
+      "title": "Global Egress",
+      "soMark": "Linux SO_MARK",
+      "interface": "Egress Interface",
+      "sourceIpv4": "IPv4 Source Address",
+      "sourceIpv6": "IPv6 Source Address",
+      "systemChoice": "Automatic",
+      "targetFamily": "Target Address Family",
+      "families": {
+        "dual": "Dual Stack",
+        "ipv4": "IPv4 Only",
+        "ipv6": "IPv6 Only"
+      },
+      "overrideHint": "Explicit inbound bypass marks, interface endpoints, and per-node target address families override global settings."
+    }
+  },
+  "data": {
+    "title": "Data Management",
+    "intro": "Clearing data does not affect your profiles, active connections, or logging switches.",
+    "total": "Total {{size}}",
+    "refreshSize": "Refresh storage usage",
+    "groups": {
+      "statistics": "Statistics",
+      "history": "History"
+    },
+    "entries": {
+      "ruleUsage": {
+        "label": "Rule Usage",
+        "description": "Clear rule hit counts, usage, outcomes, and trends across all versions."
+      },
+      "usage": {
+        "label": "Usage Statistics",
+        "description": "Clear traffic totals, connection counts, and trends by app, outbound, and region."
+      },
+      "quality": {
+        "label": "Proxy Quality",
+        "description": "Clear connection quality metrics, traffic totals, trends, and failure records for all proxies."
+      },
+      "dnsQuality": {
+        "label": "DNS Quality",
+        "description": "Clear query counts, duration distributions, and trends for all resolvers."
+      },
+      "linkChecks": {
+        "label": "Link Checks",
+        "description": "Clear all check results, outage records, and recovery events."
+      },
+      "events": {
+        "label": "Runtime Events",
+        "description": "Clear service lifecycle, configuration, network change, and recording gap events."
+      },
+      "history": {
+        "label": "Connection History",
+        "description": "Clear all saved connection records and timelines."
+      },
+      "dnsRecords": {
+        "label": "DNS Records",
+        "description": "Clear all saved DNS query and answer records."
+      }
+    },
+    "confirmPrompt": "Clear \"{{label}}\"? This cannot be undone.",
+    "confirmClear": "Confirm Clear",
+    "clearing": "Clearing…",
+    "cleared": "Cleared {{label}}.",
+    "clearFailed": "Failed to clear data. Please try again."
+  },
+  "tweak": {
+    "intro": "Blank fields use built-in defaults. Changes apply to new connections after saving.",
+    "resetAll": "Reset All to Defaults",
+    "fieldWithUnit": "{{name}} ({{unit}})",
+    "rangeErrorWithUnit": "{{name}} must be between {{min}} and {{max}} {{unit}}",
+    "rangeError": "{{name}} must be between {{min}} and {{max}}",
+    "units": {
+      "seconds": "s",
+      "kib": "KiB"
+    },
+    "placeholders": {
+      "byCaptureMode": "By capture mode"
+    },
+    "sections": {
+      "connection": "Connection",
+      "stack": "WireGuard & WARP",
+      "quic": "TUIC & Hysteria2",
+      "tcp": "TCP"
+    },
+    "fields": {
+      "connectTimeoutMs": {
+        "name": "Outbound Connect Timeout"
+      },
+      "udpIdleTimeoutMs": {
+        "name": "UDP Idle Timeout"
+      },
+      "tcpReceiveBufferBytes": {
+        "name": "TCP Receive Buffer"
+      },
+      "tcpSendBufferBytes": {
+        "name": "TCP Send Buffer"
+      },
+      "streamReceiveWindowBytes": {
+        "name": "Stream Receive Window"
+      },
+      "receiveWindowBytes": {
+        "name": "Connection Receive Window"
+      },
+      "sendWindowBytes": {
+        "name": "Connection Send Window"
+      },
+      "maxConnections": {
+        "name": "Max Connections",
+        "hint": "TUIC only."
+      },
+      "streamsPerConnection": {
+        "name": "Streams per Connection",
+        "hint": "TUIC only; opens another connection once reached."
+      },
+      "maxTransmitSegments": {
+        "name": "Max Transmit Segments",
+        "hint": "Higher values reduce CPU usage, though throughput may drop on some servers."
+      },
+      "maxTransmitDatagrams": {
+        "name": "Max Transmit Datagrams per Round"
+      },
+      "notSentLowatBytes": {
+        "name": "TCP Unsent Low-Water Mark",
+        "hint": "Defaults to 128 KiB for standard TCP and 256 KiB for relays. Set to 0 for the system default; applies to new physical TCP connections."
+      }
+    }
+  },
+  "capture": {
+    "title": "Capture Mode",
+    "recommended": "Recommended",
+    "missingComponent": "Missing Component",
+    "modes": {
+      "transparent": {
+        "title": "Transparent Proxy",
+        "description": "Per-app and per-process routing with native PASS bypass and minimal impact on LAN and system services."
+      },
+      "vpn": {
+        "title": "VPN",
+        "description": "Captures device-wide traffic via a system VPN tunnel for full L3 compatibility."
+      },
+      "tun": {
+        "title": "TUN",
+        "description": "Creates a dedicated TUN interface for dual-stack packet forwarding with custom routes and exclusions."
+      },
+      "systemProxy": {
+        "title": "System Proxy",
+        "description": "No system extension or kernel driver required; captures apps and terminals that respect system proxy settings."
+      }
+    }
+  },
+  "system": {
+    "status": {
+      "title": "Runtime Status",
+      "proxyStatus": "Proxy Status",
+      "details": "Details",
+      "captureMode": "Capture Mode",
+      "version": "Version",
+      "allocator": "Memory Allocator",
+      "features": "Build Features"
+    },
+    "backends": {
+      "macos": "macOS Transparent Proxy",
+      "macos-packet": "macOS VPN",
+      "linux": "Linux Transparent Proxy",
+      "windows": "Windows Transparent Proxy",
+      "windows-vpn": "Windows VPN",
+      "netfilter": "Windows Transparent Proxy",
+      "listeners": "Proxy Inbounds",
+      "tun": "TUN",
+      "systemProxy": "System Proxy"
+    },
+    "captureOptions": {
+      "tunInbound": "TUN Inbound",
+      "proxyInbound": "Proxy Inbound",
+      "autoOption": "Auto ({{name}})",
+      "configureRoutes": "Configure system routes",
+      "capturedCidrs": "Captured CIDRs",
+      "capturedCidrsPlaceholder": "Leave blank for default routes, one CIDR per line",
+      "excludedCidrs": "Excluded CIDRs",
+      "excludedCidrsPlaceholder": "One CIDR per line",
+      "proxyBypass": "Proxy Bypass",
+      "proxyBypassPlaceholder": "One host or address per line",
+      "switchInterrupts": "Switching capture mode interrupts active connections.",
+      "vpnLimitations": "VPN mode does not support per-app capture or app rules.",
+      "vpnNoIpv6": " IPv6 traffic is not captured."
+    },
+    "geo": {
+      "title": "Geo Data",
+      "hint": "Supports GeoIP, GeoSite, and ASN data files.",
+      "importButton": "Import Geo Data",
+      "fileTooLarge": "Geo data file is too large.",
+      "importedNeedsExtension": "Imported into app. {{error}} Re-import once the Network Extension is ready.",
+      "imported": "Geo data imported. Reapply configuration to take effect.",
+      "importFailed": "Unable to import geo data."
+    },
+    "dnsLog": {
+      "title": "DNS Query Logging",
+      "toggle": "Log DNS Queries",
+      "hint": "When turned on, app DNS queries and responses appear in Event Logs."
+    },
+    "permissions": {
+      "title": "System Permissions",
+      "body": "If turning on the proxy asks for system approval or stays pending, allow Cage's Network Extension in System Settings:",
+      "path": "System Settings › General › Login Items & Extensions › Network Extensions"
+    },
+    "memory": {
+      "title": "Core Memory",
+      "currentUsage": "Current Usage",
+      "unsupported": "Memory statistics are not provided by this service.",
+      "readFailed": "Unable to read memory usage right now.",
+      "loading": "Loading memory usage…",
+      "refreshAria": "Refresh memory usage",
+      "activeConnections": "{{count}} active",
+      "footnoteReserved": "Breakdown reflects reserved capacity estimates and differs from total process footprint accounting.",
+      "footnoteEstimated": "Breakdown values are estimates; unmeasured overhead is grouped under Unattributed.",
+      "categories": {
+        "other": "Unattributed",
+        "routingRules": "Rules & Rule Sets",
+        "geoRules": "Geo Data",
+        "connections": "Connections",
+        "forwardingBuffers": "TCP Forwarding Buffers",
+        "dnsCache": "DNS Cache",
+        "database": "Local Database"
+      }
+    }
+  },
+  "features": {
+    "unknownDescription": "Build feature extension",
+    "items": {
+      "serve": {
+        "name": "Foreground Proxy",
+        "description": "Supports running local configurations in the foreground with inbound listeners"
+      },
+      "daemon": {
+        "name": "Background Service",
+        "description": "Includes persistent daemon host, local IPC control, and HTTP management API"
+      },
+      "agent": {
+        "name": "Managed Agent",
+        "description": "Supports managed node mode connected to a compatible control plane"
+      },
+      "webui": {
+        "name": "WebUI",
+        "description": "Embeds static assets for the web management interface"
+      },
+      "tun": {
+        "name": "TUN Interface",
+        "description": "Built-in userspace network stack for capturing system traffic via TUN / VPN"
+      },
+      "ebpf": {
+        "name": "eBPF Redirection",
+        "description": "Uses Linux kernel eBPF for high-performance transparent forwarding"
+      },
+      "netfilter": {
+        "name": "NetFilter Driver",
+        "description": "Captures network traffic using the Windows NetFilter2 filtering layer"
+      },
+      "ech": {
+        "name": "ECH",
+        "description": "Supports client and server TLS / QUIC Encrypted Client Hello"
+      },
+      "tls-fingerprint": {
+        "name": "TLS Fingerprinting",
+        "description": "Emulates common browser TLS and QUIC ClientHello fingerprints"
+      },
+      "post-quantum": {
+        "name": "Post-Quantum Key Exchange",
+        "description": "Enables X25519MLKEM768 hybrid post-quantum key exchange via aws-lc-rs"
+      },
+      "acme": {
+        "name": "ACME Certificates",
+        "description": "Automatically requests and renews TLS certificates for inbounds and shared endpoints"
+      },
+      "script": {
+        "name": "Script Rules",
+        "description": "Embeds QuickJS for custom JavaScript routing and DNS scripts"
+      },
+      "mitm": {
+        "name": "TLS Decryption",
+        "description": "Supports local CA signing, HTTPS interception, and HTTP traffic recording"
+      },
+      "connection-history": {
+        "name": "Connection History",
+        "description": "Persists closed connections with search support"
+      },
+      "network-diagnostics": {
+        "name": "Network Diagnostics",
+        "description": "Includes iperf3 throughput, traceroute, STUN/NAT, and DNS leak diagnostics"
+      },
+      "probe": {
+        "name": "Dual-End Probe",
+        "description": "Measures end-to-end latency, jitter, UDP packet loss, and throughput"
+      },
+      "bench": {
+        "name": "Benchmarks",
+        "description": "Built-in protocol primitive, throughput, and latency benchmarks"
+      },
+      "mimalloc": {
+        "name": "mimalloc",
+        "description": "High-throughput memory allocator reducing fragmentation under heavy concurrency"
+      },
+      "jemalloc": {
+        "name": "jemalloc",
+        "description": "Multi-threaded memory allocator optimizing allocation efficiency across cores"
+      },
+      "system": {
+        "name": "System Allocator",
+        "description": "Uses the operating system's default memory allocator"
+      }
+    }
+  },
+  "inbounds": {
+    "title": "Inbounds",
+    "add": "Add Inbound",
+    "edit": "Edit Inbound",
+    "description": "Inbound names can be referenced in routing rules. Update affected rules if you rename or delete an inbound.",
+    "empty": "No inbounds configured",
+    "fallbackName": "Inbound {{index}}",
+    "listSeparator": ", ",
+    "editInboundAria": "Edit inbound {{name}}",
+    "editItemAria": "Edit {{name}}",
+    "deleteItemAria": "Delete {{name}}",
+    "fields": {
+      "name": "Inbound Name",
+      "type": "Inbound Type",
+      "listen": "Listen Addresses",
+      "listenHint": "One address per line.",
+      "bypassMark": "Outbound Bypass Mark",
+      "tunInterfaceName": "TUN Interface Name",
+      "tunBypassMode": "TUN Bypass Method",
+      "tunBypassInterface": "Egress Interface (macOS / Windows)",
+      "tunBypassMarkOption": "Bypass Mark (Linux)",
+      "egressInterface": "Egress Interface",
+      "egressInterfaceHint": "Network service name or device name.",
+      "tunBypassMark": "TUN Bypass Mark"
+    },
+    "types": {
+      "mixed": "HTTP / SOCKS5",
+      "vless": "VLESS",
+      "trojan": "Trojan",
+      "anytls": "AnyTLS",
+      "tuic": "TUIC",
+      "cage-cable": "Cage Cable",
+      "cage-wire": "Cage Wire",
+      "transparent": "Transparent Inbound (Linux)",
+      "tun": "TUN"
+    },
+    "remote": {
+      "accessMode": "Access Mode",
+      "accessDirect": "Direct",
+      "accessCdn": "CDN",
+      "accessBoth": "Direct + CDN",
+      "users": "Authorized Users",
+      "addUser": "Add User",
+      "userUuid": "User {{index}} UUID",
+      "userFlow": "User {{index}} Flow",
+      "flowVision": "Vision",
+      "psk": "PSK (32-byte Base64, Base64URL, or 64-character hex)",
+      "password": "Password",
+      "userSecretAria": "User {{index}} {{field}}",
+      "previousPsk": "Previous PSK for Rotation (Optional)",
+      "userPreviousPskAria": "User {{index}} previous PSK",
+      "deleteUser": "Delete User {{index}}",
+      "certPath": "Certificate Path",
+      "keyPath": "Private Key Path",
+      "alpnHint": "Leave blank to use the default.",
+      "enableEch": "Enable ECH",
+      "echPublicCert": "Public Name Certificate Path",
+      "echPublicKey": "Public Name Private Key Path",
+      "echKeys": "ECH Keys",
+      "addKey": "Add Key",
+      "echKeyConfig": "Key {{index}} ECHConfig Path",
+      "echKeyPrivate": "Key {{index}} Private Key Path",
+      "echKeyRetry": "Advertise as Retry Config",
+      "serviceId": "Service ID (serviceId)",
+      "cableServiceIdPlaceholder": "e.g. edge.example.com",
+      "cableServiceIdHint": "Must match client serviceId; optional when using ACME.",
+      "wireServiceIdPlaceholder": "e.g. wire.example.com",
+      "wireServiceIdHint": "Required; must match client serviceId exactly (no port or path).",
+      "endpointPath": "Endpoint Path",
+      "authHeader": "Auth Header",
+      "altSvcHeader": "Alt-Svc Header",
+      "fallbackAddress": "Fallback Address",
+      "fallbackAddressHint": "Disguise target for unauthenticated requests.",
+      "h3Datagram": "HTTP/3 Datagrams",
+      "allowUdp": "Allow UDP Association",
+      "allowCarrierReuse": "Allow Carrier Reuse",
+      "ktlsOffload": "Linux kTLS Offload",
+      "off": "Off",
+      "on": "On",
+      "transport": "Transport",
+      "wsPath": "WebSocket Path",
+      "grpcServiceName": "gRPC Service Name",
+      "congestionControl": "Congestion Control",
+      "protocolDefault": "Protocol Default",
+      "bbrQuiche": "BBR (quiche)"
+    }
+  },
+  "welcome": {
+    "stepsAria": "Setup steps",
+    "stepButtonAria": "Step {{step}}: {{label}}",
+    "steps": {
+      "appearance": "Appearance",
+      "capture": "Capture Mode",
+      "import": "Profile Setup",
+      "ready": "Ready"
+    },
+    "skipEnable": "Not Now",
+    "enableAndEnter": "Turn On & Enter",
+    "enterCage": "Enter Cage",
+    "netfilterNextTooltip": "Import an external NetFilter2 component or choose another capture mode first.",
+    "captureLoading": "Loading capture modes…",
+    "captureUnsupported": "Capture mode cannot be changed in this environment.",
+    "errors": {
+      "readCaptureFailed": "Unable to load capture modes",
+      "noGlobalProxy": "No proxies from this subscription are available for Global mode. Choose another routing mode.",
+      "missingNetfilter": "Transparent Proxy requires an external NetFilter2 component. Import it first or choose another capture mode.",
+      "saveCaptureFailed": "Unable to save capture mode. Check system settings and try again.",
+      "saveDnsLogFailed": "Unable to save DNS logging setting.",
+      "enableProxyFailed": "Unable to turn on proxy. Check your configuration and try again.",
+      "finishFailed": "Unable to complete setup. Please try again."
+    },
+    "appearance": {
+      "title": "Welcome to Cage",
+      "subtitle": "A local, cross-platform network router with no built-in proxy nodes. Choose your preferred appearance and language."
+    },
+    "capture": {
+      "title": "Choose Capture Mode",
+      "subtitle": "Pick the default capture mode for this device. You can switch anytime in Settings › System.",
+      "selectPrompt": "Select a capture mode.",
+      "deployed": "installed",
+      "hints": {
+        "systemProxy": "Non-invasive: automatically applies system HTTP/SOCKS proxy settings when turned on and restores them when off.",
+        "tun": "TUN mode captures traffic for selected CIDRs. Fine-tune routes and exclusions anytime in Settings › System.",
+        "windowsTransparentReady": "External NetFilter2 component is ready ({{version}}, isolated service {{driverName}}), capturing traffic transparently per process.",
+        "windowsTransparentMissing": "Transparent Proxy requires importing an external NetFilter2 component, managed as an isolated service without altering existing drivers.",
+        "windowsVpn": "Captures traffic via the system VPN adapter. Per-app capture and IPv6 traffic are not supported yet.",
+        "macos": "Before turning on for the first time, make sure Cage is in the Applications folder and approve it in System Settings › General › Login Items & Extensions › Network Extensions.",
+        "other": "Transparent Proxy and VPN require appropriate system permissions or a background service. Use System Proxy in unprivileged environments."
+      }
+    },
+    "import": {
+      "title": "Add a Profile or Nodes",
+      "subtitle": "All profiles stay on this device. Sign in to a provider, import another way, or set up later.",
+      "methods": {
+        "provider": "Sign In to Provider",
+        "subscription": "Add Subscription URL",
+        "uri": "Paste Node Links",
+        "file": "Import Config File",
+        "sync": "Sync from Cloud"
+      },
+      "providerDescription": "Enter a provider website or self-hosted control plane address to sync nodes and rules automatically.",
+      "providerConnected": "Connected to {{host}}",
+      "divider": "Or import another way",
+      "descriptions": {
+        "subscription": "Enter a subscription URL to import nodes and rule sets with scheduled updates.",
+        "uri": "Paste one or more proxy URIs (Cage Cable, Cage Wire, VLESS, TUIC, etc.).",
+        "file": "Import a Cage JSON configuration file or .cageprofile package from this device.",
+        "sync": "Pull encrypted profiles from your own GitHub Gist, WebDAV, or S3 storage."
+      },
+      "routingLabel": "Default routing for imported nodes",
+      "routing": {
+        "global": {
+          "label": "Global",
+          "hint": "Route all traffic through the selected proxy. Ideal for standalone nodes."
+        },
+        "rule": {
+          "label": "Rule",
+          "hint": "Route traffic by rules and rule sets. Best for subscriptions that include rules."
+        },
+        "direct": {
+          "label": "Stay Direct",
+          "hint": "Save nodes only and configure routing rules later."
+        }
+      },
+      "fileHint": "A full configuration preserves its routing mode, proxy groups, and rules. You can switch profiles anytime.",
+      "skipHint": "You can continue without importing and add profiles or proxies anytime from Profiles or Proxies.",
+      "subscriptionUrlAria": "Subscription URL",
+      "addSubscription": "Add Subscription",
+      "readOnlyNotice": "The active profile is read-only. Duplicate it as a local profile first.",
+      "synced": "Profile synced",
+      "imported": "Imported",
+      "errors": {
+        "importFailed": "Import failed. Please try again.",
+        "subscriptionsUnsupported": "This service does not support subscriptions.",
+        "invalidSubscriptionUrl": "Enter a valid HTTP or HTTPS subscription URL."
+      }
+    },
+    "provider": {
+      "capabilities": {
+        "nodes": "Nodes",
+        "ruleSets": "Rule Sets",
+        "workspace": "Multi-Device Sync"
+      },
+      "connected": "Connected",
+      "changeAccount": "Change Account",
+      "change": "Change",
+      "websiteAria": "Provider website",
+      "websitePlaceholder": "Enter provider website, e.g. example.com",
+      "lookingUp": "Looking up…",
+      "continue": "Continue",
+      "hint": "Supports compatible providers with no manual subscription URLs.",
+      "fetchingNodes": "Fetching nodes…",
+      "waitingBrowser": "Waiting for browser sign-in…",
+      "retrySignIn": "Retry Sign-In",
+      "signInBrowser": "Sign In in Browser",
+      "useToken": "Use Access Token",
+      "useBrowser": "Use Browser Sign-In",
+      "tokenAria": "Access token",
+      "tokenPlaceholder": "Paste the access token from your provider",
+      "errors": {
+        "invalidHost": "Enter a valid provider website, e.g. example.com",
+        "desktopOnly": "Sign in to a provider using the Cage desktop app",
+        "noNodes": "This provider does not offer a node subscription",
+        "unsupportedAuth": "This provider does not support sign-in. Use a subscription URL instead."
+      }
+    },
+    "ready": {
+      "title": "All Set",
+      "subtitle": "You can adjust these preferences or revisit this guide anytime in Settings.",
+      "adjust": "Change",
+      "rows": {
+        "theme": "Theme",
+        "capture": "Capture Mode",
+        "import": "Profile Setup"
+      },
+      "currentCaptureMode": "Current capture mode",
+      "skipImport": "Not now",
+      "pendingSignIn": "{{method}} · {{host}} (Sign-in pending)",
+      "incomplete": "{{method}} (Incomplete)",
+      "trayHintMac": "Closing the main window keeps Cage running in the menu bar for quick proxy toggles and node switching.",
+      "trayHintOther": "Closing the main window keeps Cage running in the system tray for quick proxy toggles and node switching."
+    }
+  }
+}

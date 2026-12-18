@@ -1,0 +1,17 @@
+[package]
+name = "cage-proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+crypto = ["dep:getrandom", "dep:ring", "dep:subtle"]
+
+[dependencies]
+base64 = "0.23"
+getrandom = { version = "0.4", optional = true }
+ring = { version = "0.17", optional = true }
+subtle = { version = "2", optional = true }
+bytes.workspace = true
+http.workspace = true
+idna = "1.1"

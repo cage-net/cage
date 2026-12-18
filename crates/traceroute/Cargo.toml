@@ -1,0 +1,19 @@
+[package]
+name = "traceroute"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+getrandom = "0.3"
+socket2.workspace = true
+tokio = { workspace = true, features = ["net", "time", "rt", "sync"] }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_IO"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }

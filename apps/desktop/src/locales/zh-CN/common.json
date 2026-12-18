@@ -1,0 +1,267 @@
+{
+  "actions": {
+    "add": "添加",
+    "apply": "应用",
+    "applyChanges": "应用更改",
+    "back": "返回",
+    "cancel": "取消",
+    "clear": "清除",
+    "clearFilter": "清空筛选",
+    "clearSearch": "清空搜索",
+    "close": "关闭",
+    "confirm": "确认",
+    "connect": "连接",
+    "connecting": "正在连接…",
+    "copied": "已复制",
+    "copy": "复制",
+    "delete": "删除",
+    "deleting": "正在删除…",
+    "done": "完成",
+    "edit": "编辑",
+    "enable": "启用",
+    "disable": "禁用",
+    "export": "导出",
+    "import": "导入",
+    "importing": "正在导入…",
+    "loading": "正在加载…",
+    "next": "下一步",
+    "ok": "确定",
+    "open": "打开",
+    "refresh": "刷新",
+    "remove": "移除",
+    "removing": "正在移除…",
+    "reset": "重置",
+    "retry": "重试",
+    "save": "保存",
+    "saveChanges": "保存更改",
+    "saving": "正在保存…",
+    "search": "搜索",
+    "select": "选择",
+    "skip": "跳过",
+    "stop": "停止",
+    "test": "测试"
+  },
+  "status": {
+    "checking": "检查中",
+    "unavailable": "不可用",
+    "disconnected": "已关闭",
+    "connecting": "正在开启",
+    "connected": "已开启",
+    "disconnecting": "正在关闭",
+    "approvalRequired": "等待系统批准",
+    "error": "状态异常"
+  },
+  "route": {
+    "proxy": "代理",
+    "direct": "直连",
+    "pass": "放行",
+    "reject": "阻断",
+    "observed": "仅观察",
+    "all": "全部"
+  },
+  "routingMode": {
+    "ariaLabel": "路由模式",
+    "outbound": "出站",
+    "selectOutbound": "选择出站",
+    "outboundAria": "{{mode}}模式出站",
+    "globalOutbound": "全局出站",
+    "directOutbound": "直连出站",
+    "global": {
+      "label": "全局",
+      "description": "全部经所选出站"
+    },
+    "rule": {
+      "label": "规则",
+      "description": "按分流规则路由"
+    },
+    "direct": {
+      "label": "直连",
+      "description": "全部直连不走代理"
+    }
+  },
+  "direction": {
+    "upload": "上传",
+    "download": "下载"
+  },
+  "labels": {
+    "all": "全部",
+    "none": "无",
+    "default": "默认",
+    "systemDefault": "系统默认",
+    "unspecified": "未指定",
+    "unselected": "未选择",
+    "unknown": "未知",
+    "local": "本地",
+    "remote": "远端",
+    "thisDevice": "本机",
+    "readOnly": "只读",
+    "editable": "可编辑",
+    "lan": "局域网",
+    "lanWithCode": "局域网 (LAN)",
+    "noMatch": "无匹配结果",
+    "noOptions": "暂无可选项",
+    "noData": "暂无数据",
+    "noSamples": "无样本",
+    "filter": "筛选",
+    "filterPlaceholder": "筛选…",
+    "searchField": "搜索{{label}}",
+    "app": "应用",
+    "appIcon": "应用图标",
+    "unknownApp": "未知应用",
+    "interface": "网卡",
+    "selectInterface": "选择网卡",
+    "interfaceDisconnected": "{{name}}（{{device}}，未接入）",
+    "interfaceConnected": "{{name}}（{{device}}）"
+  },
+  "time": {
+    "justNow": "刚刚",
+    "perMinute": "按分钟",
+    "perHour": "按小时",
+    "perDay": "按日",
+    "today": "今日",
+    "last7Days": "近 7 天",
+    "last30Days": "近 30 天",
+    "range1h": "1 小时",
+    "range24h": "24 小时",
+    "range7d": "7 天",
+    "range30d": "30 天",
+    "range1y": "1 年"
+  },
+  "form": {
+    "applied": "配置已应用",
+    "saved": "配置已保存",
+    "saveFailed": "保存失败"
+  },
+  "editor": {
+    "loading": "正在加载编辑器…"
+  },
+  "table": {
+    "resizeColumn": "调整列宽"
+  },
+  "country": {
+    "searchPlaceholder": "搜索国家或地区"
+  },
+  "ip": {
+    "loading": "正在查询…",
+    "unavailable": "暂无归属信息",
+    "region": "国家或地区",
+    "asn": "自治系统",
+    "organization": "运营方",
+    "network": "所属网段",
+    "resolvedDomains": "解析域名",
+    "notListed": "未收录",
+    "moreDomains": "另有 {{count}} 个"
+  },
+  "qr": {
+    "tooLong": "内容过长，无法生成二维码，请直接复制下方链接。",
+    "generating": "正在生成…",
+    "unavailable": "暂无可用内容。"
+  },
+  "iconPicker": {
+    "label": "图标",
+    "defaultIcon": "默认图标",
+    "selectAria": "选择图标",
+    "searchPlaceholder": "搜索图标",
+    "useDefault": "使用默认图标",
+    "empty": "未找到匹配的图标",
+    "icons": {
+      "film": { "label": "流媒体", "keywords": "视频 影音 电影 video" },
+      "music-2": { "label": "音乐", "keywords": "音频 播客 music" },
+      "gamepad-2": { "label": "游戏", "keywords": "手柄 游戏机 game" },
+      "message-circle": { "label": "社交", "keywords": "聊天 通信 消息 chat" },
+      "briefcase-business": { "label": "办公", "keywords": "工作 商务 work office" },
+      "code-xml": { "label": "开发", "keywords": "代码 编程 github code" },
+      "cloud": { "label": "云服务", "keywords": "存储 同步 备份 cloud storage" },
+      "bot": { "label": "AI", "keywords": "人工智能 机器人 模型 agent" },
+      "shopping-cart": { "label": "购物", "keywords": "电商 商店 shop" },
+      "globe": { "label": "全球", "keywords": "国际 互联网 世界 global" },
+      "network": { "label": "局域网", "keywords": "内网 本地 lan" },
+      "zap": { "label": "低延迟", "keywords": "延迟 速度 闪电 加速 fast" },
+      "shield-ban": { "label": "广告拦截", "keywords": "屏蔽 阻止 阻断 adblock" }
+    }
+  },
+  "bandwidth": {
+    "sources": {
+      "passive": "日常流量",
+      "speedtest": "测速",
+      "history": "历史流量"
+    },
+    "confident": "样本充足",
+    "learning": "学习中",
+    "estimatedCompact": "预估带宽",
+    "estimatedFull": "预估上传 / 下载",
+    "currentCompact": "当前",
+    "currentFull": "当前上传 / 下载",
+    "connections": "连接 {{count}}",
+    "connecting": "，正在建立 {{count}}",
+    "utilization": " · 占用 {{percent}}%",
+    "updatedAt": "更新于 {{time}}"
+  },
+  "telemetry": {
+    "staleSuffix": "。当前为上次读取结果。",
+    "storageError": "统计保存异常，近期数据可能缺失。",
+    "memoryOnlySentence": "当前仅保留本次运行数据。",
+    "memoryOnly": "仅保留本次运行数据",
+    "dropped": "部分统计记录缺失，结果仅供参考。",
+    "interrupted": "上次运行意外中断，结束前的部分数据可能缺失。",
+    "availableSince": "该粒度的已保存记录自 {{time}} 起可用。",
+    "footerRange": "统计范围：{{since}} — {{until}} · {{granularity}}汇总",
+    "footerSavedAt": " · 最近保存 {{time}}"
+  },
+  "trendChart": {
+    "ariaLabel": "{{label}}趋势，缺失时段留空"
+  },
+  "runtimeMarkers": {
+    "ariaLabel": "运行事件标记",
+    "count_other": "{{count}} 项运行事件",
+    "more": "另有 {{count}} 项"
+  },
+  "netfilter": {
+    "titleInstalled": "外部 NetFilter2 组件",
+    "service": "服务：{{name}}",
+    "signer": "签名：{{signer}}",
+    "replace": "更换组件",
+    "needsRestartWarning": "存在待重启清理的驱动文件，建议重启电脑后再切换。",
+    "titleReplace": "更换外部 NetFilter2 组件",
+    "titleImport": "导入外部 NetFilter2 组件",
+    "intro": "Cage 不内置也不下载第三方驱动。请选择本地包含 <code2>nfapi.dll</code2> 与 <code3>netfilter2.sys</code3> 的 <code1>.zip</code1> 压缩包或文件夹，Cage 将自动校验版本与签名并以独立服务 <code4>{{driverName}}</code4> 隔离管理。",
+    "scanning": "正在解包并校验 PE 架构、C API 导出、版本号与数字签名…",
+    "dropPrompt": "松开以扫描此路径",
+    "dragPrompt": "将 .zip 压缩包或文件夹拖放到此处",
+    "dragHint": "自动匹配 64 位 WFP 驱动与同版本 C API DLL，无需手动拆分两个文件",
+    "pickZip": "选择 ZIP 压缩包",
+    "pickFolder": "选择文件夹",
+    "precheckPassed": "已通过本地预检",
+    "sourceZip": "来源：ZIP 压缩包",
+    "sourceFolder": "来源：本地文件夹",
+    "driverSignature": "驱动签名",
+    "authenticodePassed": "已通过 Windows Authenticode 校验",
+    "cApiDll": "C API DLL",
+    "kernelDriver": "内核驱动",
+    "uacNotice": "安装将请求管理员权限（UAC），将文件复制到受保护目录并注册独立服务 <code1>{{driverName}}</code1>（不改动系统已有的 <code2>netfilter2</code2>）。请确认你已合法取得该组件的使用许可；评估版组件受厂商限制，仅限测试用途。",
+    "reselect": "重新选择",
+    "installing": "正在安装并自检…",
+    "confirmInstall": "确认安装驱动",
+    "installNeedsRestart": "驱动已安装，需要重启电脑后生效。",
+    "installReady": "已就绪外部组件 v{{version}}（独立驱动服务 {{driverName}}）。",
+    "installFailed": "驱动安装失败",
+    "removeNeedsRestart": "已反注册独立驱动服务，残留文件将在重启电脑后自动清理。",
+    "removeSuccess": "已移除外部 NetFilter2 组件及独立驱动服务。",
+    "removeFailed": "移除组件失败",
+    "scanFailed": "无法识别外部组件",
+    "pickFailed": "无法打开选择对话框"
+  },
+  "routingValidation": {
+    "routingMustBeObject": "路由配置须为对象",
+    "routingUnsupportedFields": "路由配置包含不支持的字段",
+    "modeInvalid": "路由模式无效",
+    "modeMustBeObject": "模式配置须为对象",
+    "modeUnsupportedFields": "模式配置包含不支持的字段",
+    "modeOutboundMustBeName": "模式出站须为名称",
+    "modeDnsMustBeObject": "模式 DNS 配置须为对象",
+    "modeDnsUnsupportedFields": "模式 DNS 仅支持解析设置，监听、接管与 FakeIP 请在公共 DNS 中设置",
+    "defaultSystemDnsName": "系统"
+  },
+  "unspecified": "未指定",
+  "lanWithCode": "局域网 (LAN)"
+}

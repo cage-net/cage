@@ -1,0 +1,15 @@
+[package]
+name = "socks5"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+inbound = { workspace = true }
+outbound = { workspace = true }
+tracing.workspace = true
+transport = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "net", "sync", "macros"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "rt"] }

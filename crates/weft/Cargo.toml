@@ -1,0 +1,18 @@
+[package]
+name = "weft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Weft: Cage's custom userspace IP stack"
+
+[dependencies]
+bytes.workspace = true
+getrandom = "0.3"
+tokio = { workspace = true, features = ["rt", "sync", "time", "io-util", "macros"] }
+
+[dev-dependencies]
+etherparse = "0.16"
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "net", "io-util", "time", "test-util"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+tun2 = { version = "4", features = ["async"] }

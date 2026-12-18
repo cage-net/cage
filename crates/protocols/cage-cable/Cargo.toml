@@ -1,0 +1,48 @@
+[package]
+name = "cage-cable"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+ech = ["transport/ech"]
+tls-fingerprint = ["transport/tls-fingerprint"]
+
+[dependencies]
+base64 = "0.23"
+bytes.workspace = true
+cage-proto = { workspace = true, features = ["crypto"] }
+config-model.workspace = true
+dns.workspace = true
+taut = { workspace = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.4"
+h2 = "0.4"
+h3 = { version = "0.0.8", features = ["i-implement-a-third-party-backend-and-opt-into-breaking-changes"] }
+h3-quinn = "0.0.10"
+http.workspace = true
+http-body = "1"
+httpdate = "1"
+hyper = { version = "1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+inbound = { workspace = true }
+mime = "0.3"
+outbound = { workspace = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+ring = "0.17"
+subtle = "2"
+rustls = { workspace = true, features = ["ring", "std"] }
+serde = { version = "1", features = ["derive"] }
+tls = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+tokio-rustls = { workspace = true, features = ["ring"] }
+tracing.workspace = true
+transport = { workspace = true }
+zeroize = "1"
+
+[dev-dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt-multi-thread", "test-util"] }
+transport = { workspace = true, features = ["internal-test-roots"] }
+vless = { workspace = true }

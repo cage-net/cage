@@ -1,0 +1,496 @@
+{
+  "quality": {
+    "reportTypeAria": "Report type",
+    "periodAria": "Time range",
+    "tabs": {
+      "proxy": "Proxy Quality",
+      "dns": "DNS Quality",
+      "links": "Link Checks"
+    },
+    "unsupported": {
+      "reportTitle": "Report Unavailable",
+      "allTitle": "Quality Reports Unavailable",
+      "reportOutdated": "This report is not supported by the current background service. Please update it.",
+      "allOutdated": "Quality reports are not supported by the current background service. Please update it.",
+      "disconnected": "Connect to the background service to view quality reports."
+    }
+  },
+  "linkChecks": {
+    "ariaLabel": "Link checks",
+    "states": {
+      "networkUnavailable": "Network Unavailable",
+      "unselected": "Disabled",
+      "checking": "Checking…",
+      "paused": "Paused",
+      "stale": "Stale",
+      "unavailable": "Unavailable",
+      "suspect": "Check Failed",
+      "available": "Available",
+      "unknown": "Not Checked"
+    },
+    "errors": {
+      "loadFailed": "Failed to load link check records",
+      "actionFailed": "Operation failed. Please try again later.",
+      "storageError": "Failed to save check records; recent data may be incomplete."
+    },
+    "pausedNotice": "Proxy is off; scheduled checks are paused.",
+    "selectedPathFallback": "Selected Path",
+    "actions": {
+      "settings": "Check Settings",
+      "checking": "Checking…",
+      "runNow": "Check Now",
+      "saveSettings": "Save Settings"
+    },
+    "settings": {
+      "title": "Check Settings",
+      "description": "Checks continue when the window is closed and pause when the proxy is turned off.",
+      "scheduled": "Scheduled Checks",
+      "url": "Check URL",
+      "intervalSeconds": "Interval (seconds)",
+      "expectedStatus": "Expected Status Code",
+      "paths": "Paths to Check",
+      "removedPath": "Removed Path",
+      "removedPathAria": "Removed path {{id}}"
+    },
+    "metrics": {
+      "availablePaths": "Available Paths",
+      "paused": "Paused",
+      "everySeconds": "Every {{seconds}}s",
+      "scheduleOff": "Schedule off",
+      "avgDuration": "Avg Duration",
+      "successRate": "Success Rate",
+      "totalChecks_one": "{{formatted}} check total",
+      "totalChecks_other": "{{formatted}} checks total",
+      "lastCheck": "Last Check"
+    },
+    "chart": {
+      "label": "{{name}} · HTTPS Response Time",
+      "peakMs": "Peak {{value}} ms",
+      "ariaLabel": "Response time trend; failed and missing periods are left blank"
+    },
+    "pathsCard": {
+      "title": "Path Health & Recent Checks",
+      "hint": "Select a path to view its trend above",
+      "successRate": "Success rate",
+      "checkCount_one": " ({{formatted}} check)",
+      "checkCount_other": " ({{formatted}} checks)",
+      "latest": "Latest {{time}}"
+    },
+    "truncated": "Showing the latest 1,000 checks. Select a shorter range to view more detail.",
+    "history": {
+      "summary": "{{name}} · Check Records ({{count}})",
+      "eventUnavailable": "Unavailable · ",
+      "eventRecovered": "Recovered · ",
+      "empty": "No check records for this period."
+    }
+  },
+  "usage": {
+    "sorts": {
+      "traffic": "By Traffic",
+      "connections": "By Connections",
+      "failure": "By Failure Rate"
+    },
+    "tabs": {
+      "ariaLabel": "Usage dimension",
+      "overview": "Overview",
+      "applications": "Apps",
+      "outbounds": "Nodes",
+      "regions": "Regions"
+    },
+    "toolbar": {
+      "sortLabel": "Sort by",
+      "periodLabel": "Usage period",
+      "settingsAria": "Statistics settings"
+    },
+    "errors": {
+      "loadFailed": "Failed to load usage statistics. Please try again later.",
+      "saveFailed": "Failed to save statistics settings. Please try again later.",
+      "detailUnavailable": "Usage details are temporarily unavailable."
+    },
+    "loading": "Loading usage statistics…",
+    "loadingDetail": "Loading usage…",
+    "trend": {
+      "title": "Usage Trend",
+      "daily": "Daily usage",
+      "quarterHour": "15-minute usage",
+      "hourly": "Hourly usage",
+      "pointSummary": "Upload {{upload}} · Download {{download}} · Total {{total}}",
+      "barAria": "{{time}}, {{summary}}",
+      "noStats": "No data"
+    },
+    "coverage": {
+      "storageError": "Failed to persist statistics; recent records may be incomplete. {{error}}",
+      "dropped": "{{count}} stat updates dropped; usage totals are incomplete.",
+      "interrupted": "The previous session ended unexpectedly; some usage data may be missing.",
+      "truncated": "Number of entries exceeds the display limit; the list is incomplete.",
+      "availableSince": "Available data starts from {{time}}. Usage while paused or interrupted is not recorded.",
+      "availableSinceEvicted": "Available data starts from {{time}} (older trends pruned). Usage while paused or interrupted is not recorded."
+    },
+    "routes": {
+      "title": "Connection Routes",
+      "connections_one": "{{formatted}} connection",
+      "connections_other": "{{formatted}} connections",
+      "noTraffic": "No traffic data",
+      "uploadDownload": "Upload {{upload}} · Download {{download}}"
+    },
+    "detail": {
+      "subtitle": "{{period}} usage and all-time totals",
+      "allTimeTitle": "All-Time Totals",
+      "startedSince": "Recording since {{time}}; totals are kept even as older trends are pruned.",
+      "noAllTime": "No cumulative statistics yet.",
+      "totalUpload": "Total Upload",
+      "totalDownload": "Total Download",
+      "totalConnections_one": "{{formatted}} connection total",
+      "totalConnections_other": "{{formatted}} connections total"
+    },
+    "outcomes": {
+      "title": "Connection Outcomes",
+      "failureRate": "Connect Failure Rate",
+      "connected": "Connected",
+      "connectFailed": "Connect Failed",
+      "cancelled": "Cancelled",
+      "transferErrors": "Transfer Errors",
+      "count": "{{count}}"
+    },
+    "heatmap": {
+      "ariaLabel": "Weekly usage by hour",
+      "title": "Weekly Activity",
+      "slotSummary": "{{weekday}} {{start}}:00–{{end}}:00 · {{traffic}}",
+      "caption": "Aggregated by local time"
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "unknownRegion": "Unknown Region",
+    "share": "{{percent}} share",
+    "connectionsShort": "{{formatted}}",
+    "failureDetail": "Connect failed {{failed}}/{{total}}",
+    "observedCount": "{{formatted}} observed",
+    "blockedCount": "{{formatted}} rejected",
+    "outboundDetail": "{{share}} · {{connections}} · Connect failure rate {{rate}}",
+    "viewAll": "View All",
+    "loadMore": "{{more}} · {{remaining}} remaining",
+    "moreApps": "More Apps",
+    "moreNodes": "More Nodes",
+    "moreRegions": "More Regions",
+    "unavailable": {
+      "title": "Usage Statistics Unavailable",
+      "outdated": "Usage statistics are not supported by the current background service. Please update it.",
+      "disconnected": "Connect to the background service to view usage statistics."
+    },
+    "disabled": {
+      "title": "Usage Statistics Off",
+      "pausedTitle": "Usage Statistics Paused",
+      "description": "Records traffic, connection counts, and trends by app, node, and region, continuing even when the window is closed.",
+      "openSettings": "Statistics Settings"
+    },
+    "metrics": {
+      "upload": "Upload",
+      "download": "Download",
+      "connections": "Connections",
+      "includesObserved": "Includes {{formatted}} observed",
+      "failureRate": "Connect Failure Rate",
+      "rejectedConnections": "{{formatted}} rejected"
+    },
+    "empty": {
+      "apps": "No app usage for this period",
+      "nodes": "No node usage for this period",
+      "regions": "No region usage for this period"
+    },
+    "sections": {
+      "appsWithCount": "Apps · {{count}}",
+      "sortedByTraffic": "Sorted by traffic",
+      "byDestinationRegion": "By destination region"
+    },
+    "footnote": "Traffic measures application payload on captured connections (excluding encapsulation and retransmissions). Observed connections have no traffic stats. Usage does not reflect billed proxy traffic.",
+    "settings": {
+      "title": "Statistics Settings",
+      "description": "Saves connection counts and upload/download totals by app, outbound node, and target region. When no app identifier is available, executable path or name is used. Trends are kept for up to 31 days (pruned earlier if storage is tight); totals remain until cleared.",
+      "toggleLabel": "Usage Statistics",
+      "toggleHint": "Pausing keeps existing statistics; usage while paused is not recorded.",
+      "clearHint": "Stored separately from connection history. You can clear it in Settings → Data Management."
+    }
+  },
+  "ruleUsage": {
+    "ariaLabel": "Rule usage statistics",
+    "defaultDirect": "Default Direct",
+    "periodAria": "Rule statistics period",
+    "filterAndSort": "Filter & Sort",
+    "filteredSuffix": " · Filtered",
+    "settingsAria": "Rule statistics settings",
+    "errors": {
+      "loadFailed": "Failed to load rule statistics. Please try again later.",
+      "unavailable": "Rule statistics are temporarily unavailable."
+    },
+    "loading": "Loading rule statistics…",
+    "unsupported": {
+      "outdated": "Rule usage statistics are not supported by the current background service. Please update it.",
+      "disconnected": "Connect to the background service to view rule statistics."
+    },
+    "disabled": {
+      "pausedTitle": "Rule Statistics Paused",
+      "offTitle": "Rule Statistics Off",
+      "description": "Records rule hits, traffic, and connection outcomes for new connections.",
+      "openSettings": "Statistics Settings"
+    },
+    "trend": {
+      "hitsTitle": "Hit Trend",
+      "failedTitle": "Connect Failure Trend",
+      "caption": "Aggregated by observation interval",
+      "count_one": "{{formatted}} time",
+      "count_other": "{{formatted}} times"
+    },
+    "metrics": {
+      "hits": "Hits",
+      "failureRate": "Connect Failure Rate"
+    },
+    "results": {
+      "connected": "Connected",
+      "connectFailed": "Connect Failed",
+      "cancelled": "Cancelled",
+      "transferErrors": "Transfer Errors"
+    },
+    "ranking": {
+      "title": "Rule Ranking",
+      "sortedByHits": "Sorted by hits",
+      "sortedByTraffic": "Sorted by traffic",
+      "sortedByFailed": "Sorted by connect failures",
+      "rowMeta": "Rev {{rev}} · {{target}} · {{hits}} hits",
+      "rowFailedSuffix": " · {{failed}} connect failed",
+      "empty": "No matching rule statistics for this period",
+      "loadMore": "More Rules · {{remaining}} remaining"
+    },
+    "detail": {
+      "title": "Rule Statistics",
+      "meta": "Revision {{rev}} · {{period}}",
+      "routeCount": "{{route}} · {{count}}",
+      "revisionTotals": "Revision Totals",
+      "totalsSummary": "{{hits}} hits · {{failed}} connect failures"
+    },
+    "filterDialog": {
+      "title": "Filter & Sort",
+      "description": "Filter by actual connection route, and sort by hits, traffic, or connect failures.",
+      "routeLabel": "Connection Route",
+      "allRoutes": "All Routes",
+      "sortLabel": "Sort By",
+      "trendLabel": "Trend Metric",
+      "hits": "Hits",
+      "traffic": "Traffic",
+      "connectFailed": "Connect Failures"
+    },
+    "settings": {
+      "title": "Rule Statistics Settings",
+      "description": "Saves matched rule conditions, routes, traffic, and connection outcomes without storing destination addresses. Trends are kept for up to 31 days (pruned earlier if storage is tight); totals remain until cleared.",
+      "toggleLabel": "Rule Usage Statistics",
+      "toggleHint": "Only tracks new connections recorded after turning on; periods while paused are not backfilled.",
+      "clearHint": "Can be cleared separately in Settings → Data Management."
+    },
+    "footnote": "Rejected, observed, and cancelled connections are excluded from connect failure rate; transfer errors are tracked separately. Traffic reflects application payload, not billed proxy traffic."
+  },
+  "logs": {
+    "tabs": {
+      "ariaLabel": "Log type",
+      "connections": "Connection Events",
+      "events": "Runtime Events",
+      "runtime": "Runtime Logs"
+    },
+    "eventsUnsupported": {
+      "outdated": "Runtime events are not supported by the current background service. Please update it.",
+      "disconnected": "Connect to the background service to view runtime events."
+    },
+    "readError": "Unable to read event logs: {{error}}",
+    "routeFilterAria": "Route filter",
+    "routeWithCount": "{{label}} {{count}}",
+    "searchPlaceholder": "Search app, domain, port",
+    "columns": {
+      "time": "Time",
+      "app": "App",
+      "target": "Target",
+      "route": "Route",
+      "status": "Status",
+      "result": "Result"
+    },
+    "empty": {
+      "noMatch": "No matching events",
+      "noEvents": "No events"
+    },
+    "systemFallback": "System",
+    "unknownDomain": "Unknown domain",
+    "routeSystem": "System",
+    "statusTexts": {
+      "preparing": "Preparing",
+      "connecting": "Connecting",
+      "connected": "Connected",
+      "proxyConnected": "Proxy connected",
+      "directConnected": "Direct connected",
+      "udpEstablished": "UDP established",
+      "closed": "Closed",
+      "udpClosed": "UDP closed",
+      "disconnected": "Disconnected",
+      "interrupted": "Interrupted",
+      "bypassed": "Bypassed",
+      "passed": "Passed",
+      "passedUnknownEgress": "Passed (unknown egress)",
+      "egressUnknown": "Unknown egress",
+      "blocked": "Blocked",
+      "connectFailed": "Connect failed",
+      "outboundFailed": "Outbound failed",
+      "outboundTimeout": "Outbound timed out",
+      "timeout": "Timed out",
+      "handshakeFailed": "Handshake failed",
+      "transferInterrupted": "Transfer interrupted",
+      "sniffFailed": "Traffic detection failed",
+      "ruleEvalFailed": "Rule evaluation failed",
+      "forwardFailed": "Forward failed",
+      "addressInvalid": "Invalid target",
+      "addressExpired": "Address expired",
+      "unsupported": "Unsupported",
+      "unsupportedConnection": "Unsupported connection",
+      "appClosed": "App closed",
+      "appOpenFailed": "App open failed",
+      "serverDisconnected": "Server disconnected",
+      "proxyDisconnected": "Proxy disconnected",
+      "proxyRefused": "Proxy refused",
+      "proxyUdpUnsupported": "UDP unsupported",
+      "dnsLogEnabled": "DNS log enabled",
+      "dnsQuerying": "Querying",
+      "dnsResponded": "Responded",
+      "dnsTruncated": "Truncated",
+      "dnsResponseFailed": "Response failed",
+      "dnsForwardFailed": "Forward failed",
+      "dnsQueryFailed": "Query failed",
+      "dnsTimeout": "Query timed out",
+      "systemStarted": "Started",
+      "systemStopped": "Stopped",
+      "rulesUpdated": "Rules updated",
+      "excludeRulesUpdateFailed": "Exclude rules failed",
+      "routeUpdateFailed": "Route update failed",
+      "networkCongestion": "Network congestion"
+    },
+    "resultTexts": {
+      "dnsMalformedResponse": "Malformed response",
+      "dnsFormatError": "Format error (FORMERR)",
+      "dnsServerFailure": "Server failure (SERVFAIL)",
+      "dnsNxDomain": "Non-existent domain (NXDOMAIN)",
+      "dnsNotImplemented": "Not implemented (NOTIMP)",
+      "dnsRefused": "Refused (REFUSED)",
+      "dnsErrorCode": "DNS error (code {{code}})",
+      "dnsNoRecords": "No records",
+      "dnsUnparsedRecords": "Unparsed records",
+      "droppedPackets": "Dropped {{count}} packets"
+    },
+    "contextMenu": {
+      "copyTarget": "Copy Target",
+      "copyIp": "Copy IP Address",
+      "copyResult": "Copy Result",
+      "searchApp": "Search This App",
+      "searchTarget": "Search This Target"
+    }
+  },
+  "events": {
+    "ariaLabel": "Runtime events",
+    "fallbackLabel": "Runtime Event",
+    "markersUnsupported": "Runtime event markers are not supported by the current background service.",
+    "markersUnavailable": "Runtime event markers are temporarily unavailable.",
+    "loadFailed": "Failed to load runtime events",
+    "periodAria": "Event time range",
+    "filterEvents": "Filter Events",
+    "filteredSuffix": " · Filtered",
+    "latest": "Latest",
+    "intro": "View service starts/stops, proxy toggles, configuration updates, network changes, and recording interruptions.",
+    "filterDialog": {
+      "title": "Filter Events",
+      "description": "Filter records by event type and source.",
+      "kindLabel": "Event Type",
+      "allKinds": "All Types",
+      "sourceLabel": "Source",
+      "allSources": "All Sources"
+    },
+    "alerts": {
+      "storageError": "Failed to save runtime events; recent records may be incomplete.",
+      "dropped": "{{count}} runtime events dropped; records are incomplete."
+    },
+    "empty": {
+      "noMatch": "No matching events for this period.",
+      "unavailable": "Runtime events are temporarily unavailable.",
+      "loading": "Loading runtime events…"
+    },
+    "older": "Older",
+    "footerRange": "Range: {{since}} – {{until}}",
+    "footerAvailableSince": " · Saved events available from {{time}}",
+    "retention": "Records are kept for 7 days, up to 20,000 entries. Exact time of unexpected interruptions may be unknown. Clearable in Data Management.",
+    "kinds": {
+      "backendStarted": "Background Service Started",
+      "backendStopped": "Background Service Stopped",
+      "backendInterrupted": "Previous Session Interrupted",
+      "proxyEnabled": "Proxy Turned On",
+      "proxyDisabled": "Proxy Turned Off",
+      "proxyStopped": "Proxy Stopped Unexpectedly",
+      "configChanged": "Configuration Updated",
+      "groupChanged": "Proxy Group Member Changed",
+      "checksEnabled": "Scheduled Checks Turned On",
+      "checksDisabled": "Scheduled Checks Turned Off",
+      "checksPaused": "Scheduled Checks Paused",
+      "checksResumed": "Scheduled Checks Resumed",
+      "networkChanged": "Network Context Changed",
+      "networkContextLost": "Network Context Unavailable",
+      "networkContextRestored": "Network Context Restored",
+      "observationGap": "Observation Gap",
+      "clockChanged": "System Clock Changed",
+      "storageFailed": "Storage Error",
+      "storageRecovered": "Storage Recovered",
+      "recordsLost": "Records Dropped"
+    },
+    "sources": {
+      "backend": "Background Service",
+      "network": "Network",
+      "quality": "Proxy Quality",
+      "applicationUsage": "Usage Statistics",
+      "ruleUsage": "Rule Statistics",
+      "dnsQuality": "DNS Quality",
+      "dnsCache": "DNS Cache",
+      "dnsRecords": "DNS Records",
+      "history": "Connection History",
+      "linkChecks": "Link Checks",
+      "events": "Runtime Events"
+    },
+    "details": {
+      "proxyGroupFallback": "Proxy Group",
+      "noAvailableMember": "No available member",
+      "groupChanged": "{{subject}}: {{previous}} → {{current}}",
+      "recordsLost_one": "{{count}} additional record dropped",
+      "recordsLost_other": "{{count}} additional records dropped",
+      "backendInterruptedUnknown": "The previous session did not end cleanly; interruption time is unknown.",
+      "backendInterruptedSince": "Last confirmed running at {{time}}; exact interruption time is unknown.",
+      "observationGapUnknown": "Continuous observation was missing during this period.",
+      "observationGapSince": "Last observed at {{time}}; may be due to pause, system sleep, or clock adjustment.",
+      "clockChanged": "Inconsistent time interval detected; may be due to system sleep or clock adjustment.",
+      "networkContextLost": "Temporarily unable to read network context; not treated as offline.",
+      "configChanged": "Configuration revision {{revision}}"
+    }
+  },
+  "runtimeLogs": {
+    "title": "Runtime Logs",
+    "levelLabel": "Log Level",
+    "levels": {
+      "off": "Off",
+      "error": "Error",
+      "warn": "Warn",
+      "info": "Info",
+      "debug": "Debug",
+      "trace": "Trace"
+    },
+    "settingsDescription": "Records errors only by default; each level includes more severe messages. Changes take effect immediately and persist across restarts. Logs rotate automatically up to {{maxMiB}} MiB.",
+    "droppedLines": "Log queue busy; {{count}} lines were not saved.",
+    "writeError": "Failed to save logs: {{error}}",
+    "exportCurrent": "Export Current Logs",
+    "viewerDescription": "Most recently saved runtime logs, showing up to 256 KiB.",
+    "empty": "No runtime logs"
+  }
+}

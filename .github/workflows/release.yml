@@ -57,9 +57,13 @@ jobs:
           node-version: '26'
       - name: Verify production tag ancestry on protected main
         if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          git -c credential.helper= \
+            -c 'credential.helper=!f() { test "$1" = get || exit 0; printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' \
+            fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
             echo 'Release tag must point to a commit on protected main' >&2
             exit 1

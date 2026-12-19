@@ -1460,6 +1460,14 @@ impl State<ClientConnectionData> for ExpectFinished {
         // for application data, since the server has only been authenticated for the ECH config's
         // `public_name`.
         if cx.data.ech_status == EchStatus::Rejected {
+            #[cfg(feature = "std")]
+            if let (Some(output), Some(configs)) =
+                (&st.config.ech_retry_configs, &st.ech_retry_configs)
+            {
+                if let Ok(mut slot) = output.lock() {
+                    *slot = Some(configs.get_encoding());
+                }
+            }
             return Err(ech::fatal_alert_required(st.ech_retry_configs, cx.common));
         }
 

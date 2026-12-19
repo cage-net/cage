@@ -28,7 +28,7 @@ pub fn handshake_info(connection: &quinn::Connection) -> HandshakeInfo {
         return HandshakeInfo {
             alpn: data.protocol.clone(),
             server_name: data.server_name.clone(),
-            ech_accepted: false,
+            ech_accepted: data.ech_accepted,
         };
     }
     HandshakeInfo::default()
@@ -127,12 +127,22 @@ impl Destination {
     }
 }
 
+#[cfg(all(feature = "ech", feature = "internal-boringssl"))]
+type EchTls = crate::quic_fingerprint::ClientConfig;
+
+#[cfg(all(feature = "ech", not(feature = "internal-boringssl")))]
+#[derive(Clone)]
+struct EchTls {
+    alpn: Vec<Vec<u8>>,
+    verify_name: Option<String>,
+}
+
 #[derive(Clone)]
 enum Backend {
     Standard(quinn::ClientConfig),
     #[cfg(feature = "ech")]
     Ech {
-        tls: crate::quic_fingerprint::ClientConfig,
+        tls: EchTls,
         ech: crate::EchSource,
     },
 }
@@ -167,11 +177,23 @@ impl Client {
             }
             #[cfg(feature = "ech")]
             {
-                let tls = crate::quic_fingerprint::ClientConfig::for_ech(
+                crate::ech::validate_alpn(&options.alpn)?;
+                #[cfg(feature = "internal-boringssl")]
+                let tls = EchTls::for_ech(
                     &options.alpn,
                     options.client_fingerprint.as_deref(),
                     options.verify_name.as_deref(),
                 )?;
+                #[cfg(not(feature = "internal-boringssl"))]
+                let tls = {
+                    if let Some(name) = options.verify_name.as_deref() {
+                        tls::server_name(name)?;
+                    }
+                    EchTls {
+                        alpn: options.alpn,
+                        verify_name: options.verify_name,
+                    }
+                };
                 Backend::Ech { tls, ech }
             }
             #[cfg(not(feature = "ech"))]
@@ -342,8 +364,17 @@ impl Client {
                     .ech
                     .as_deref()
                     .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing ECH configuration"))?;
-                let dial = |attempt: crate::ech::Attempt| {
+                let dial = |attempt: crate::ech::Attempt| async move {
+                    #[cfg(feature = "internal-boringssl")]
                     let crypto = tls.clone().with_ech_attempt(attempt);
+                    #[cfg(not(feature = "internal-boringssl"))]
+                    let crypto = {
+                        let config = attempt
+                            .rustls_config(server_name, tls.verify_name.as_deref(), &tls.alpn)
+                            .map_err(io::Error::other)?;
+                        quinn::crypto::rustls::QuicClientConfig::try_from(config)
+                            .map_err(io::Error::other)?
+                    };
                     let mut config = quinn::ClientConfig::new(Arc::new(crypto));
                     config
                         .transport_config(self.transport.clone())
@@ -351,7 +382,12 @@ impl Client {
                     if self.version == Some(outbound::QuicVersion::V2) {
                         config.version(quinn::QUIC_V2);
                     }
-                    connect(config)
+                    let connection = connect(config).await?;
+                    if !handshake_info(&connection).ech_accepted {
+                        connection.close(0u32.into(), b"ech required");
+                        return Err(io::Error::new(io::ErrorKind::InvalidData, "server did not accept ECH"));
+                    }
+                    Ok(connection)
                 };
                 let attempt = ech.attempt(Some(destination.address));
                 let connection = match dial(attempt.clone()).await {
@@ -363,10 +399,6 @@ impl Client {
                         connection
                     }
                 };
-                if !handshake_info(&connection).ech_accepted {
-                    connection.close(0u32.into(), b"ech required");
-                    return Err(io::Error::new(io::ErrorKind::InvalidData, "server did not accept ECH"));
-                }
                 Ok(connection)
             }
         }

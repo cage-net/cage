@@ -245,6 +245,29 @@ async fn verify_proxy_echo(proxy_json: serde_json::Value, echo: &Target, label: 
 }
 
 #[tokio::test]
+async fn diagnostic_compares_plain_and_ech_handshakes_after_key_rotation() {
+    let files = TempEchFiles::new("diagnostic");
+    let (addr, serve, relay) = start_inbound(serde_json::json!({
+        "name": "http-ech-probe",
+        "type": "http",
+        "listen": "127.0.0.1:0",
+        "users": [{"uuid": TEST_UUID, "password": TEST_PASS}],
+        "tls": files.tls_json(true, false),
+    }))
+    .await;
+    let report = engine::ech_check::run(
+        INNER_NAME, Exit::default(), Some((addr, &files.stale_list)),
+    )
+    .await
+    .unwrap();
+    serve.abort();
+    relay.abort();
+    assert_eq!(report.endpoint, Some(addr));
+    assert!(report.baseline.as_ref().is_some_and(|outcome| outcome.is_success()), "{report:?}");
+    assert!(report.ech.is_success(), "{report:?}");
+}
+
+#[tokio::test]
 async fn regular_tls_protocols_and_https_proxy_support_ech_with_retry() {
     let files = TempEchFiles::new("tls-http");
     let (echo, echo_task) = spawn_echo_target().await;

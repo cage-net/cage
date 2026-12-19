@@ -317,6 +317,7 @@ pub enum PeerMisbehaved {
     UnsolicitedServerHelloExtension,
     WrongGroupForKeyShare,
     UnsolicitedEchExtension,
+    InvalidEchClientHello,
 }
 
 impl From<PeerMisbehaved> for Error {

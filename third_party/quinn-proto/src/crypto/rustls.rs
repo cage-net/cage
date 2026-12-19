@@ -62,6 +62,10 @@ impl crypto::Session for TlsSession {
             return None;
         }
         Some(Box::new(HandshakeData {
+            ech_accepted: match &self.inner {
+                Connection::Client(c) => c.ech_accepted(),
+                Connection::Server(s) => s.ech_accepted(),
+            },
             protocol: self.inner.alpn_protocol().map(|x| x.into()),
             server_name: match self.inner {
                 Connection::Client(_) => None,
@@ -275,6 +279,8 @@ impl crypto::HeaderKey for Box<dyn HeaderProtectionKey> {
 
 /// Authentication data for (rustls) TLS session
 pub struct HandshakeData {
+    /// Whether this handshake negotiated Encrypted Client Hello.
+    pub ech_accepted: bool,
     /// The negotiated application protocol, if ALPN is in use
     ///
     /// Guaranteed to be set if a nonempty list of protocols was specified for this connection.

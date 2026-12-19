@@ -22,7 +22,7 @@ use crate::msgs::codec::{Codec, Reader};
 use crate::msgs::enums::KeyUpdateRequest;
 use crate::msgs::handshake::{
     CERTIFICATE_MAX_SIZE_LIMIT, CertificateChain, CertificatePayloadTls13, HandshakeMessagePayload,
-    HandshakePayload, NewSessionTicketPayloadTls13,
+    HandshakePayload, NewSessionTicketPayloadTls13, ServerEncryptedClientHello,
 };
 use crate::msgs::message::{Message, MessagePayload};
 use crate::msgs::persist;
@@ -74,6 +74,7 @@ mod client_hello {
         pub(in crate::server) previous_hello: Option<PreviousClientHello>,
         pub(in crate::server) send_tickets: usize,
         pub(in crate::server) extra_exts: ServerExtensionsInput<'static>,
+        pub(in crate::server) ech: Option<crate::server::ech::EchHandshakeState>,
     }
 
     fn max_early_data_size(configured: u32) -> usize {
@@ -241,6 +242,7 @@ mod client_hello {
                     client_hello.session_id,
                     cx.common,
                     selected_kxg.name(),
+                    self.ech.as_ref(),
                 );
                 emit_fake_ccs(cx.common);
 
@@ -261,6 +263,7 @@ mod client_hello {
                     }),
                     send_tickets: self.send_tickets,
                     extra_exts: self.extra_exts,
+                    ech: self.ech.take(),
                 });
 
                 return if early_data_requested {
@@ -389,6 +392,7 @@ mod client_hello {
                     .as_ref()
                     .map(|x| &x.master_secret.0[..]),
                 &self.config,
+                self.ech.as_ref(),
             )?;
             if !self.previous_hello.is_some() {
                 emit_fake_ccs(cx.common);
@@ -533,6 +537,7 @@ mod client_hello {
         chosen_psk_idx: Option<usize>,
         resuming_psk: Option<&[u8]>,
         config: &ServerConfig,
+        ech: Option<&crate::server::ech::EchHandshakeState>,
     ) -> Result<KeyScheduleHandshake, Error> {
         // Prepare key exchange; the caller already found the matching SupportedKxGroup
         let (share, kxgroup) = share_and_kxgroup;
@@ -545,26 +550,40 @@ mod client_hello {
             })?;
         cx.common.kx_state.complete();
 
-        let extensions = Box::new(ServerExtensions {
-            key_share: Some(KeyShareEntry::new(ckx.group, ckx.pub_key)),
-            selected_version: Some(ProtocolVersion::TLSv1_3),
-            preshared_key: chosen_psk_idx.map(|idx| idx as u16),
-            ..Default::default()
-        });
-
-        let sh = Message {
+        let mut hello = ServerHelloPayload {
+            legacy_version: ProtocolVersion::TLSv1_2,
+            random: Random::from(randoms.server),
+            session_id: *session_id,
+            cipher_suite: suite.common.suite,
+            compression_method: Compression::Null,
+            extensions: Box::new(ServerExtensions {
+                key_share: Some(KeyShareEntry::new(ckx.group, ckx.pub_key)),
+                selected_version: Some(ProtocolVersion::TLSv1_3),
+                preshared_key: chosen_psk_idx.map(|idx| idx as u16),
+                ..Default::default()
+            }),
+        };
+        let message = |hello| Message {
             version: ProtocolVersion::TLSv1_2,
             payload: MessagePayload::handshake(HandshakeMessagePayload(
-                HandshakePayload::ServerHello(ServerHelloPayload {
-                    legacy_version: ProtocolVersion::TLSv1_2,
-                    random: Random::from(randoms.server),
-                    session_id: *session_id,
-                    cipher_suite: suite.common.suite,
-                    compression_method: Compression::Null,
-                    extensions,
-                }),
+                HandshakePayload::ServerHello(hello),
             )),
         };
+        if let Some(ech) = ech {
+            // RFC 9849 section 7.2. Hash the same ServerHello that we send,
+            // except for the eight bytes reserved for the confirmation.
+            hello.random.0[24..].fill(0);
+            let mut confirmation = transcript.clone();
+            confirmation.add_message(&message(hello.clone()));
+            hello.random.0[24..].copy_from_slice(
+                &crate::tls13::key_schedule::server_ech_confirmation_secret(
+                    suite.hkdf_provider,
+                    &ech.inner_random,
+                    confirmation.current_hash(),
+                ),
+            );
+        }
+        let sh = message(hello);
 
         cx.common.check_aligned_handshake()?;
 
@@ -620,16 +639,42 @@ mod client_hello {
         session_id: SessionId,
         common: &mut CommonState,
         group: NamedGroup,
+        ech: Option<&crate::server::ech::EchHandshakeState>,
     ) {
-        let req = HelloRetryRequest {
+        let make_req = |ech_conf: Option<Vec<u8>>| HelloRetryRequest {
             legacy_version: ProtocolVersion::TLSv1_2,
             session_id,
             cipher_suite: suite.common.suite,
             extensions: HelloRetryRequestExtensions {
                 key_share: Some(group),
                 supported_versions: Some(ProtocolVersion::TLSv1_3),
+                encrypted_client_hello: ech_conf.map(Payload::new),
                 ..Default::default()
             },
+        };
+
+        // RFC 9849 section 7.2.1: the confirmation is computed over the
+        // transcript of the first inner hello and an HRR whose ECH extension
+        // payload is eight zero bytes; the real HRR carries the confirmation.
+        let req = if let Some(ech) = ech {
+            let zeroed = make_req(Some(vec![0; 8]));
+            let zeroed_msg = Message {
+                version: ProtocolVersion::TLSv1_2,
+                payload: MessagePayload::handshake(HandshakeMessagePayload(
+                    HandshakePayload::HelloRetryRequest(zeroed),
+                )),
+            };
+            let mut confirmation = transcript.clone();
+            confirmation.rollup_for_hrr();
+            confirmation.add_message(&zeroed_msg);
+            let confirmation = crate::tls13::key_schedule::server_ech_hrr_confirmation_secret(
+                suite.hkdf_provider,
+                &ech.inner_random,
+                confirmation.current_hash(),
+            );
+            make_req(Some(confirmation.to_vec()))
+        } else {
+            make_req(None)
         };
 
         let m = Message {
@@ -729,6 +774,17 @@ mod client_hello {
             resuming.map(|(_, session)| session),
         )?;
 
+        if cx.data.ech_offered && !cx.data.ech_accepted {
+            if let Some(keys) = &config.ech_keys {
+                ep.extensions.encrypted_client_hello_ack = Some(ServerEncryptedClientHello {
+                    retry_configs: keys
+                        .iter()
+                        .filter(|k| k.retry)
+                        .map(crate::server::ech::EchKeys::config_payload)
+                        .collect(),
+                });
+            }
+        }
         // RFC 9149: echo the expected ticket count if the client sent the extension.
         if hello.ticket_request.is_some() && config.max_tls13_tickets > 0 {
             ep.extensions.ticket_request = Some(ServerTicketRequestHint {

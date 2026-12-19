@@ -157,6 +157,8 @@ impl ServerCertVerifier for SkipVerify {
 #[derive(Debug)]
 struct VerifyAs {
     inner: Arc<dyn ServerCertVerifier>,
+    // On ECH rejection rustls supplies public_name, which must authenticate as itself.
+    only_for: Option<ServerName<'static>>,
     expected: ServerName<'static>,
 }
 
@@ -165,14 +167,18 @@ impl ServerCertVerifier for VerifyAs {
         &self,
         end_entity: &CertificateDer<'_>,
         intermediates: &[CertificateDer<'_>],
-        _server_name: &ServerName<'_>,
+        server_name: &ServerName<'_>,
         ocsp_response: &[u8],
         now: UnixTime,
     ) -> Result<ServerCertVerified, Error> {
         self.inner.verify_server_cert(
             end_entity,
             intermediates,
-            &self.expected,
+            if self.only_for.as_ref().is_none_or(|name| name == server_name) {
+                &self.expected
+            } else {
+                server_name
+            },
             ocsp_response,
             now,
         )
@@ -269,30 +275,66 @@ fn build_client_config(
             .with_custom_certificate_verifier(Arc::new(SkipVerify(provider)))
             .with_no_client_auth()
     } else {
-        #[cfg_attr(not(feature = "internal-test-roots"), allow(unused_mut))]
-        let mut roots = RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        #[cfg(feature = "internal-test-roots")]
-        for cert in test_roots::certificates() {
-            let _ = roots.add(cert);
-        }
-        if let Some(name) = verify_name {
-            let expected = server_name(name)?;
-            let inner = rustls::client::WebPkiServerVerifier::builder_with_provider(
-                Arc::new(roots),
-                provider,
-            )
-            .build()
-            .map_err(|error| error.to_string())?;
-            builder
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(VerifyAs { inner, expected }))
-                .with_no_client_auth()
-        } else {
-            builder.with_root_certificates(roots).with_no_client_auth()
-        }
+        verified_client(builder, provider, verify_name, None)?
     };
     config.alpn_protocols = alpn.to_vec();
     Ok(config)
+}
+
+/// Build a TLS 1.3 ECH handshake. A name override applies only to the inner SNI.
+pub fn ech_client_config(
+    alpn: &[Vec<u8>],
+    inner: &str,
+    verify_name: Option<&str>,
+    ech: rustls::client::EchConfig,
+) -> Result<ClientConfig, String> {
+    let provider = prepare_crypto_provider(default_crypto_provider())?;
+    let builder = ClientConfig::builder_with_provider(provider.clone())
+        .with_ech(ech.into())
+        .map_err(|e| e.to_string())?;
+    let mut config = verified_client(builder, provider, verify_name, Some(server_name(inner)?))?;
+    config.alpn_protocols = alpn.to_vec();
+    Ok(config)
+}
+
+fn verified_client(
+    builder: rustls::ConfigBuilder<ClientConfig, rustls::WantsVerifier>,
+    provider: Arc<CryptoProvider>,
+    verify_name: Option<&str>,
+    only_for: Option<ServerName<'static>>,
+) -> Result<ClientConfig, String> {
+    // ECH has per-attempt handshake state. Share the immutable roots across attempts.
+    static ROOTS: std::sync::LazyLock<Arc<RootCertStore>> = std::sync::LazyLock::new(|| {
+        Arc::new(RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned()))
+    });
+    let roots = ROOTS.clone();
+    #[cfg(feature = "internal-test-roots")]
+    let roots = {
+        let mut roots = (*roots).clone();
+        for cert in test_roots::certificates() {
+            let _ = roots.add(cert);
+        }
+        Arc::new(roots)
+    };
+    Ok(if let Some(name) = verify_name {
+        let expected = server_name(name)?;
+        let inner = rustls::client::WebPkiServerVerifier::builder_with_provider(
+            roots,
+            provider,
+        )
+        .build()
+        .map_err(|error| error.to_string())?;
+        builder
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(VerifyAs {
+                inner,
+                expected,
+                only_for,
+            }))
+            .with_no_client_auth()
+    } else {
+        builder.with_root_certificates(roots).with_no_client_auth()
+    })
 }
 
 /// Parses a certificate chain and private key from PEM and verifies that they match.

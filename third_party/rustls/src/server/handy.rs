@@ -288,6 +288,7 @@ mod sni_resolver {
             assert!(
                 rscsni
                     .resolve(ClientHello {
+                        ech_accepted: false,
                         server_name: &None,
                         signature_schemes: &[],
                         alpn: None,
@@ -310,6 +311,7 @@ mod sni_resolver {
             assert!(
                 rscsni
                     .resolve(ClientHello {
+                        ech_accepted: false,
                         server_name: &Some(name),
                         signature_schemes: &[],
                         alpn: None,

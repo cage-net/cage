@@ -137,6 +137,7 @@ pub trait ResolvesServerCert: Debug + Send + Sync {
 /// A struct representing the received Client Hello
 #[derive(Debug)]
 pub struct ClientHello<'a> {
+    pub(super) ech_accepted: bool,
     pub(super) server_name: &'a Option<DnsName<'a>>,
     pub(super) signature_schemes: &'a [SignatureScheme],
     pub(super) alpn: Option<&'a Vec<ProtocolName>>,
@@ -151,6 +152,11 @@ pub struct ClientHello<'a> {
 }
 
 impl<'a> ClientHello<'a> {
+    /// Whether this is an authenticated inner ClientHello from ECH.
+    pub fn ech_accepted(&self) -> bool {
+        self.ech_accepted
+    }
+
     /// Get the server name indicator.
     ///
     /// Returns `None` if the client did not supply a SNI.
@@ -459,9 +465,60 @@ pub struct ServerConfig {
     ///
     /// [RFC8779]: https://datatracker.ietf.org/doc/rfc8879/
     pub cert_decompressors: Vec<&'static dyn compress::CertDecompressor>,
+
+    /// ECH key material for decrypting `encrypted_client_hello` offers.
+    ///
+    /// When set, clients that offer ECH with a matching `config_id` have
+    /// their inner client hello decrypted and used for the handshake.
+    /// Multiple keys support rotation during DNS TTL transitions.
+    pub(crate) ech_keys: Option<Arc<Vec<super::ech::EchKeys>>>,
+
+    /// Optional ALPN selection based on the effective name after ECH processing.
+    /// When set, plain TCP may proceed without ALPN on no overlap, while
+    /// QUIC still requires a negotiated protocol.
+    pub ech_alpn: Option<Arc<dyn super::ech::ResolvesServerAlpn>>,
 }
 
 impl ServerConfig {
+    /// Whether ECH keys were supplied.
+    pub fn has_ech_keys(&self) -> bool {
+        self.ech_keys.is_some()
+    }
+
+    /// Enable server-side Encrypted Client Hello (ECH) for this configuration.
+    ///
+    /// Each [`super::ech::EchKeys`] entry pairs an `ECHConfig` with the private key
+    /// that matches its advertised public key.  When a client offers an
+    /// `encrypted_client_hello` extension whose `config_id` matches one of
+    /// the entries, the inner client hello is decrypted and used for the
+    /// handshake; the client-facing certificate is then selected for the
+    /// inner (real) server name.
+    ///
+    /// # Errors
+    ///
+    /// Requires TLS 1.3, at least one retry key, and a bounded retry list.
+    pub fn with_ech_keys(
+        mut self,
+        keys: impl Into<Arc<Vec<super::ech::EchKeys>>>,
+    ) -> Result<Self, Error> {
+        let keys = keys.into();
+        let retry_len = keys
+            .iter()
+            .filter(|k| k.retry)
+            .map(|k| k.encoded_len())
+            .sum::<usize>();
+        if !self.versions.contains(ProtocolVersion::TLSv1_3)
+            || retry_len == 0
+            || retry_len > usize::from(u16::MAX) - 2
+        {
+            return Err(Error::InvalidEncryptedClientHello(
+                crate::error::EncryptedClientHelloError::InvalidConfigList,
+            ));
+        }
+        self.ech_keys = Some(keys);
+        Ok(self)
+    }
+
     /// Create a builder for a server configuration with
     /// [the process-default `CryptoProvider`][CryptoProvider#using-the-per-process-default-cryptoprovider]
     /// and safe protocol version defaults.
@@ -585,6 +642,13 @@ impl ServerConfig {
     /// is concerned only with cryptography, whereas this _also_ covers TLS-level
     /// configuration that NIST recommends.
     pub fn fips(&self) -> bool {
+        if self
+            .ech_keys
+            .as_ref()
+            .is_some_and(|keys| keys.iter().any(|key| !key.fips()))
+        {
+            return false;
+        }
         #[cfg(feature = "tls12")]
         {
             self.provider.fips() && self.require_ems
@@ -704,6 +768,11 @@ mod connection {
         /// The server name is also used to match sessions during session resumption.
         pub fn server_name(&self) -> Option<&str> {
             self.inner.core.get_sni_str()
+        }
+
+        /// Whether the client hello was authenticated and decrypted with ECH.
+        pub fn ech_accepted(&self) -> bool {
+            self.inner.core.data.ech_accepted
         }
 
         /// Application-controlled portion of the resumption ticket supplied by the client, if any.
@@ -1064,6 +1133,7 @@ impl Accepted {
     pub fn client_hello(&self) -> ClientHello<'_> {
         let payload = Self::client_hello_payload(&self.message);
         let ch = ClientHello {
+            ech_accepted: self.connection.core.data.ech_accepted,
             server_name: &self.connection.core.data.sni,
             signature_schemes: &self.sig_schemes,
             alpn: payload.protocols.as_ref(),
@@ -1105,11 +1175,20 @@ impl Accepted {
 
         self.connection.enable_secret_extraction = config.enable_secret_extraction;
 
+        let decrypt = config.has_ech_keys();
         let state = hs::ExpectClientHello::new(config, ServerExtensionsInput::default());
         let mut cx = hs::ServerContext::from(&mut self.connection);
 
-        let ch = Self::client_hello_payload(&self.message);
-        let new = match state.with_certified_key(self.sig_schemes, ch, &self.message, &mut cx) {
+        let result = if decrypt {
+            // The acceptor processed the outer name before the config was
+            // available. Reprocess with the selected keys before resolving.
+            cx.data.sni = None;
+            Box::new(state).handle(&mut cx, self.message)
+        } else {
+            let ch = Self::client_hello_payload(&self.message);
+            state.with_certified_key(self.sig_schemes, ch, &self.message, &mut cx)
+        };
+        let new = match result {
             Ok(new) => new,
             Err(err) => return Err((err, AcceptedAlert::from(self.connection))),
         };
@@ -1289,6 +1368,10 @@ pub struct ServerConnectionData {
     pub(super) received_resumption_data: Option<Vec<u8>>,
     pub(super) resumption_data: Vec<u8>,
     pub(super) early_data: EarlyDataState,
+    /// Whether the current handshake accepted an ECH offer.
+    pub(crate) ech_accepted: bool,
+    /// Whether the client offered ECH (regardless of acceptance).
+    pub(super) ech_offered: bool,
 }
 
 impl ServerConnectionData {

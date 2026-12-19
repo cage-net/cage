@@ -624,6 +624,7 @@ pub use client::ClientConnection;
 pub mod server {
     pub(crate) mod builder;
     mod common;
+    pub mod ech;
     pub(crate) mod handy;
     mod hs;
     mod server_conn;

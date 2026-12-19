@@ -9,6 +9,10 @@
 mod boringssl;
 #[cfg(feature = "ech")]
 pub mod ech;
+#[cfg(feature = "ech")]
+mod ech_config;
+#[cfg(feature = "ech")]
+pub mod ech_server;
 #[cfg(feature = "internal-boringssl")]
 mod fingerprint;
 mod fingerprint_profile;
@@ -385,6 +389,7 @@ impl TlsClient {
         if let Some(name) = tls.verify_name.as_deref() {
             tls::server_name(name)?;
         }
+        ech::validate_alpn(&tls.alpn)?;
         let ech = tls
             .ech
             .clone()
@@ -397,11 +402,21 @@ impl TlsClient {
             .map(str::parse)
             .transpose()
             .map_err(|_| "invalid TLS fingerprint")?;
-        #[cfg(not(feature = "tls-fingerprint"))]
-        let profile: Option<FingerprintProfile> = None;
-        let connector = fingerprint::Connector::new(tls, profile, true)?;
+        #[cfg(all(feature = "internal-boringssl", not(feature = "tls-fingerprint")))]
+        let profile = None;
+        // The fingerprint build also supplies the historical implicit Chromium ClientHello.
+        #[cfg(feature = "internal-boringssl")]
+        let connector = Connector::Profile(fingerprint::Connector::new(tls, profile, true)?);
+        #[cfg(not(feature = "internal-boringssl"))]
+        let connector = {
+            // Also serves as the no-ECH control for cage test ech.
+            let config = tls::client_config_with_verify_name(
+                &tls.alpn, false, true, tls.verify_name.as_deref(),
+            )?;
+            Connector::Rustls(TlsConnector::from(Arc::new(config)))
+        };
         Ok(Self {
-            connector: Connector::Profile(connector),
+            connector,
             verify_name: tls
                 .verify_name
                 .as_deref()
@@ -413,7 +428,9 @@ impl TlsClient {
 
     /// Suppress the dummy ECH extension in the ordinary handshake used as a control.
     #[cfg(feature = "ech")]
+    #[cfg_attr(not(feature = "internal-boringssl"), allow(unused_mut))]
     pub fn without_ech_grease(mut self) -> Self {
+        #[cfg(feature = "internal-boringssl")]
         if let Connector::Profile(connector) = &mut self.connector {
             connector.disable_ech_grease();
         }
@@ -747,10 +764,23 @@ impl TlsClient {
     ) -> Result<TlsConnection, Error> {
         match &self.connector {
             Connector::Rustls(connector) => {
-                #[cfg(feature = "ech")]
+                #[cfg(all(feature = "ech", feature = "internal-boringssl"))]
                 if ech.is_some() {
                     return Err(Error::Protocol("TLS connector is not configured for ECH".into()));
                 }
+                #[cfg(all(feature = "ech", not(feature = "internal-boringssl")))]
+                let prepared = if let Some(attempt) = ech {
+                    let base = connector.config();
+                    let mut config = attempt
+                        .rustls_config(server_name, _verify_name, &base.alpn_protocols)
+                        .map_err(Error::Protocol)?;
+                    config.enable_secret_extraction = base.enable_secret_extraction;
+                    Some(TlsConnector::from(Arc::new(config)))
+                } else {
+                    None
+                };
+                #[cfg(all(feature = "ech", not(feature = "internal-boringssl")))]
+                let connector = prepared.as_ref().unwrap_or(connector);
                 let name = tls::server_name(server_name).map_err(Error::Protocol)?;
                 let stream = outbound::timing::measure(
                     "tls-handshake",
@@ -759,6 +789,11 @@ impl TlsClient {
                 .await
                 .map_err(tls_error)?;
                 let tls = stream.get_ref().1;
+                let ech_accepted = tls.ech_status() == tokio_rustls::rustls::client::EchStatus::Accepted;
+                #[cfg(feature = "ech")]
+                if ech.is_some() && !ech_accepted {
+                    return Err(Error::Protocol("server did not accept ECH".into()));
+                }
                 let alpn = tls.alpn_protocol().map(<[u8]>::to_vec);
                 let binding = exporter
                     .map(|label| {
@@ -770,7 +805,7 @@ impl TlsClient {
                     stream: Box::new(stream),
                     alpn,
                     server_name: Some(tls::normalize_server_name(server_name).to_owned()),
-                    ech_accepted: false,
+                    ech_accepted,
                     binding,
                 })
             }

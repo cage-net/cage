@@ -1,4 +1,7 @@
 use super::*;
+use btls::{hpke::HpkeKey, ssl::SslMethod, x509::X509};
+use foreign_types::ForeignType;
+use std::{io, pin::Pin};
 use std::{
     task::{Context, Poll},
     time::Duration,
@@ -13,6 +16,8 @@ const TEST_PEER: std::net::SocketAddr =
 
 pub(crate) struct Fixture {
     pub(crate) root: X509,
+    public_der: Vec<u8>,
+    inner_der: Vec<u8>,
     pub(crate) server: ServerConfig,
     pub(crate) stale_client: ClientConfig,
     active_client: ClientConfig,
@@ -58,6 +63,8 @@ impl Fixture {
         .unwrap();
         Self {
             root: X509::from_der(ca.der()).unwrap(),
+            inner_der: X509::from_pem(certificate.as_bytes()).unwrap().to_der().unwrap(),
+            public_der: X509::from_pem(public.as_bytes()).unwrap().to_der().unwrap(),
             server,
             stale_client: ClientConfig::from_base64(&config_list(&old_config), INNER).unwrap(),
             active_client: ClientConfig::from_base64(&config_list(&new_config), INNER).unwrap(),
@@ -274,7 +281,7 @@ async fn handshake_policy_selects_peer_certificate_and_alpn() {
     trust.add_cert(fixture.root).unwrap();
     connector.set_cert_store(trust.build());
     let connector = connector.build();
-    let expected = fixture.server.public_certificate.chain[0].to_der().unwrap();
+    let expected = fixture.public_der;
     let private = (INNER.into(), true);
     let wildcard = ("*.example.test".into(), true);
     for (rules, name, use_ech, inner) in [
@@ -288,7 +295,7 @@ async fn handshake_policy_selects_peer_certificate_and_alpn() {
         (vec![(INNER.into(), false), wildcard], INNER, false, true),
     ] {
         fixture.server.set_ingress_policy(rules, Some(vec![b"h2".to_vec()]));
-        let server = TcpAcceptor::with_versions_and_alpn_by_sni(
+        let server = crate::server::TlsAcceptor::from_ech_with_alpn_by_sni(
             &fixture.server, &[b"h2".to_vec()], &[(INNER.into(), vec![b"http/1.1".to_vec()])], false
         ).unwrap();
         let mut config = connector.configure().unwrap();
@@ -308,7 +315,7 @@ async fn handshake_policy_selects_peer_certificate_and_alpn() {
         let (connected, accepted) = tokio::time::timeout(Duration::from_secs(2), async {
             tokio::join!(
                 Pin::new(&mut client).connect(),
-                server.accept(Box::new(server_io), None)
+                server.accept(Box::new(server_io))
             )
         })
         .await
@@ -319,7 +326,7 @@ async fn handshake_policy_selects_peer_certificate_and_alpn() {
         assert_eq!(
             client.ssl().peer_certificate().unwrap().to_der().unwrap(),
             if inner {
-                fixture.server.certificate.current().unwrap().chain[0].to_der().unwrap()
+                fixture.inner_der.clone()
             } else { expected.clone() }
         );
         let alpn: &[u8] = if inner { b"http/1.1" } else { b"h2" };

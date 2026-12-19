@@ -84,13 +84,13 @@ ffi_macos_features=$(<release/profiles/ffi-macos.txt)
 # 1. Pure Mast agent profile
 assert_present "agent profile required deps" \
   -p cli --no-default-features --features "$agent_features" -- \
-  reqwest acme btls-sys aws-lc-sys
+  reqwest acme aws-lc-sys
 
 assert_absent "agent profile forbidden deps" \
   -p cli --no-default-features --features "$agent_features" -- \
   rusqlite libsqlite3-sys runtime control proxy-host runtime-api \
   argon2 subscription probe bench iperf3 traceroute stun \
-  rquickjs-sys tun2 libbpf-sys tls-capture brotli-decompressor flate2 zstd
+  rquickjs-sys tun2 libbpf-sys tls-capture btls btls-sys tokio-btls brotli-decompressor flate2 zstd
 
 # 2. Minimal serve-only profile
 assert_absent "serve-only forbidden deps" \
@@ -136,13 +136,21 @@ assert_absent "cli without pq/script/boringssl" \
   -p cli --no-default-features --features serve,daemon,tun -- \
   aws-lc-sys rquickjs-sys btls-sys
 
-assert_present "transport ech-only has BoringSSL" \
+assert_present "transport ech uses AWS-LC for HPKE" \
   -p transport --no-default-features --features ech -- \
-  btls-sys
+  rustls aws-lc-sys
 
-assert_absent "transport ech-only excludes fingerprint compression" \
+assert_absent "transport ech-only excludes BoringSSL and fingerprint compression" \
   -p transport --no-default-features --features ech -- \
-  brotli-decompressor flate2 zstd
+  btls btls-sys tokio-btls brotli-decompressor flate2 zstd
+
+assert_absent "cli serve,ech excludes BoringSSL" \
+  -p cli --no-default-features --features serve,ech -- \
+  btls btls-sys tokio-btls
+
+assert_present "transport ech with client fingerprints keeps both providers" \
+  -p transport --no-default-features --features ech,tls-fingerprint -- \
+  rustls aws-lc-sys btls-sys tokio-btls
 
 assert_present "transport tls-fingerprint has BoringSSL + compression" \
   -p transport --no-default-features --features tls-fingerprint -- \

@@ -30,6 +30,12 @@ Implemented directly on `h2`, `http`, `bytes`, and `prost` without `tonic`, buil
 
 Default TLS and QUIC connections use P-384 and X25519, with X25519MLKEM768 preferred when available. Peers that require P-256 for key exchange cannot connect. This also applies to ECH without an explicit fingerprint. WARP and explicitly selected browser profiles retain their own group lists. Certificate signature verification still accepts ECDSA P-256.
 
+## Encrypted Client Hello
+
+Build the CLI with `cargo build --locked -p cli --no-default-features --features serve,ech` to enable TCP and QUIC ECH, including client diagnostics. Listeners use rustls with AWS-LC for HPKE. The listener holds the keys and terminates TLS in shared mode. The public certificate, inner certificate source and ECH key files keep their existing formats.
+
+Clients use rustls unless the build also enables `tls-fingerprint`. Fingerprint builds retain the BoringSSL client, including the implicit Chromium profile when ECH is enabled without a named profile.
+
 ## Outbound TLS Handshake Fingerprinting
 
 The `tls-fingerprint` feature (off by default) enables BoringSSL-backed ClientHello emulation for VLESS (plain TLS), Trojan, AnyTLS, Hysteria2, TUIC, and Cage Cable via the node `fingerprint` field (`fp=<profile>` in share URIs, `client-fingerprint: <profile>` in Mihomo subscriptions). Unsupported combinations fall back to the default handshake while preserving the configured value.

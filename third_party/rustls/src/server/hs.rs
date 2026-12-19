@@ -96,7 +96,11 @@ impl ExtensionProcessing {
         resumedata: Option<&persist::ServerSessionValue>,
     ) -> Result<(), Error> {
         // ALPN
-        let our_protocols = &config.alpn_protocols;
+        let our_protocols = config
+            .ech_alpn
+            .as_ref()
+            .and_then(|selector| selector.protocols(cx.data.sni.as_ref()?.as_ref(), cx.data.ech_accepted))
+            .unwrap_or(&config.alpn_protocols);
         if let Some(their_protocols) = &hello.protocols {
             cx.common.alpn_protocol = our_protocols
                 .iter()
@@ -111,7 +115,7 @@ impl ExtensionProcessing {
 
                 self.extensions.selected_protocol =
                     Some(SingleProtocolName::new(selected_protocol.clone()));
-            } else if !our_protocols.is_empty() {
+            } else if config.ech_alpn.is_none() && !our_protocols.is_empty() {
                 return Err(cx.common.send_fatal_alert(
                     AlertDescription::NoApplicationProtocol,
                     Error::NoApplicationProtocol,
@@ -315,6 +319,7 @@ pub(super) struct ExpectClientHello {
     pub(super) using_ems: bool,
     pub(super) previous_hello: Option<PreviousClientHello>,
     pub(super) send_tickets: usize,
+    pub(super) ech: Option<super::ech::EchHandshakeState>,
 }
 
 impl ExpectClientHello {
@@ -338,6 +343,7 @@ impl ExpectClientHello {
             using_ems: false,
             previous_hello: None,
             send_tickets: 0,
+            ech: None,
         }
     }
 
@@ -426,6 +432,7 @@ impl ExpectClientHello {
         // Choose a certificate.
         let certkey = {
             let client_hello = ClientHello {
+                ech_accepted: cx.data.ech_accepted,
                 server_name: &cx.data.sni,
                 signature_schemes: &sig_schemes,
                 alpn: client_hello.protocols.as_ref(),
@@ -521,6 +528,7 @@ impl ExpectClientHello {
                 previous_hello: self.previous_hello,
                 send_tickets: self.send_tickets,
                 extra_exts: self.extra_exts,
+                ech: self.ech,
             }
             .handle_client_hello(cx, certkey, m, client_hello, skxg, sig_schemes),
             #[cfg(feature = "tls12")]
@@ -689,9 +697,33 @@ impl State<ServerConnectionData> for ExpectClientHello {
     where
         Self: 'm,
     {
-        let (client_hello, sig_schemes) =
-            process_client_hello(&m, self.previous_hello.is_some(), cx)?;
-        self.with_certified_key(sig_schemes, client_hello, &m, cx)
+        let mut this = self;
+        let retry = this.previous_hello.is_some();
+        let mut message = &m;
+        let decrypted;
+        if let Some(keys) = &this.config.ech_keys {
+            let outcome = super::ech::process_client_hello_ech(
+                keys,
+                &m,
+                retry,
+                this.ech.take(),
+                cx.common,
+            )?;
+            cx.data.ech_offered = outcome.offered;
+            if let Some(inner) = outcome.accepted {
+                this.ech = Some(inner.state);
+                cx.data.ech_accepted = true;
+                decrypted = inner.message;
+                message = &decrypted;
+            } else if cx.data.ech_accepted {
+                return Err(cx.common.send_fatal_alert(
+                    AlertDescription::MissingExtension,
+                    PeerMisbehaved::InvalidEchClientHello,
+                ));
+            }
+        }
+        let (client_hello, sig_schemes) = process_client_hello(message, retry, cx)?;
+        this.with_certified_key(sig_schemes, client_hello, message, cx)
     }
 
     fn into_owned(self: Box<Self>) -> NextState<'static> {

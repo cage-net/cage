@@ -1,4 +1,4 @@
-//! BoringSSL TLS over QUIC. Quinn owns packet I/O and loss recovery.
+//! BoringSSL client TLS over QUIC. Quinn owns packet I/O and loss recovery.
 mod keys;
 
 use self::keys::Secret;
@@ -13,8 +13,6 @@ use btls::{
         NameType, Ssl, SslConnector, SslRef, SslSession, SslSessionCacheMode, SslVersion,
     },
 };
-#[cfg(feature = "ech")]
-use btls::ssl::SslContext;
 use btls_sys as ffi;
 use foreign_types::{ForeignType, ForeignTypeRef};
 use quinn_proto::{
@@ -154,7 +152,7 @@ impl ClientConfig {
                 else {
                     return;
                 };
-                let Ok(Some(params)) = peer_params(ssl, Side::Client) else {
+                let Ok(Some(params)) = peer_params(ssl) else {
                     return;
                 };
                 let mut cache = cache.lock().unwrap();
@@ -218,7 +216,7 @@ impl crypto::ClientConfig for ClientConfig {
             let index = cache.iter().rposition(|ticket| ticket.key == key)?;
             cache.remove(index)
         });
-        let mut session = Session::new(ssl, self.index, tls_version, Side::Client, params)
+        let mut session = Session::new(ssl, self.index, tls_version, params)
             .map_err(|error| ConnectError::CryptoConfig(error.to_string()))?;
         #[cfg(feature = "ech")]
         {
@@ -262,56 +260,6 @@ fn tls_version(version: u32) -> Result<Version, UnsupportedVersion> {
     }
 }
 
-#[cfg(feature = "ech")]
-pub struct ServerConfig {
-    context: SslContext,
-    index: Index<Ssl, State>,
-}
-
-#[cfg(feature = "ech")]
-impl ServerConfig {
-    pub fn with_ech(ech: &ech::ServerConfig, alpn: &[Vec<u8>]) -> Result<Self, String> {
-        let context = ech.context(alpn, true, true)?;
-        Ok(Self {
-            context,
-            index: state_index()?,
-        })
-    }
-}
-
-#[cfg(feature = "ech")]
-impl crypto::ServerConfig for ServerConfig {
-    fn initial_keys(
-        &self,
-        version: u32,
-        dst_cid: &ConnectionId,
-    ) -> Result<Keys, UnsupportedVersion> {
-        Ok(initial_keys(tls_version(version)?, dst_cid, Side::Server))
-    }
-
-    fn retry_tag(&self, version: u32, orig_dst_cid: &ConnectionId, packet: &[u8]) -> [u8; 16] {
-        crypto::rustls::retry_tag(tls_version(version).unwrap(), orig_dst_cid, packet)
-    }
-
-    fn start_session(
-        self: Arc<Self>,
-        version: u32,
-        params: &TransportParameters,
-    ) -> Box<dyn crypto::Session> {
-        let ssl = Ssl::new(&self.context).expect("allocate BoringSSL QUIC session");
-        Box::new(
-            Session::new(
-                ssl,
-                self.index,
-                tls_version(version).unwrap(),
-                Side::Server,
-                params,
-            )
-            .expect("install BoringSSL QUIC transport parameters"),
-        )
-    }
-}
-
 #[derive(Default)]
 struct PendingKeys {
     local: Option<Secret>,
@@ -346,7 +294,6 @@ struct Session {
     ssl: Ssl,
     index: Index<Ssl, State>,
     version: Version,
-    side: Side,
     #[cfg(feature = "ech")]
     ech: Option<ech::Attempt>,
     early_params: Option<TransportParameters>,
@@ -360,7 +307,6 @@ impl Session {
         mut ssl: Ssl,
         index: Index<Ssl, State>,
         version: Version,
-        side: Side,
         params: &TransportParameters,
     ) -> Result<Self, ErrorStack> {
         ssl.set_ex_data(
@@ -387,16 +333,12 @@ impl Session {
             {
                 return Err(ErrorStack::get());
             }
-            match side {
-                Side::Client => ffi::SSL_set_connect_state(raw),
-                Side::Server => ffi::SSL_set_accept_state(raw),
-            }
+            ffi::SSL_set_connect_state(raw);
         }
         Ok(Self {
             ssl,
             index,
             version,
-            side,
             #[cfg(feature = "ech")]
             ech: None,
             early_params: None,
@@ -521,7 +463,7 @@ impl crypto::Session for Session {
     }
 
     fn transport_parameters(&self) -> Result<Option<TransportParameters>, TransportError> {
-        let params = peer_params(&self.ssl, self.side)?;
+        let params = peer_params(&self.ssl)?;
         Ok(params.or_else(|| {
             if self.is_handshaking() {
                 self.early_params
@@ -626,7 +568,7 @@ fn initial_keys(version: Version, id: &ConnectionId, side: Side) -> Keys {
     }
 }
 
-fn peer_params(ssl: &SslRef, side: Side) -> Result<Option<TransportParameters>, TransportError> {
+fn peer_params(ssl: &SslRef) -> Result<Option<TransportParameters>, TransportError> {
     let mut data = ptr::null();
     let mut length = 0;
     // BoringSSL owns the bytes, which are consumed before this call returns.
@@ -635,7 +577,7 @@ fn peer_params(ssl: &SslRef, side: Side) -> Result<Option<TransportParameters>, 
         return Ok(None);
     }
     let mut encoded = unsafe { slice::from_raw_parts(data, length) };
-    TransportParameters::read(side, &mut encoded)
+    TransportParameters::read(Side::Client, &mut encoded)
         .map(Some)
         .map_err(Into::into)
 }
@@ -765,7 +707,7 @@ mod tests {
 
         let mut fixture = Fixture::new();
         fixture.server.set_ingress_policy(vec![(INNER.into(), true)], None);
-        let server = ServerConfig::with_ech(&fixture.server, &[b"h3".to_vec()]).unwrap();
+        let server = fixture.server.quic_config(&[b"h3".to_vec()]).unwrap();
         let server = quinn::Endpoint::server(
             quinn::ServerConfig::with_crypto(Arc::new(server)),
             "127.0.0.1:0".parse().unwrap(),
@@ -840,14 +782,10 @@ mod tests {
             let server = server.unwrap();
             let mut bindings = Vec::new();
             for connection in [client, server] {
-                let data = connection
-                    .handshake_data()
-                    .unwrap()
-                    .downcast::<HandshakeData>()
-                    .unwrap();
+                let data = crate::quic::handshake_info(&connection);
                 assert!(data.ech_accepted);
                 assert_eq!(data.server_name.as_deref(), Some(INNER));
-                assert_eq!(data.protocol.as_deref(), Some(b"h3".as_slice()));
+                assert_eq!(data.alpn.as_deref(), Some(b"h3".as_slice()));
                 let mut binding = [0; 32];
                 connection
                     .export_keying_material(&mut binding, EXPORTER.as_bytes(), b"")

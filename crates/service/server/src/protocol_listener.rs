@@ -188,7 +188,7 @@ fn ech_server_config_from_tls(
         .map_err(|error| format!("{label}: ECH configuration failed: {error}"))
 }
 
-/// Builds a server TCP TLS acceptor (Rustls or BoringSSL ECH), shared by standalone inbounds and `ingress`.
+/// Builds a server TCP TLS acceptor (rustls with optional ECH), shared by standalone inbounds and `ingress`.
 pub(crate) fn build_tcp_tls_acceptor(
     label: &str,
     settings: &engine::InboundTls,
@@ -238,13 +238,9 @@ fn build_tcp_tls_acceptor_with_mode(
             if let Some((rules, public_alpn)) = _policy {
                 ech.set_ingress_policy(rules, Some(public_alpn));
             }
-            return transport::server::TlsAcceptor::from_ech_with_alpn_by_sni(
-                &ech,
-                alpn,
-                alpn_by_sni,
-                tls13_only,
-            )
-            .map_err(|error| format!("{label}: ECH configuration failed: {error}"));
+            return ech
+                .into_tcp(alpn, alpn_by_sni, tls13_only)
+                .map_err(|error| format!("{label}: ECH configuration failed: {error}"));
         }
         #[cfg(not(feature = "ech"))]
         {
@@ -255,7 +251,7 @@ fn build_tcp_tls_acceptor_with_mode(
     Ok(transport::server::TlsAcceptor::from_rustls_with_alpn_by_sni(tls, alpn_by_sni))
 }
 
-/// Builds a server TCP TLS acceptor (Rustls or BoringSSL ECH) with carrier-specified ALPNs.
+/// Builds a server TCP TLS acceptor (rustls with optional ECH) with carrier-specified ALPNs.
 fn tcp_tls_acceptor(
     config: &InboundConfig,
     override_alpn: Option<&[Vec<u8>]>,
@@ -274,7 +270,7 @@ fn tcp_tls_acceptor(
     .map(Some)
 }
 
-/// Builds a server QUIC TLS crypto backend (Rustls or BoringSSL ECH) with carrier-specified ALPNs.
+/// Builds a server QUIC TLS crypto backend (rustls with optional ECH) with carrier-specified ALPNs.
 fn quic_server_crypto(
     config: &InboundConfig,
     override_alpn: Option<&[Vec<u8>]>,
@@ -307,8 +303,7 @@ fn build_quic_server_crypto(
             if let Some(ingress) = _ingress {
                 ech.set_ingress_policy(ingress.ech_sni_rules()?, None);
             }
-            let crypto = transport::quic_fingerprint::ServerConfig::with_ech(&ech, alpn)
-                .map_err(|error| format!("{label}: ECH configuration failed: {error}"))?;
+            let crypto = ech.into_quic(alpn).map_err(|error| format!("{label}: ECH configuration failed: {error}"))?;
             return Ok(Arc::new(crypto));
         }
         #[cfg(not(feature = "ech"))]

@@ -95,11 +95,7 @@ async fn spawn_ech_cable_server(
     let udp = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
     let addr = udp.local_addr().unwrap();
     let endpoint = if enable_quic {
-        let quic_crypto = transport::quic_fingerprint::ServerConfig::with_ech(
-            &fixture.server_ech,
-            &[b"h3".to_vec()],
-        )
-        .unwrap();
+        let quic_crypto = fixture.server_ech.quic_config(&[b"h3".to_vec()]).unwrap();
         let mut quic_config = quinn::ServerConfig::with_crypto(Arc::new(quic_crypto));
         let mut tcfg = quinn::TransportConfig::default();
         tcfg.datagram_receive_buffer_size(Some(2 * 1024 * 1024));

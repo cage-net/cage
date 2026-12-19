@@ -185,6 +185,8 @@ impl ConfigBuilder<ClientConfig, WantsClientCert> {
             cert_compression_cache: Arc::new(compress::CompressionCache::default()),
             cert_decompressors: compress::default_cert_decompressors().to_vec(),
             ech_mode: self.state.client_ech_mode,
+            #[cfg(feature = "std")]
+            ech_retry_configs: None,
             send_ticket_request: None,
         }
     }

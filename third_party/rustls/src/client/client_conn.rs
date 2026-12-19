@@ -288,6 +288,12 @@ pub struct ClientConfig {
     /// How to offer Encrypted Client Hello (ECH). The default is to not offer ECH.
     pub(super) ech_mode: Option<EchMode>,
 
+    /// Optional single-handshake output for the authenticated ECHConfigList on rejection.
+    /// A transport such as QUIC may otherwise discard the structured TLS error.
+    /// Use a fresh slot for each connection, never a shared client configuration.
+    #[cfg(feature = "std")]
+    pub ech_retry_configs: Option<Arc<std::sync::Mutex<Option<Vec<u8>>>>>,
+
     /// Request a specific number of TLS 1.3 session tickets via [RFC 9149].
     ///
     /// Set to `None` to disable sending the extension (the default).
@@ -1092,7 +1098,7 @@ impl std::error::Error for EarlyDataError {}
 #[derive(Debug)]
 pub struct ClientConnectionData {
     pub(super) early_data: EarlyData,
-    pub(super) ech_status: EchStatus,
+    pub(crate) ech_status: EchStatus,
 }
 
 impl ClientConnectionData {

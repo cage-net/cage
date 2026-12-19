@@ -171,6 +171,11 @@ mod connection {
     }
 
     impl ClientConnection {
+        /// Whether the server accepted ECH.
+        pub fn ech_accepted(&self) -> bool {
+            self.inner.core.data.ech_status == crate::client::EchStatus::Accepted
+        }
+
         /// Make a new QUIC ClientConnection.
         ///
         /// This differs from `ClientConnection::new()` in that it takes an extra `params` argument,
@@ -366,6 +371,11 @@ mod connection {
         /// The server name is also used to match sessions during session resumption.
         pub fn server_name(&self) -> Option<&str> {
             self.inner.core.get_sni_str()
+        }
+
+        /// Whether the server accepted ECH.
+        pub fn ech_accepted(&self) -> bool {
+            self.inner.core.data.ech_accepted
         }
     }
 

@@ -6,14 +6,15 @@ license.workspace = true
 
 [features]
 default = []
-# Private internal dependency feature shared by ech and tls-fingerprint; not exposed directly.
+# Private internal dependency feature used by tls-fingerprint; not exposed directly.
 internal-boringssl = ["dep:btls", "dep:btls-sys", "dep:foreign-types", "dep:tokio-btls", "dep:webpki-root-certs", "dep:ring"]
-ech = ["internal-boringssl"]
+ech = ["tokio-rustls/aws-lc-rs"]
 tls-fingerprint = ["internal-boringssl", "dep:brotli-decompressor", "dep:flate2", "dep:zstd"]
 # Workspace integration-test-only feature to register local self-signed test CAs and generate test ECH configs; disabled in non-test builds.
-internal-test-roots = ["tls/internal-test-roots"]
+internal-test-roots = ["tls/internal-test-roots", "dep:x25519-dalek"]
 
 [dependencies]
+x25519-dalek = { version = "2", optional = true }
 config-model.workspace = true
 dns = { workspace = true }
 inspect = { workspace = true }

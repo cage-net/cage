@@ -1,4 +1,4 @@
-//! Server-side transport listener and unified TLS termination (Rustls and BoringSSL ECH); delivers logical streams after transport handshake without parsing proxy protocols.
+//! Server-side transport listener and unified TLS termination (rustls with optional ECH); delivers logical streams after transport handshake without parsing proxy protocols.
 use crate::{Transport, ws};
 use outbound::{BoxStream, Io};
 use std::{
@@ -36,13 +36,25 @@ pub(crate) fn match_sni_pattern(pattern: &str, raw_sni: &str) -> bool {
     }
 }
 
+#[derive(Debug)]
+struct EchAlpn(Vec<(String, Vec<Vec<u8>>)>);
+
+impl rustls::server::ech::ResolvesServerAlpn for EchAlpn {
+    fn protocols(&self, name: &str, _ech_accepted: bool) -> Option<&[Vec<u8>]> {
+        self.0.iter()
+            .find(|(pattern, _)| match_sni_pattern(pattern, name))
+            .map(|(_, protocols)| protocols.as_slice())
+    }
+}
+
+/// TCP TLS terminator supporting ordinary TLS and ECH in the same rustls handshake.
 #[derive(Clone)]
-struct RustlsAcceptor {
+pub struct TlsAcceptor {
     default: Arc<rustls::ServerConfig>,
     by_sni: Vec<(String, Arc<rustls::ServerConfig>)>,
 }
 
-impl RustlsAcceptor {
+impl TlsAcceptor {
     fn select(&self, sni: Option<&str>) -> Arc<rustls::ServerConfig> {
         if let Some(sni) = sni
             && let Some((_, cfg)) = self
@@ -72,20 +84,6 @@ impl RustlsAcceptor {
     }
 }
 
-#[derive(Clone)]
-enum TlsBackend {
-    Rustls(RustlsAcceptor),
-    #[cfg(feature = "ech")]
-    Ech(crate::ech::TcpAcceptor),
-}
-
-/// Unified TCP TLS server terminator transparently supporting standard Rustls and BoringSSL ECH.
-#[derive(Clone)]
-pub struct TlsAcceptor {
-    backend: TlsBackend,
-    alpn: Vec<Vec<u8>>,
-}
-
 impl From<Arc<rustls::ServerConfig>> for TlsAcceptor {
     fn from(config: Arc<rustls::ServerConfig>) -> Self {
         Self::from_rustls(config)
@@ -95,19 +93,9 @@ impl From<Arc<rustls::ServerConfig>> for TlsAcceptor {
 impl TlsAcceptor {
     #[cfg(target_os = "linux")]
     pub fn with_kernel_tls(mut self) -> Self {
-        match &mut self.backend {
-            TlsBackend::Rustls(acceptor) => {
-                let mut config = (*acceptor.default).clone();
-                config.enable_secret_extraction = true;
-                acceptor.default = Arc::new(config);
-                for (_, cfg) in &mut acceptor.by_sni {
-                    let mut cloned = (**cfg).clone();
-                    cloned.enable_secret_extraction = true;
-                    *cfg = Arc::new(cloned);
-                }
-            }
-            #[cfg(feature = "ech")]
-            TlsBackend::Ech(_) => {}
+        Arc::make_mut(&mut self.default).enable_secret_extraction = true;
+        for (_, config) in &mut self.by_sni {
+            Arc::make_mut(config).enable_secret_extraction = true;
         }
         self
     }
@@ -120,7 +108,17 @@ impl TlsAcceptor {
         config: Arc<rustls::ServerConfig>,
         alpn_by_sni: &[(String, Vec<Vec<u8>>)],
     ) -> Self {
-        let alpn = config.alpn_protocols.clone();
+        if config.has_ech_keys() {
+            // LazyConfigAcceptor only sees the outer SNI. Resolve ALPN after decryption.
+            let mut config = config;
+            if config.ech_alpn.is_none() {
+                Arc::make_mut(&mut config).ech_alpn = Some(Arc::new(EchAlpn(alpn_by_sni.to_vec())));
+            }
+            return Self {
+                default: config,
+                by_sni: Vec::new(),
+            };
+        }
         let by_sni = alpn_by_sni
             .iter()
             .map(|(pattern, protos)| {
@@ -130,11 +128,8 @@ impl TlsAcceptor {
             })
             .collect();
         Self {
-            backend: TlsBackend::Rustls(RustlsAcceptor {
-                default: config,
-                by_sni,
-            }),
-            alpn,
+            default: config,
+            by_sni,
         }
     }
 
@@ -157,69 +152,36 @@ impl TlsAcceptor {
         alpn_by_sni: &[(String, Vec<Vec<u8>>)],
         tls13_only: bool,
     ) -> Result<Self, String> {
-        let acceptor =
-            crate::ech::TcpAcceptor::with_versions_and_alpn_by_sni(config, alpn, alpn_by_sni, tls13_only)?;
-        Ok(Self {
-            backend: TlsBackend::Ech(acceptor),
-            alpn: alpn.to_vec(),
-        })
+        config.clone().into_tcp(alpn, alpn_by_sni, tls13_only)
     }
 
     pub fn is_ech(&self) -> bool {
-        #[cfg(feature = "ech")]
-        {
-            matches!(self.backend, TlsBackend::Ech(_))
-        }
-        #[cfg(not(feature = "ech"))]
-        {
-            false
-        }
+        self.default.has_ech_keys()
     }
 
     pub fn supports_vision(&self) -> bool {
-        matches!(self.backend, TlsBackend::Rustls(_))
+        !self.is_ech()
     }
 
     pub fn alpn(&self) -> &[Vec<u8>] {
-        &self.alpn
+        &self.default.alpn_protocols
     }
 
     /// Completes the server TLS handshake and returns a session carrying the effective SNI, ECH acceptance status, and exporter capability.
     pub async fn accept(&self, stream: BoxStream) -> io::Result<TlsSession> {
-        match &self.backend {
-            TlsBackend::Rustls(acceptor) => {
-                let secured = acceptor.accept_io(stream).await?;
-                let conn = secured.get_ref().1;
-                let alpn = conn.alpn_protocol().map(<[u8]>::to_vec);
-                let server_name = conn.server_name().map(str::to_owned);
-                let tls13 = conn.protocol_version() == Some(rustls::ProtocolVersion::TLSv1_3);
-                Ok(TlsSession {
-                    inner: TlsSessionStream::Rustls(secured),
-                    alpn,
-                    server_name,
-                    ech_accepted: false,
-                    tls13,
-                })
-            }
-            #[cfg(feature = "ech")]
-            TlsBackend::Ech(acceptor) => {
-                let secured = acceptor.accept_stream(stream).await?;
-                let ssl = secured.ssl();
-                let alpn = ssl.selected_alpn_protocol().map(<[u8]>::to_vec);
-                let server_name = ssl
-                    .servername(btls::ssl::NameType::HOST_NAME)
-                    .map(str::to_owned);
-                let ech_accepted = ssl.ech_accepted();
-                let tls13 = ssl.version2() == Some(btls::ssl::SslVersion::TLS1_3);
-                Ok(TlsSession {
-                    inner: TlsSessionStream::Ech(secured),
-                    alpn,
-                    server_name,
-                    ech_accepted,
-                    tls13,
-                })
-            }
-        }
+        let secured = self.accept_io(stream).await?;
+        let conn = secured.get_ref().1;
+        let alpn = conn.alpn_protocol().map(<[u8]>::to_vec);
+        let server_name = conn.server_name().map(str::to_owned);
+        let ech_accepted = conn.ech_accepted();
+        let tls13 = conn.protocol_version() == Some(rustls::ProtocolVersion::TLSv1_3);
+        Ok(TlsSession {
+            inner: TlsSessionStream::Rustls(secured),
+            alpn,
+            server_name,
+            ech_accepted,
+            tls13,
+        })
     }
 
     /// Completes the server TLS handshake while preserving XTLS Vision passthrough control on the Rustls backend.
@@ -227,17 +189,13 @@ impl TlsAcceptor {
         &self,
         stream: BoxStream,
     ) -> io::Result<(TlsSession, Option<crate::vision::Control>)> {
-        let acceptor = match &self.backend {
-            TlsBackend::Rustls(acceptor) => acceptor,
-            #[cfg(feature = "ech")]
-            TlsBackend::Ech(_) => {
-                return Err(io::Error::new(
-                    io::ErrorKind::Unsupported,
-                    "VLESS Vision does not support ECH yet",
-                ));
-            }
-        };
-        let secured = acceptor.accept_io(crate::vision::Records::new(stream)).await?;
+        if self.is_ech() {
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "VLESS Vision does not support ECH yet",
+            ));
+        }
+        let secured = self.accept_io(crate::vision::Records::new(stream)).await?;
         let conn = secured.get_ref().1;
         let alpn = conn.alpn_protocol().map(<[u8]>::to_vec);
         let server_name = conn.server_name().map(str::to_owned);
@@ -269,8 +227,6 @@ impl TlsAcceptor {
 enum TlsSessionStream {
     Rustls(tokio_rustls::server::TlsStream<BoxStream>),
     RustlsVision(crate::vision::Stream<tokio_rustls::server::TlsStream<crate::vision::Records>>),
-    #[cfg(feature = "ech")]
-    Ech(tokio_btls::SslStream<BoxStream>),
 }
 
 /// Post-handshake server TLS session for inbound routing, direct-auth metadata inspection, and key material export.
@@ -321,10 +277,6 @@ impl TlsSession {
                 .export_keying_material(output, label, context)
                 .map(|_| ())
                 .map_err(io::Error::other),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => {
-                crate::boringssl::export_keying_material(stream.ssl(), output, label, context)
-            }
         }
     }
 
@@ -342,8 +294,6 @@ impl TlsSession {
         match self.inner {
             TlsSessionStream::Rustls(stream) => Box::new(stream),
             TlsSessionStream::RustlsVision(stream) => Box::new(stream),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => Box::new(stream),
         }
     }
 
@@ -383,8 +333,6 @@ impl AsyncRead for TlsSession {
         match &mut self.get_mut().inner {
             TlsSessionStream::Rustls(stream) => Pin::new(stream).poll_read(cx, buf),
             TlsSessionStream::RustlsVision(stream) => Pin::new(stream).poll_read(cx, buf),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => Pin::new(stream).poll_read(cx, buf),
         }
     }
 }
@@ -398,8 +346,6 @@ impl AsyncWrite for TlsSession {
         match &mut self.get_mut().inner {
             TlsSessionStream::Rustls(stream) => Pin::new(stream).poll_write(cx, buf),
             TlsSessionStream::RustlsVision(stream) => Pin::new(stream).poll_write(cx, buf),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => Pin::new(stream).poll_write(cx, buf),
         }
     }
 
@@ -407,8 +353,6 @@ impl AsyncWrite for TlsSession {
         match &mut self.get_mut().inner {
             TlsSessionStream::Rustls(stream) => Pin::new(stream).poll_flush(cx),
             TlsSessionStream::RustlsVision(stream) => Pin::new(stream).poll_flush(cx),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => Pin::new(stream).poll_flush(cx),
         }
     }
 
@@ -416,8 +360,6 @@ impl AsyncWrite for TlsSession {
         match &mut self.get_mut().inner {
             TlsSessionStream::Rustls(stream) => Pin::new(stream).poll_shutdown(cx),
             TlsSessionStream::RustlsVision(stream) => Pin::new(stream).poll_shutdown(cx),
-            #[cfg(feature = "ech")]
-            TlsSessionStream::Ech(stream) => Pin::new(stream).poll_shutdown(cx),
         }
     }
 }

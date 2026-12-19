@@ -25,7 +25,7 @@
         },
         {
           "id": "macos-cli",
-          "file": "cage-macos-aarch64.tar.gz",
+          "file": "cage-macos-aarch64-cli.tar.gz",
           "role": "cli",
           "distribution": "github-release",
           "profile": "macos-cli",
@@ -47,7 +47,7 @@
         },
         {
           "id": "win-cli",
-          "file": "cage-windows-x86_64.zip",
+          "file": "cage-windows-x86_64-cli.zip",
           "role": "cli",
           "distribution": "github-release",
           "profile": "windows-cli",
@@ -74,7 +74,7 @@
         },
         {
           "id": "linux-cli-x64",
-          "file": "cage-linux-x86_64.tar.gz",
+          "file": "cage-linux-x86_64-cli.tar.gz",
           "role": "cli",
           "distribution": "github-release",
           "profile": "linux-cli",
@@ -87,7 +87,7 @@
       "assets": [
         {
           "id": "linux-musl-x64",
-          "file": "cage-linux-x86_64-musl.tar.gz",
+          "file": "cage-linux-x86_64-musl-cli.tar.gz",
           "role": "cli",
           "distribution": "github-release",
           "profile": "openwrt",
@@ -101,7 +101,7 @@
       "assets": [
         {
           "id": "linux-musl-arm64",
-          "file": "cage-linux-aarch64-musl.tar.gz",
+          "file": "cage-linux-aarch64-musl-cli.tar.gz",
           "role": "cli",
           "distribution": "github-release",
           "profile": "openwrt",
@@ -155,7 +155,7 @@
     {
       "variant": "full",
       "platform": "linux-x86_64",
-      "archive": "cage-linux-x86_64.tar.gz",
+      "archive": "cage-linux-x86_64-cli.tar.gz",
       "dockerfile": "packaging/docker/Dockerfile",
       "suffix": "",
       "defaultTag": "latest"
@@ -163,7 +163,7 @@
     {
       "variant": "slim",
       "platform": "linux-x86_64-musl",
-      "archive": "cage-linux-x86_64-musl.tar.gz",
+      "archive": "cage-linux-x86_64-musl-cli.tar.gz",
       "dockerfile": "packaging/docker/Dockerfile.slim",
       "suffix": "-slim",
       "defaultTag": "slim"

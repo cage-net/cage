@@ -103,7 +103,7 @@ jobs:
           set -euo pipefail
           (cd build/downloads && sha256sum --check SHA256SUMS)
           mkdir -p build/runtime
-          tar -xzf build/downloads/cage-linux-x86_64.tar.gz -C build/runtime
+          tar -xzf build/downloads/cage-linux-x86_64-cli.tar.gz -C build/runtime
           echo "CAGE_PREBUILT_RUNTIME=$GITHUB_WORKSPACE/build/runtime/cage" >> "$GITHUB_ENV"
       - name: Install desktop frontend dependencies
         working-directory: apps/desktop

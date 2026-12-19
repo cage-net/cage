@@ -293,7 +293,7 @@ try {
   const cliPkgDir = join(workDir, 'cli-package')
   mkdirSync(cliPkgDir, { recursive: true })
   copyFileSync(cliBinary, join(cliPkgDir, 'cage'))
-  const cliTarName = 'cage-macos-aarch64.tar.gz'
+  const cliTarName = 'cage-macos-aarch64-cli.tar.gz'
   const cliTarPath = join(artifacts, cliTarName)
   runChecked('/usr/bin/tar', ['--no-mac-metadata', '-czf', cliTarPath, '-C', cliPkgDir, '.'])
 

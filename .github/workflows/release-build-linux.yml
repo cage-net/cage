@@ -148,14 +148,18 @@ jobs:
           fi
           mkdir -p build/artifacts build/cli-package
           cp "$binary" build/cli-package/cage
-          archive="cage-${PLATFORM}.tar.gz"
+          if [[ "$PLATFORM" == "linux-x86_64-agent-musl" ]]; then
+            archive="cage-${PLATFORM}.tar.gz"
+          else
+            archive="cage-${PLATFORM}-cli.tar.gz"
+          fi
           tar -czf "build/artifacts/$archive" -C build/cli-package .
           node -e "
             const fs = require('node:fs');
             const crypto = require('node:crypto');
             const path = require('node:path');
             const platform = process.env.PLATFORM;
-            const archive = 'cage-' + platform + '.tar.gz';
+            const archive = platform === 'linux-x86_64-agent-musl' ? 'cage-' + platform + '.tar.gz' : 'cage-' + platform + '-cli.tar.gz';
             const bytes = fs.readFileSync(path.join('build/artifacts', archive));
             const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
             const receiptPlatform = platform === 'linux-x86_64' ? 'linux-x86_64-cli' : platform;

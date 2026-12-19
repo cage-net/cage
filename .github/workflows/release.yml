@@ -193,7 +193,7 @@ jobs:
           set -euo pipefail
           (cd build/downloads && sha256sum --check SHA256SUMS)
           mkdir -p build/runtime
-          tar -xzf build/downloads/cage-linux-x86_64-musl.tar.gz -C build/runtime
+          tar -xzf build/downloads/cage-linux-x86_64-musl-cli.tar.gz -C build/runtime
           SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD) \
             bash scripts/release/build-openwrt.sh \
             --arch x86_64 \
@@ -233,7 +233,7 @@ jobs:
           set -euo pipefail
           (cd build/downloads && sha256sum --check SHA256SUMS)
           mkdir -p build/runtime
-          tar -xzf build/downloads/cage-linux-aarch64-musl.tar.gz -C build/runtime
+          tar -xzf build/downloads/cage-linux-aarch64-musl-cli.tar.gz -C build/runtime
           SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD) \
             bash scripts/release/build-openwrt.sh \
             --arch aarch64_cortex-a53 \
@@ -256,7 +256,7 @@ jobs:
     with:
       variant: full
       artifact: stage1-cli-linux-x86_64
-      archive: cage-linux-x86_64.tar.gz
+      archive: cage-linux-x86_64-cli.tar.gz
       dockerfile: packaging/docker/Dockerfile
       suffix: ''
       export-oci: ${{ needs.plan.outputs.is_production_push == 'true' }}
@@ -268,7 +268,7 @@ jobs:
     with:
       variant: slim
       artifact: stage1-cli-linux-x86_64-musl
-      archive: cage-linux-x86_64-musl.tar.gz
+      archive: cage-linux-x86_64-musl-cli.tar.gz
       dockerfile: packaging/docker/Dockerfile.slim
       suffix: '-slim'
       export-oci: ${{ needs.plan.outputs.is_production_push == 'true' }}

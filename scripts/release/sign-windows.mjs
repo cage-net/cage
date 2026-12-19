@@ -286,7 +286,7 @@ try {
   for (const dll of vcRedistEntries) {
     copyFileSync(join(stagingDir, dll.path), join(cliDir, basename(dll.path)))
   }
-  const cliZipName = 'cage-windows-x86_64.zip'
+  const cliZipName = 'cage-windows-x86_64-cli.zip'
   const cliZipPath = join(outputDir, cliZipName)
   runChecked('powershell.exe', [
     '-NoProfile', '-NonInteractive', '-Command',

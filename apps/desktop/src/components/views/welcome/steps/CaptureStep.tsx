@@ -26,7 +26,7 @@ function modeHint(mode: CaptureMode, netfilterStatus?: NetFilterComponentStatus 
   if (isWindowsDesktop) {
     if (mode === 'transparent') {
       if (netfilterStatus?.installed) {
-        const version = netfilterStatus.version ? `v${netfilterStatus.version}` : i18n.t('settings:welcome.capture.deployed')
+        const version = netfilterStatus.version ? `DLL v${netfilterStatus.version}` : i18n.t('settings:welcome.capture.deployed')
         return i18n.t('settings:welcome.capture.hints.windowsTransparentReady', {
           version,
           driverName: netfilterStatus.driverName,
@@ -126,7 +126,7 @@ export function CaptureStep({
                             variant="secondary"
                             className="h-4.5 px-1.5 font-mono text-[11px] font-normal text-muted-foreground"
                           >
-                            v{netfilterStatus.version}
+                            DLL v{netfilterStatus.version}
                           </Badge>
                         )
                       ) : (

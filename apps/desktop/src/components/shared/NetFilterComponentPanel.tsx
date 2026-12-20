@@ -174,7 +174,7 @@ export function NetFilterComponentPanel({
             <span className="font-medium">{t('netfilter.titleInstalled')}</span>
             {status.version && (
               <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[11px] font-normal">
-                v{status.version}
+                DLL v{status.version}
               </Badge>
             )}
             <span className="text-muted-foreground">{t('netfilter.service', { name: status.driverName })}</span>
@@ -312,7 +312,7 @@ export function NetFilterComponentPanel({
               <ShieldCheck className="size-4 text-brand" />
               <span>{t('netfilter.precheckPassed')}</span>
               <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[11px] font-normal">
-                v{candidate.version}
+                DLL v{candidate.version}
               </Badge>
             </div>
             <span className="text-[11px] text-muted-foreground">

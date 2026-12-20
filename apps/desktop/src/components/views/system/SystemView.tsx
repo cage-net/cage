@@ -314,7 +314,7 @@ export function SystemView({
                           netfilterStatus.installed ? (
                             netfilterStatus.version && (
                               <Badge variant="secondary" className="h-4.5 px-1.5 font-mono text-[11px] font-normal text-muted-foreground">
-                                v{netfilterStatus.version}
+                                DLL v{netfilterStatus.version}
                               </Badge>
                             )
                           ) : (

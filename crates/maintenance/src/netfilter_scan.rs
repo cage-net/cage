@@ -2,7 +2,7 @@
 //! components (`nfapi.dll` + `netfilter2.sys`) from a local directory or `.zip` archive.
 //!
 //! Pure binary/archive verification lives here so PE64 parsing, C API export table checks,
-//! `VS_VERSION_INFO` version matching, and Zip Bomb / Zip Slip guards are unit-tested on
+//! `VS_VERSION_INFO` version checks, and Zip Bomb / Zip Slip guards are unit-tested on
 //! every host platform without downloading or bundling third-party SDK files.
 
 use crate::{Result, inspect_directory, reject};
@@ -329,6 +329,7 @@ pub struct ScannedComponent {
     pub driver_path: PathBuf,
     pub api_display: String,
     pub driver_display: String,
+    /// FileVersion of nfapi.dll. The SDK and driver have separate versions.
     pub version: String,
     pub api_sha256: String,
     pub driver_sha256: String,
@@ -624,7 +625,7 @@ fn sha256_bytes(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-/// Scan a local directory or `.zip` archive for a matched, x64, C-API, version-identical pair
+/// Scan a local directory or `.zip` archive for an x64 C API pair
 /// of `nfapi.dll` and `netfilter2.sys` (or `cage_nf2.sys`).
 ///
 /// `verify_driver_sig` is invoked on candidate `.sys` files (on Windows this runs
@@ -687,7 +688,6 @@ where
     }
     struct ValidDriver {
         file: CandidateFile,
-        version: FileVersion,
         sha256: String,
         signer_cn: Option<String>,
     }
@@ -769,7 +769,6 @@ where
                         match verify_driver_sig(&cand.path) {
                             Ok(signer_cn) => valid_drivers.push(ValidDriver {
                                 file: cand,
-                                version,
                                 sha256: sha256_bytes(&bytes),
                                 signer_cn,
                             }),
@@ -814,33 +813,31 @@ where
         )));
     }
 
-    // Pair strictly by identical FileVersion, ranking WFP + release_c_api + x64 highest.
-    let mut best: Option<(i32, &ValidApi, &ValidDriver)> = None;
-    for api in &valid_apis {
-        for drv in &valid_drivers {
-            if api.version != drv.version {
-                continue;
-            }
-            let score = path_preference_score(&api.file.logical_rel)
-                + path_preference_score(&drv.file.logical_rel);
-            if best.is_none_or(|(best_score, _, _)| score > best_score) {
-                best = Some((score, api, drv));
-            }
-        }
-    }
-
-    let Some((_, api, drv)) = best else {
-        let api_vers: Vec<_> = valid_apis.iter().map(|a| a.version.to_string()).collect();
-        let drv_vers: Vec<_> = valid_drivers
+    // The DLL and driver have independent FileVersions. Prefer WFP, release_c_api
+    // and x64 paths, but never break ties between different binaries by walk order.
+    fn preferred<'a, T>(
+        candidates: &'a [T],
+        name: &str,
+        details: impl Fn(&T) -> (&CandidateFile, &str),
+    ) -> Result<&'a T> {
+        let score = |item: &T| path_preference_score(&details(item).0.logical_rel);
+        let best = candidates
             .iter()
-            .map(|d| d.version.to_string())
-            .collect();
-        return Err(reject(format!(
-            "version mismatch between nfapi.dll ({}) and driver ({}); provide matching versions",
-            api_vers.join("/"),
-            drv_vers.join("/")
-        )));
-    };
+            .max_by_key(|item| score(item))
+            .ok_or_else(|| reject(format!("no usable {name} found")))?;
+        let best_score = score(best);
+        if candidates
+            .iter()
+            .any(|item| score(item) == best_score && details(item).1 != details(best).1)
+        {
+            return Err(reject(format!(
+                "multiple equally preferred {name} files found; select a single SDK folder or archive"
+            )));
+        }
+        Ok(best)
+    }
+    let api = preferred(&valid_apis, "nfapi.dll", |a| (&a.file, &a.sha256))?;
+    let drv = preferred(&valid_drivers, "driver", |d| (&d.file, &d.sha256))?;
 
     Ok(ScannedComponent {
         source_kind,
@@ -890,10 +887,8 @@ pub fn verify_pair_files(
     let drv_ver = drv_pe
         .file_version
         .ok_or_else(|| reject("driver file is missing PE version info"))?;
-    if drv_ver != api_ver {
-        return Err(reject(format!(
-            "version mismatch between nfapi.dll ({api_ver}) and driver ({drv_ver})"
-        )));
+    if !drv_ver.is_supported_netfilter_abi() {
+        return Err(reject(format!("unsupported driver version {drv_ver}")));
     }
     Ok((api_ver, sha256_bytes(&api_bytes), sha256_bytes(&drv_bytes)))
 }
@@ -1081,23 +1076,32 @@ mod tests {
     }
 
     #[test]
-    fn scans_zip_prefers_wfp_x64_c_api_and_matches_versions() {
+    fn scans_sdk_1_7_8_5_zip_and_prefers_wfp_x64_c_api() {
         let dir = tempdir().unwrap();
         let base = fs::canonicalize(dir.path()).unwrap();
-        let v178 = FileVersion {
+        let api_ver = FileVersion {
             major: 1,
-            minor: 7,
-            build: 8,
-            revision: 5,
+            minor: 5,
+            build: 2,
+            revision: 7,
         };
-        let good_dll = synthetic_pe(0x8664, REQUIRED_C_API_EXPORTS, Some(v178));
+        let good_dll = synthetic_pe(0x8664, REQUIRED_C_API_EXPORTS, Some(api_ver));
         let cpp_dll = synthetic_pe(
             0x8664,
             &["?nf_init@nfapi@@YAHPEBDPEAVNF_EventHandler@1@@Z"],
-            Some(v178),
+            Some(api_ver),
         );
-        let x86_dll = synthetic_pe(0x014c, REQUIRED_C_API_EXPORTS, Some(v178));
-        let good_sys = synthetic_pe(0x8664, &[], Some(v178));
+        let x86_dll = synthetic_pe(0x014c, REQUIRED_C_API_EXPORTS, Some(api_ver));
+        let good_sys = synthetic_pe(
+            0x8664,
+            &[],
+            Some(FileVersion {
+                major: 1,
+                minor: 7,
+                build: 2,
+                revision: 9,
+            }),
+        );
 
         let archive = build_zip(&[
             ("pkg/tdi/bin/driver/x64/netfilter2.sys", &good_sys, true),
@@ -1114,7 +1118,11 @@ mod tests {
         let found =
             scan_source(&zip_path, &staging, |_| Ok(Some("Example Signer".into()))).unwrap();
         assert_eq!(found.source_kind, SourceKind::ZipArchive);
-        assert_eq!(found.version, "1.7.8.5");
+        assert_eq!(found.version, "1.5.2.7");
+        assert_eq!(
+            verify_pair_files(&found.api_path, &found.driver_path).unwrap(),
+            (api_ver, found.api_sha256, found.driver_sha256)
+        );
         assert_eq!(found.api_display, "pkg/wfp/bin/release_c_api/x64/nfapi.dll");
         assert_eq!(
             found.driver_display,
@@ -1124,37 +1132,95 @@ mod tests {
     }
 
     #[test]
-    fn rejects_mismatched_versions_and_zip_traversal() {
+    fn scans_sdk_1_7_9_8_directory_and_rechecks_each_version() {
         let dir = tempdir().unwrap();
         let base = fs::canonicalize(dir.path()).unwrap();
-        let v1 = FileVersion {
+        let api_ver = FileVersion {
+            major: 1,
+            minor: 5,
+            build: 2,
+            revision: 9,
+        };
+        let drv_ver = FileVersion {
             major: 1,
             minor: 7,
-            build: 8,
-            revision: 5,
+            build: 3,
+            revision: 4,
         };
-        let v2 = FileVersion {
-            major: 1,
-            minor: 6,
-            build: 2,
-            revision: 0,
-        };
+        let api = base.join("nfapi.dll");
+        let drv = base.join("netfilter2.sys");
+        let scan = || scan_source(&base, &base.join("stage"), |_| Ok(None));
+        for (dll, driver, invalid) in [
+            (api_ver, drv_ver, None),
+            (
+                api_ver,
+                FileVersion {
+                    minor: 3,
+                    ..drv_ver
+                },
+                Some("driver"),
+            ),
+            (
+                FileVersion {
+                    major: 2,
+                    ..api_ver
+                },
+                drv_ver,
+                Some("nfapi.dll"),
+            ),
+        ] {
+            fs::write(
+                &api,
+                synthetic_pe(0x8664, REQUIRED_C_API_EXPORTS, Some(dll)),
+            )
+            .unwrap();
+            fs::write(&drv, synthetic_pe(0x8664, &[], Some(driver))).unwrap();
+            if let Some(name) = invalid {
+                assert!(scan().unwrap_err().0.contains(name));
+                assert!(verify_pair_files(&api, &drv).unwrap_err().0.contains(name));
+            } else {
+                let found = scan().unwrap();
+                assert_eq!(found.version, "1.5.2.9");
+                assert_eq!(
+                    verify_pair_files(&api, &drv).unwrap(),
+                    (api_ver, found.api_sha256, found.driver_sha256)
+                );
+            }
+        }
+    }
 
-        let flat = base.join("flat");
-        fs::create_dir(&flat).unwrap();
-        fs::write(
-            flat.join("nfapi.dll"),
-            synthetic_pe(0x8664, REQUIRED_C_API_EXPORTS, Some(v1)),
-        )
-        .unwrap();
-        fs::write(
-            flat.join("netfilter2.sys"),
-            synthetic_pe(0x8664, &[], Some(v2)),
-        )
-        .unwrap();
-        let err = scan_source(&flat, &base.join("s1"), |_| Ok(None)).unwrap_err();
-        assert!(err.0.contains("version mismatch"), "{err}");
+    #[test]
+    fn rejects_ambiguous_sdk_directories() {
+        let dir = tempdir().unwrap();
+        let base = fs::canonicalize(dir.path()).unwrap();
+        for revision in [7, 9] {
+            let root = base.join(revision.to_string());
+            fs::create_dir(&root).unwrap();
+            let version = FileVersion {
+                major: 1,
+                minor: 5,
+                build: 2,
+                revision,
+            };
+            fs::write(
+                root.join("nfapi.dll"),
+                synthetic_pe(0x8664, REQUIRED_C_API_EXPORTS, Some(version)),
+            )
+            .unwrap();
+            fs::write(
+                root.join("netfilter2.sys"),
+                synthetic_pe(0x8664, &[], Some(version)),
+            )
+            .unwrap();
+        }
+        let err = scan_source(&base, &base.join("stage"), |_| Ok(None)).unwrap_err();
+        assert!(err.0.contains("multiple equally preferred"), "{err}");
+    }
 
+    #[test]
+    fn rejects_zip_traversal() {
+        let dir = tempdir().unwrap();
+        let base = fs::canonicalize(dir.path()).unwrap();
         let evil_zip = base.join("evil.zip");
         fs::write(&evil_zip, build_zip(&[("../nfapi.dll", b"bad", false)])).unwrap();
         let err = scan_source(&evil_zip, &base.join("s2"), |_| Ok(None)).unwrap_err();

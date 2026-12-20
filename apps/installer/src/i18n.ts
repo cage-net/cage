@@ -11,6 +11,7 @@ export type MessageCode =
   | 'preparing_update'
   | 'macos_update_failed'
   | 'windows_failed'
+  | 'configuration_preflight_failed'
   | 'cancelled'
   | 'closing_current_keep_service'
   | 'closing_current'
@@ -332,6 +333,7 @@ const en: Copy = {
     prompt_elevation: () => 'Approve the system prompt to continue.',
     preparing_update: () => 'Preparing update…',
     macos_update_failed: () => 'Update could not be completed. Try again in Cage.',
+    configuration_preflight_failed: () => 'The new version could not validate your saved configuration. The current service was left unchanged. Check your settings and subscriptions before retrying.',
     windows_failed: (mode) => mode === 'uninstall'
       ? 'Uninstallation could not be completed. Run the installer again to recover or retry.'
       : mode === 'update'
@@ -516,6 +518,7 @@ const zhCN: Copy = {
     prompt_elevation: () => '请在系统提示中允许继续。',
     preparing_update: () => '正在准备更新…',
     macos_update_failed: () => '未能完成更新，请在 Cage 中重试。',
+    configuration_preflight_failed: () => '新版本未能通过现有配置检查，当前服务未受影响。请检查配置和订阅后重试。',
     windows_failed: (mode) => mode === 'uninstall'
       ? '未能完成卸载，请重新运行安装程序继续恢复或重试。'
       : mode === 'update'

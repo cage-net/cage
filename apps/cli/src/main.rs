@@ -231,6 +231,31 @@ fn default_data_dir(config_path: &std::path::Path) -> std::path::PathBuf {
 }
 
 #[cfg(any(feature = "serve", feature = "daemon", feature = "tun"))]
+fn validate_engine(effective: &ProxyConfig, backend: engine::BackendKind) -> Result<(), String> {
+    #[cfg_attr(not(any(target_os = "linux", windows)), allow(unused_variables))]
+    let engine = Engine::from_effective_config(effective)?;
+    effective.application_filter.validate_backend(backend)?;
+    #[cfg(target_os = "linux")]
+    if backend == engine::BackendKind::Linux {
+        let capture = effective
+            .capture
+            .as_ref()
+            .ok_or("Linux capture requires a `capture` section in the configuration")?;
+        if !capture.is_object() {
+            return Err("invalid capture scope: `capture.ebpf` must be a JSON object".into());
+        }
+        if engine.bypass_cidr().len() > 64 {
+            return Err("Linux native bypass supports at most 64 CIDR entries".into());
+        }
+    }
+    #[cfg(windows)]
+    if backend == engine::BackendKind::Netfilter {
+        engine.netfilter_process_rules()?;
+    }
+    Ok(())
+}
+
+#[cfg(any(feature = "serve", feature = "daemon", feature = "tun"))]
 fn validate_config(path: &std::path::Path, json: bool) -> Result<(), String> {
     geo::set_data_directory(default_data_dir(path).join("geo"));
     let check = || -> Result<serde_json::Value, String> {
@@ -240,26 +265,7 @@ fn validate_config(path: &std::path::Path, json: bool) -> Result<(), String> {
             .map_err(|error| format!("invalid configuration format: {error}"))?;
         let effective = config.effective()?;
         let backend = cli::resolve_backend_kind(effective.backend.as_deref())?;
-        #[cfg_attr(not(any(target_os = "linux", windows)), allow(unused_variables))]
-        let engine = Engine::from_effective_config(&effective)?;
-        effective.application_filter.validate_backend(backend)?;
-        #[cfg(target_os = "linux")]
-        if backend == engine::BackendKind::Linux {
-            let capture = effective
-                .capture
-                .as_ref()
-                .ok_or("Linux capture requires a `capture` section in the configuration")?;
-            if !capture.is_object() {
-                return Err("invalid capture scope: `capture.ebpf` must be a JSON object".into());
-            }
-            if engine.bypass_cidr().len() > 64 {
-                return Err("Linux native bypass supports at most 64 CIDR entries".into());
-            }
-        }
-        #[cfg(windows)]
-        if backend == engine::BackendKind::Netfilter {
-            engine.netfilter_process_rules()?;
-        }
+        validate_engine(&effective, backend)?;
         Ok(serde_json::json!({
             "valid": true,
             "path": path.display().to_string(),

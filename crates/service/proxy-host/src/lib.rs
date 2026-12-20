@@ -96,7 +96,7 @@ impl Host {
         fallback: BackendKind,
     ) -> Result<Self, String> {
         // Capture backend and scope are read only at startup.
-        let saved = runtime::load_state(&storage)?;
+        let saved = storage.load_with_providers()?;
         let configured = saved
             .config
             .as_ref()

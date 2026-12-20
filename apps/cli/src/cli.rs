@@ -560,6 +560,10 @@ pub enum ConnectionsAction {
 #[cfg(feature = "daemon")]
 #[derive(Args)]
 pub struct Daemon {
+    /// Check saved service state and cached providers without starting the daemon
+    #[arg(long, conflicts_with = "parent_stdio")]
+    #[cfg_attr(windows, arg(conflicts_with = "service"))]
+    pub preflight: bool,
     /// Configuration file path
     #[arg(short, long, value_name = "CONFIG.json")]
     pub config: Option<PathBuf>,

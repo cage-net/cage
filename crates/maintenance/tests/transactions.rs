@@ -21,6 +21,7 @@ impl TempDir {
 #[derive(Default)]
 struct Service {
     calls: Vec<&'static str>,
+    fail_preflight: bool,
     fail_verify: bool,
     fail_restore: bool,
     running: bool,
@@ -33,6 +34,9 @@ impl Backend for Service {
     }
     fn prepare(&mut self, _: &Deployment) -> Result<()> {
         self.calls.push("prepare");
+        if self.fail_preflight {
+            return Err(Error("configuration preflight failed".into()));
+        }
         Ok(())
     }
     fn snapshot(&mut self, _: &Deployment) -> Result<Value> {
@@ -90,6 +94,33 @@ fn package(root: &Path, version: &str, runtime: &[u8]) -> Manifest {
         runtime_version: version.into(),
         files,
     }
+}
+
+#[test]
+fn failed_preflight_leaves_live_service_and_installed_release_untouched() {
+    let temp = TempDir::new().unwrap();
+    let tx = Transaction::open(temp.path().join("app")).unwrap();
+    let mut service = Service {
+        running: true,
+        ..Default::default()
+    };
+    let old = package(&temp.path().join("old"), "1.0.0", b"runtime1");
+    tx.prepare(&old, &temp.path().join("old"), &mut service, |_| {})
+        .unwrap();
+    tx.apply(&mut service, |_| {}).unwrap();
+    let installed = tx.installed().unwrap().unwrap();
+    service.calls.clear();
+    service.fail_preflight = true;
+    let new = package(&temp.path().join("new"), "2.0.0", b"runtime2");
+    assert!(
+        tx.prepare(&new, &temp.path().join("new"), &mut service, |_| {})
+            .is_err()
+    );
+    assert!(tx.apply(&mut service, |_| {}).is_err());
+    tx.recover(&mut service, |_| {}).unwrap();
+    assert_eq!(service.calls, ["prepare"]);
+    assert!(service.running);
+    assert_eq!(tx.installed().unwrap().unwrap().release, installed.release);
 }
 
 #[test]

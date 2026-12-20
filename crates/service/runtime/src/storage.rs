@@ -24,6 +24,15 @@ pub struct Storage {
 }
 
 impl Storage {
+    /// Load cached provider resources before resolving references in the effective config.
+    pub fn load_with_providers(&self) -> Result<SavedState, String> {
+        let mut saved = load_state(self)?;
+        if let Some(config) = &mut saved.config {
+            crate::providers::hydrate(config, self.state.parent().unwrap_or(Path::new(".")))?;
+        }
+        Ok(saved)
+    }
+
     pub fn in_directory(directory: &Path) -> Self {
         Self {
             config: directory.join(CONFIG_FILE),

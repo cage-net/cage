@@ -7,7 +7,7 @@ mod tests;
 use crate::history;
 use crate::{
     PROTOCOL_VERSION, Response, RuntimeStatus, SavedState, Storage, VERSION, diagnostics,
-    dns_quality, dns_records, egress, events, group_health, link_check, load_state,
+    dns_quality, dns_records, egress, events, group_health, link_check,
     management_auth, measurement, providers, quality, rule_usage, save_state, stopped,
     traffic_rates, usage,
 };
@@ -210,10 +210,7 @@ impl Controller {
         if let Some(directory) = storage.state.parent() {
             geo::set_data_directory(directory.join("geo"));
         }
-        let mut saved = load_state(&storage)?;
-        if let Some(config) = &mut saved.config {
-            providers::hydrate(config, storage.state.parent().unwrap_or(Path::new(".")))?;
-        }
+        let mut saved = storage.load_with_providers()?;
         if let Some(config) = &mut saved.config {
             let before = serde_json::to_vec(config).map_err(|e| e.to_string())?;
             assign_quality_ids(config, None);

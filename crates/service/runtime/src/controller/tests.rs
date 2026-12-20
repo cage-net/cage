@@ -1,5 +1,5 @@
 use super::*;
-use crate::{Action, CONFIG_FILE, Request, STATE_FILE};
+use crate::{Action, CONFIG_FILE, Request, STATE_FILE, load_state};
 #[tokio::test]
 async fn prepared_dns_service_feeds_persistent_quality_without_recording_domains() {
     let directory =

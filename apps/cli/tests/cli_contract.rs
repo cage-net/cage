@@ -34,6 +34,62 @@ impl Drop for TempDir {
     }
 }
 
+#[cfg(feature = "daemon")]
+#[test]
+fn daemon_preflight_uses_cached_rules_without_starting_or_writing() {
+    let dir = TempDir::new("cage-preflight");
+    let state = dir.0.join("state.json");
+    let config = dir.0.join("config.json");
+    let cache = dir.0.join("providers/sample.json");
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let run = || {
+        cage()
+            .args(["daemon", "--preflight", "--config"])
+            .arg(&config)
+            .arg("--state")
+            .arg(&state)
+            .output()
+            .unwrap()
+    };
+    let record = r#"{"enabled":true,"revision":7}"#;
+    std::fs::write(&state, "invalid").unwrap();
+    assert!(!run().status.success(), "invalid saved state");
+    std::fs::write(&state, record).unwrap();
+    assert!(!run().status.success(), "enabled without a config");
+    let source = serde_json::json!({
+        "id":"sample", "name":"Sample", "format":"clash-domain",
+        "url":"https://example.invalid/rules"
+    });
+    let document = serde_json::json!({
+        "inbounds":[{"name":"local","type":"mixed","listen":listener.local_addr().unwrap()}],
+        "provider":{"sources":[source]},
+        "rules":["rule.set,sample/default,REJECT","MATCH,DIRECT"]
+    })
+    .to_string();
+    std::fs::write(&config, &document).unwrap();
+    assert!(!run().status.success(), "referenced cache is missing");
+    std::fs::create_dir(cache.parent().unwrap()).unwrap();
+    let snapshot = serde_json::json!({
+        "id":"sample","url":source["url"],"lastUpdatedAt":1,
+        "resources":{"ruleSets":[{"id":"default","name":"Example","rules":["DOMAIN,example.com"]}]}
+    })
+    .to_string();
+    std::fs::write(&cache, &snapshot).unwrap();
+    let output = run();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()["valid"],
+        true
+    );
+    assert_eq!(std::fs::read_to_string(&config).unwrap(), document);
+    assert_eq!(std::fs::read_to_string(&state).unwrap(), record);
+    assert_eq!(std::fs::read_to_string(&cache).unwrap(), snapshot);
+}
+
 #[cfg(feature = "serve")]
 #[test]
 fn invalid_usage_and_removed_flags_exit_with_code_2() {

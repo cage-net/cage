@@ -309,7 +309,8 @@ impl Backend for WindowsBackend {
             current_floor
         };
 
-        let version = self.cli(&deployment.next.join("cage.exe"), &["version", "--json"])?;
+        let runtime = deployment.next.join("cage.exe");
+        let version = self.cli(&runtime, &["version", "--json"])?;
         if version["version"] != self.manifest.runtime_version || version["protocolVersion"] != 1 {
             return Err(reject("runtime package version/protocol mismatch"));
         }
@@ -323,6 +324,31 @@ impl Backend for WindowsBackend {
                 ));
             }
             self.check_owned_service(&service)?;
+        }
+        // Run the verified candidate before Prepared permits desktop shutdown or SCM changes.
+        if deployment.backend_changed && deployment.previous.is_some() {
+            let config = self.state.join("config.json");
+            let state = self.state.join("state.json");
+            inspect_directory(&config)?;
+            inspect_directory(&state)?;
+            let result = self
+                .cli(
+                    &runtime,
+                    &[
+                        "daemon",
+                        "--preflight",
+                        "--config",
+                        config
+                            .to_str()
+                            .ok_or_else(|| reject("invalid config path"))?,
+                        "--state",
+                        state.to_str().ok_or_else(|| reject("invalid state path"))?,
+                    ],
+                )
+                .map_err(|error| reject(format!("configuration preflight failed: {error}")))?;
+            if result["valid"] != true {
+                return Err(reject("configuration preflight failed: invalid response"));
+            }
         }
         if self.has_bundled_driver()
             && self.owner()?.is_some_and(|o| o.driver_managed)

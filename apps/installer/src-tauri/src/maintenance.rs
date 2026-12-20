@@ -309,6 +309,11 @@ pub fn maintenance_start(
                     "macos_update_failed",
                     "Update could not be completed. Try again in Cage.",
                 )
+            } else if error.0.contains("configuration preflight failed:") {
+                Progress::error(
+                    "configuration_preflight_failed",
+                    "The new version could not validate your saved configuration. The current service was left unchanged.",
+                )
             } else {
                 Progress::error(
                     "windows_failed",

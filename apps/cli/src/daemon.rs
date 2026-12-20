@@ -56,6 +56,10 @@ impl From<cli::Daemon> for Options {
 }
 
 pub async fn daemon_command(args: cli::Daemon) -> Result<(), String> {
+    if args.preflight {
+        let storage = Options::from(args).storage;
+        return blocking(move || preflight(&storage)).await;
+    }
     #[cfg(windows)]
     let service = args.service;
     let options = Options::from(args);
@@ -64,6 +68,26 @@ pub async fn daemon_command(args: cli::Daemon) -> Result<(), String> {
         return blocking(move || crate::service::run(options)).await;
     }
     blocking(move || daemon(options, Arc::new(AtomicBool::new(false)), notify_ready)).await
+}
+
+// The current daemon still owns the listeners, driver and state files. Do not
+// create a Controller here: it can persist changes and start background jobs.
+fn preflight(storage: &Storage) -> Result<(), String> {
+    let directory = storage.state.parent().unwrap_or(Path::new("."));
+    geo::set_data_directory(directory.join("geo"));
+    let saved = storage.load_with_providers()?;
+    if let Some(config) = saved.config {
+        let effective = config.effective()?;
+        let backend = cli::resolve_backend_kind(effective.backend.as_deref())?;
+        // Disabled services resolve capture settings but do not start an engine.
+        if saved.enabled {
+            validate_engine(&effective, backend)?;
+        }
+    } else if saved.enabled {
+        return Err("No proxy configuration is saved yet.".into());
+    }
+    println!(r#"{{"valid":true}}"#);
+    Ok(())
 }
 
 pub async fn ctl_command(args: cli::Ctl) -> Result<(), String> {

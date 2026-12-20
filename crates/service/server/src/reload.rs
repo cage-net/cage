@@ -33,6 +33,14 @@ struct Active {
     stop: oneshot::Sender<oneshot::Sender<()>>,
 }
 
+fn clone_for_accept(socket: &Socket) -> io::Result<Socket> {
+    // Windows can return a blocking socket from try_clone even when the
+    // original is nonblocking. Tokio polls accept again before yielding.
+    let listener = socket.try_clone()?;
+    listener.set_nonblocking(true)?;
+    Ok(listener)
+}
+
 struct Plan {
     keep: HashSet<SocketAddr>,
     start: Vec<(InboundConfig, Socket, Listener)>,
@@ -73,9 +81,7 @@ impl Service {
                         config.name
                     )
                 })?;
-                socket.set_nonblocking(true).map_err(|e| e.to_string())?;
-                let tcp = socket
-                    .try_clone()
+                let tcp = clone_for_accept(&socket)
                     .and_then(TcpListener::from_std)
                     .map_err(|e| e.to_string())?;
                 let listener = if config.kind == InboundKind::Mixed {
@@ -256,4 +262,26 @@ impl Service {
         self.active.clear();
         self.tasks.shutdown().await;
     }
+}
+
+#[cfg(test)]
+#[test]
+fn cloned_listener_does_not_wait_for_another_connection() {
+    let socket = Socket::bind("127.0.0.1:0").unwrap();
+    let listener = clone_for_accept(&socket).unwrap();
+    let address = listener.local_addr().unwrap();
+    let (send, recv) = mpsc::channel();
+    // Unblock a regressed listener so the test fails instead of hanging.
+    let guard = std::thread::spawn(move || {
+        if recv
+            .recv_timeout(std::time::Duration::from_secs(2))
+            .is_err()
+        {
+            let _ = std::net::TcpStream::connect(address);
+        }
+    });
+    let result = listener.accept();
+    let _ = send.send(());
+    guard.join().unwrap();
+    assert_eq!(result.unwrap_err().kind(), io::ErrorKind::WouldBlock);
 }

@@ -1,6 +1,7 @@
 import type { ProxyNode, Settings } from '@/types'
 import i18n from './i18n'
 import { RESERVED_NAMES } from './proxies'
+import { randomUuid } from './uuid'
 
 export const MAX_QR_BYTES = 2000
 
@@ -82,7 +83,7 @@ export function prepareImportedProxies(
       if (uniqueName !== item.proxy.name) renamedCount++
       proxies.push({
         ...item.proxy,
-        id: crypto.randomUUID(),
+        id: randomUuid(),
         name: uniqueName,
       })
     } else if (item.error) {

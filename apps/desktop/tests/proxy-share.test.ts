@@ -50,6 +50,23 @@ test('prepareImportedProxies assigns fresh IDs, collects invalid lines, and dedu
   expect(result.errors.map(({ line }) => line)).toEqual([2])
 })
 
+test('URI preview assigns distinct UUIDs on HTTP pages without randomUUID', () => {
+  const original = Object.getOwnPropertyDescriptor(crypto, 'randomUUID')
+  Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: undefined })
+  try {
+    const items = [1, 2].map(line => ({ line, raw: 'socks5://...', proxy: sample('Demo') }))
+    const { proxies } = prepareImportedProxies(items, [])
+    expect(proxies.map(p => p.name)).toEqual(['Demo', 'Demo 2'])
+    expect(proxies[0].id).not.toBe(proxies[1].id)
+    for (const proxy of proxies) {
+      expect(proxy.id).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/)
+    }
+  } finally {
+    if (original) Object.defineProperty(crypto, 'randomUUID', original)
+    else Reflect.deleteProperty(crypto, 'randomUUID')
+  }
+})
+
 test('isQrTooLong checks the QR code limit by UTF-8 byte length', () => {
   expect(isQrTooLong('vless://a')).toBe(false)
   expect(isQrTooLong('a'.repeat(MAX_QR_BYTES))).toBe(false)

@@ -15,6 +15,7 @@ import type { QualitySnapshot } from '@/lib/quality'
 import { buildProxyStatusBars } from '@/lib/proxy-status-bars'
 import { usePageVisible } from '@/hooks/use-page-visible'
 import { collectOutboundNames } from '@/lib/proxy-share'
+import { randomUuid } from '@/lib/uuid'
 import { fillProxyCountries, latencyProxies } from '@/lib/latency'
 import { SESSION_START, currentRecord, loadMeasurements, measuredAgo, outboundFingerprint, saveMeasurements } from '@/lib/measurements'
 import { mockLinkCheckSnapshot, mockMeasurements } from '@/lib/mock/mock-connections'
@@ -236,7 +237,7 @@ export function ProxiesView({ status, settings, busy, onUpdate, onNavigateTab }:
       return
     }
     const previous = editing.index === null ? null : proxies[editing.index]
-    proxy.id = previous ? previous.id : crypto.randomUUID()
+    proxy.id = previous ? previous.id : randomUuid()
     if (RESERVED_NAMES.includes(proxy.name.toUpperCase())) {
       setError(t('view.reservedNameError', { name: proxy.name }))
       return

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { randomUuid } from '@/lib/uuid'
 import {
   Compass,
   ExternalLink,
@@ -96,14 +97,14 @@ function suggestUniqueId(existing: Provider[], preferred?: string): string {
     .replace(/[^a-z0-9_-]+/g, '-')
     .replace(/^[^a-z]+/, '')
     .slice(0, 28)
-  const base = raw && !reserved.has(raw) ? raw : `p${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`
+  const base = raw && !reserved.has(raw) ? raw : `p${randomUuid().replaceAll('-', '').slice(0, 12)}`
   const taken = new Set(existing.map((p) => p.id.toLowerCase()))
   if (!taken.has(base)) return base
   for (let i = 2; i < 100; i++) {
     const candidate = `${base.slice(0, 28)}-${i}`
     if (!taken.has(candidate)) return candidate
   }
-  return `p${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`
+  return `p${randomUuid().replaceAll('-', '').slice(0, 12)}`
 }
 
 function AccountSummary({ snapshot }: { snapshot?: ProviderSnapshot }) {
@@ -339,7 +340,7 @@ export function ProvidersSection({
 
   const authorizeDiscovery = async () => {
     if (!discovered || discovering) return
-    const attempt = crypto.randomUUID()
+    const attempt = randomUuid()
     loginAttempt.current = attempt
     setDiscovering(true)
     setDiscoverError(null)

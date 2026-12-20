@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { backend } from '@/lib/backend'
+import { randomUuid } from '@/lib/uuid'
 import { addDiscoveredProvider, cancelProviderLogin, signInToProvider, supportsProviderLogin } from '@/lib/provider-login'
 import type { DiscoveryDocument } from '@/types'
 
@@ -91,7 +92,7 @@ export function ProviderConnectPanel({
   const startBrowserSignIn = async () => {
     if (!discovery || working) return
     if (loginAttempt.current) void cancelProviderLogin(loginAttempt.current).catch(() => {})
-    const attempt = crypto.randomUUID()
+    const attempt = randomUuid()
     loginAttempt.current = attempt
     setError('')
     setStage('authorizing')

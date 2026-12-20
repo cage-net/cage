@@ -1438,6 +1438,7 @@ impl Client {
             ));
         }
         let carrier = self.effective_carrier(exit);
+        tracing::debug!(configured = ?self.0.config.carrier, selected = ?carrier, "Cable stream carrier");
         match carrier {
             crate::Carrier::H3 => match self
                 .open_h3(target, flow_mode, exit, initial_data.clone())
@@ -2182,12 +2183,17 @@ impl Client {
                         &state_r,
                         &gate_r,
                     )?;
-                    if response
+                    let advertised_h3 = response
                         .headers()
                         .get(http::header::ALT_SVC)
                         .and_then(|v| v.to_str().ok())
-                        .is_some_and(|v| v.contains("h3="))
-                    {
+                        .is_some_and(|v| v.contains("h3="));
+                    tracing::debug!(
+                        alt_svc_present = response.headers().contains_key(http::header::ALT_SVC),
+                        advertised_h3,
+                        "Cable authenticated H2 response"
+                    );
+                    if advertised_h3 {
                         // Record that this access network supports H3, without ever cancelling an existing cooldown (§4.4).
                         core.h3_routes
                             .lock()

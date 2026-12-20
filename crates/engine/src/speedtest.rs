@@ -21,7 +21,6 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tokio::{sync::watch, task::JoinHandle, time::Instant};
-use tokio_rustls::{TlsConnector, rustls::pki_types::ServerName};
 
 const HOST: &str = "speed.cloudflare.com";
 const LATENCY_COUNT: usize = 10;
@@ -99,7 +98,7 @@ pub struct Snapshot {
     pub upload_samples: Vec<BandwidthSample>,
     pub download_startup_mbps: Option<f64>,
     pub upload_startup_mbps: Option<f64>,
-    /// Byte count, duration, and rate for the second half of the sustained transfer.
+    /// Download uses the steady window. Upload includes complete POST round trips.
     pub download_sustained: Option<BandwidthSample>,
     pub upload_sustained: Option<BandwidthSample>,
     /// Fixed-interval throughput time series across the entire sustained transfer.
@@ -333,22 +332,12 @@ impl HttpConnection {
         self.invalid = true;
     }
     async fn connect(outbound: &dyn Outbound, exit: Exit) -> Result<Self, String> {
-        let stream = outbound
-            .connect_tcp(
-                &Target {
-                    host: HOST.into(),
-                    port: 443,
-                },
-                exit,
-            )
-            .await
-            .map_err(|_| "Connection failed")?;
-        let config = tls::client_config(&[b"http/1.1".to_vec()], false, false)?;
-        let stream = TlsConnector::from(Arc::new(config))
-            .connect(ServerName::try_from(HOST).unwrap(), stream)
-            .await
-            .map_err(|_| "TLS handshake failed")?;
-        Self::from_stream(Box::new(stream)).await
+        let target = Target {
+            host: HOST.into(),
+            port: 443,
+        };
+        let stream = crate::latency::probe_tls(outbound, &target, exit, HOST).await?;
+        Self::from_stream(stream).await
     }
     async fn from_stream(stream: BoxStream) -> Result<Self, String> {
         let (sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
@@ -571,17 +560,16 @@ async fn run_connected(
     Ok(())
 }
 
-/// Compute sustained rate over the second half of the transfer to exclude TTFB, ramp-up, and send-buffer effects; falls back to full transfer when very short.
+/// Use the entire second half, including stalls straddling the midpoint.
+/// The most recent completed read is the byte count at the boundary.
 /// `points` contains `(elapsed_ms, cumulative_bytes)` since start, starting with the origin.
 fn steady(points: &[(f64, u64)]) -> Option<BandwidthSample> {
     let &(end, total) = points.last()?;
-    let &(start, base) = if end < SERIES_INTERVAL_MS {
-        &points[0]
+    let (start, base) = if end < SERIES_INTERVAL_MS {
+        points[0]
     } else {
-        points
-            .iter()
-            .find(|(elapsed, _)| *elapsed >= end / 2.0 && *elapsed < end)
-            .unwrap_or(&points[0])
+        let index = points.partition_point(|(elapsed, _)| *elapsed <= end / 2.0);
+        (end / 2.0, points[index.saturating_sub(1)].1)
     };
     let duration_ms = end - start;
     (duration_ms > 0.0 && total > base).then(|| BandwidthSample {
@@ -630,6 +618,91 @@ fn publish_series(state: &Mutex<Snapshot>, upload: bool, points: &[(f64, u64)]) 
 }
 
 /// Run a single-connection sustained transfer until the time or byte limit; close the connection if incomplete so leftover data does not occupy the link.
+/// HTTP body polling measures local queue capacity. Only a complete successful
+/// response advances the upload series. Interpolate within each POST because
+/// the endpoint does not expose incremental acknowledgements.
+async fn confirmed_upload(
+    connection: &mut HttpConnection,
+    sustain: Sustain,
+    state: &Mutex<Snapshot>,
+) -> Result<BandwidthSample, String> {
+    let (base, mut rate) = {
+        let snapshot = state.lock().unwrap();
+        (
+            snapshot.uploaded_bytes,
+            snapshot.upload_startup_mbps.unwrap_or(4.0),
+        )
+    };
+    let started = Instant::now();
+    let deadline = started + sustain.duration;
+    let mut points = vec![(0.0, 0)];
+    let mut confirmed = 0;
+    while confirmed < sustain.upload {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if confirmed > 0 && remaining < Duration::from_secs(1) {
+            break;
+        }
+        // Aim for two seconds per request, leaving room for variation near the deadline.
+        let seconds = (remaining.as_secs_f64() * 0.65).min(2.0);
+        let bytes = ((rate * 125_000.0 * seconds) as u64)
+            .clamp(UPLOAD_CHUNK as u64, 16 * MIB as u64)
+            .min(sustain.upload - confirmed);
+        let sent = Arc::new(AtomicU64::new(0));
+        let start = Instant::now();
+        let transfer = async {
+            let response = connection
+                .send(
+                    "POST",
+                    "/__up?cage=200",
+                    Payload::stream(bytes, sent.clone()),
+                )
+                .await?;
+            drain(response, 64 * 1024, None).await?;
+            if sent.load(Ordering::Relaxed) != bytes {
+                return Err("Early upload response".to_owned());
+            }
+            Ok(())
+        };
+        let mut transfer = std::pin::pin!(tokio::time::timeout_at(deadline, transfer));
+        let mut ticks = tokio::time::interval(Duration::from_millis(100));
+        let result = loop {
+            tokio::select! {
+                result = &mut transfer => break result,
+                _ = ticks.tick() => {
+                    // Traffic estimate only. Never use queued bytes for throughput.
+                    state.lock().unwrap().uploaded_bytes = base + confirmed + sent.load(Ordering::Relaxed);
+                }
+            }
+        };
+        state.lock().unwrap().uploaded_bytes = base + confirmed + sent.load(Ordering::Relaxed);
+        match result {
+            Ok(result) => result?,
+            Err(_) => {
+                return Err("Upload response timed out".to_owned());
+            }
+        }
+        confirmed += bytes;
+        tracing::debug!(
+            bytes,
+            confirmed,
+            elapsed_ms = started.elapsed().as_millis() as u64,
+            "confirmed speedtest upload"
+        );
+        rate = bytes as f64 * 8.0 / start.elapsed().as_secs_f64().max(0.001) / 1e6;
+        points.push((started.elapsed().as_secs_f64() * 1000.0, confirmed));
+        publish_series(state, true, &points);
+    }
+    let duration_ms = points.last().unwrap().0;
+    if confirmed == 0 || duration_ms <= 0.0 {
+        return Err("No confirmed upload".into());
+    }
+    Ok(BandwidthSample {
+        bytes: confirmed,
+        duration_ms,
+        mbps: confirmed as f64 * 8.0 / duration_ms / 1000.0,
+    })
+}
+
 async fn sustained(
     connection: &mut HttpConnection,
     outbound: &dyn Outbound,
@@ -646,38 +719,11 @@ async fn sustained(
     let mut next_series = SERIES_INTERVAL_MS;
     let complete;
     if upload {
-        let sent = Arc::new(AtomicU64::new(0));
-        let base = state.lock().unwrap().uploaded_bytes;
-        let mut response = std::pin::pin!(connection.send(
-            "POST",
-            "/__up?cage=200",
-            Payload::stream(sustain.upload, sent.clone()),
-        ));
-        let started = Instant::now();
-        let mut ticks = tokio::time::interval(Duration::from_millis(50));
-        complete = loop {
-            tokio::select! {
-                result = &mut response => {
-                    drain(result?, 64 * 1024, None).await?;
-                    break true;
-                }
-                _ = ticks.tick() => {
-                    if started.elapsed() >= sustain.duration {
-                        break false;
-                    }
-                    let bytes = sent.load(Ordering::Relaxed);
-                    points.push((started.elapsed().as_secs_f64() * 1000.0, bytes));
-                    state.lock().unwrap().uploaded_bytes = base + bytes;
-                    if points.last().unwrap().0 >= next_series {
-                        publish_series(state, true, &points);
-                        next_series += SERIES_INTERVAL_MS;
-                    }
-                }
-            }
-        };
-        let bytes = sent.load(Ordering::Relaxed);
-        points.push((started.elapsed().as_secs_f64() * 1000.0, bytes));
-        state.lock().unwrap().uploaded_bytes = base + bytes;
+        let result = confirmed_upload(connection, sustain, state).await;
+        if result.is_err() {
+            connection.close();
+        }
+        return result.map(Some);
     } else {
         let mut response = connection
             .request(false, sustain.download as usize, 201)
@@ -714,7 +760,9 @@ async fn sustained(
     if !complete {
         connection.close();
     }
-    Ok(steady(&points))
+    steady(&points)
+        .map(Some)
+        .ok_or_else(|| "No download progress in the measurement window".into())
 }
 
 #[cfg(test)]
@@ -913,6 +961,16 @@ mod tests {
         let short = steady(&[(0.0, 0), (5.0, 1_000_000), (8.0, 1_000_000)]).unwrap();
         assert_eq!(short.bytes, 1_000_000);
         assert_eq!(short.duration_ms, 8.0);
+        let stalled = steady(&[
+            (0.0, 0),
+            (3000.0, 1_000_000),
+            (7900.0, 2_000_000),
+            (8000.0, 2_100_000),
+        ])
+        .unwrap();
+        assert_eq!(stalled.duration_ms, 4000.0);
+        assert_eq!(stalled.bytes, 1_100_000);
+        assert!(steady(&[(0.0, 0), (3000.0, 1234), (8000.0, 1234)]).is_none());
     }
 
     #[test]
@@ -936,7 +994,43 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn sustained_upload_stops_at_time_limit_and_closes_the_connection() {
+    async fn upload_rate_includes_the_wait_for_the_complete_response() {
+        let (client, server) = tokio::io::duplex(64 * 1024);
+        let mut connection = HttpConnection::from_stream(Box::new(client)).await.unwrap();
+        let state = Mutex::new(Snapshot::default());
+        let peer = async {
+            let mut reader = BufReader::new(server);
+            let mut line = String::new();
+            while reader.read_line(&mut line).await.unwrap() > 0 {
+                if line == "\r\n" {
+                    break;
+                }
+                line.clear();
+            }
+            reader.read_exact(&mut vec![0; UPLOAD_CHUNK]).await.unwrap();
+            reader
+                .get_mut()
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n")
+                .await
+                .unwrap();
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            assert!(state.lock().unwrap().upload_series.is_empty());
+            reader.get_mut().write_all(b"{}").await.unwrap();
+        };
+        let settings = Sustain {
+            duration: Duration::from_secs(2),
+            download: 0,
+            upload: UPLOAD_CHUNK as u64,
+        };
+        let (result, ()) = tokio::join!(confirmed_upload(&mut connection, settings, &state), peer);
+        let sample = result.unwrap();
+        assert_eq!(sample.bytes, UPLOAD_CHUNK as u64);
+        assert!(sample.duration_ms >= 1000.0);
+        assert!(sample.mbps <= 0.525);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn unacknowledged_upload_times_out_without_a_bandwidth_sample() {
         let (client, mut server) = tokio::io::duplex(64 * 1024);
         let reader = tokio::spawn(async move {
             let mut buffer = vec![0; 64 * 1024];
@@ -964,19 +1058,16 @@ mod tests {
             sustain,
             &state,
         )
-        .await
-        .unwrap()
-        .unwrap();
+        .await;
+        assert_eq!(sample.unwrap_err(), "Upload response timed out");
         assert!(connection.invalid);
         let total = tokio::time::timeout(Duration::from_secs(1), reader)
             .await
             .unwrap()
             .unwrap() as u64;
-        assert!(sample.bytes > 0 && sample.mbps > 0.0);
         let uploaded = state.lock().unwrap().uploaded_bytes;
-        assert!(total <= uploaded && uploaded < 4 * MIB as u64);
-        // 2-second limit split into 250 ms intervals.
-        assert_eq!(state.lock().unwrap().upload_series.len(), 8);
+        assert!(total <= uploaded + 4096 && uploaded < 4 * MIB as u64);
+        assert!(state.lock().unwrap().upload_series.is_empty());
     }
 
     #[tokio::test]
@@ -1041,7 +1132,10 @@ mod tests {
             .await
             .unwrap()
             .unwrap();
-            eprintln!("sustained {}: {sample:?}", if upload { "upload" } else { "download" });
+            eprintln!(
+                "sustained {}: {sample:?}",
+                if upload { "upload" } else { "download" }
+            );
         }
     }
 }

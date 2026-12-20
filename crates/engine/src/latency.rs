@@ -24,6 +24,49 @@ pub struct LatencyResult {
     pub error: Option<String>,
 }
 
+/// Overlap the target ClientHello with relay OPEN. Neither the HTTP request
+/// nor a success notification may escape before both handshakes succeed.
+pub(crate) async fn probe_tls(
+    outbound: &dyn Outbound,
+    target: &Target,
+    exit: Exit,
+    host: &'static str,
+) -> Result<BoxStream, String> {
+    let config = tls::client_config(&[b"http/1.1".to_vec()], false, false)?;
+    let connected = outbound::confirmation::scope(
+        outbound::confirmation::Policy::PipelinedPending,
+        outbound.connect_tcp_with_info(target, exit),
+    )
+    .await
+    .map_err(|_| "Connection failed".to_owned())?;
+    let confirmation = connected.info.take_remote_confirm();
+    let handshake = TlsConnector::from(Arc::new(config))
+        .connect(ServerName::try_from(host).unwrap(), connected.io);
+    let stream = confirm_handshake(confirmation, handshake).await?;
+    connected.info.mark_flow_complete();
+    Ok(Box::new(stream))
+}
+
+async fn confirm_handshake<T>(
+    confirmation: Option<outbound::RemoteConfirm>,
+    handshake: impl std::future::Future<Output = std::io::Result<T>>,
+) -> Result<T, String> {
+    let confirm = async {
+        if let Some(rx) = confirmation {
+            rx.await
+                .map_err(|_| "Connection confirmation lost".to_owned())?
+                .map_err(|_| "Connection failed".to_owned())?;
+        }
+        Ok::<_, String>(())
+    };
+    let tls = async {
+        handshake
+            .await
+            .map_err(|_| "TLS handshake failed".to_owned())
+    };
+    tokio::try_join!(confirm, tls).map(|(_, stream)| stream)
+}
+
 async fn probe(
     outbound: Arc<dyn Outbound>,
     target: Target,
@@ -31,16 +74,8 @@ async fn probe(
 ) -> Result<(u64, Option<String>), String> {
     let started = Instant::now();
     tokio::time::timeout(TIMEOUT, async {
-        let stream = outbound
-            .connect_tcp(&target, exit)
-            .await
-            .map_err(|_| "Connection failed")?;
-        let config = tls::client_config(&[b"http/1.1".to_vec()], false, false)?;
-        let stream = TlsConnector::from(Arc::new(config))
-            .connect(ServerName::try_from(HOST).unwrap(), stream)
-            .await
-            .map_err(|_| "TLS handshake failed")?;
-        request(Box::new(stream), started).await
+        let stream = probe_tls(outbound.as_ref(), &target, exit, HOST).await?;
+        request(stream, started).await
     })
     .await
     .map_err(|_| "Probe timed out".to_owned())?
@@ -175,6 +210,34 @@ mod tests {
     use super::*;
     use outbound::Connecting;
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+    #[tokio::test]
+    async fn relay_confirmation_and_tls_must_both_succeed() {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let result = confirm_handshake(Some(rx), async move {
+            tx.send(Ok(())).unwrap();
+            Ok(42)
+        });
+        assert_eq!(
+            tokio::time::timeout(Duration::from_secs(1), result)
+                .await
+                .unwrap()
+                .unwrap(),
+            42
+        );
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        tx.send(Err(std::io::ErrorKind::PermissionDenied.into()))
+            .unwrap();
+        assert!(confirm_handshake(Some(rx), async { Ok(()) }).await.is_err());
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        drop(tx);
+        assert!(confirm_handshake(Some(rx), async { Ok(()) }).await.is_err());
+        assert!(
+            confirm_handshake::<()>(None, async { Err(std::io::ErrorKind::InvalidData.into()) })
+                .await
+                .is_err()
+        );
+    }
     struct Reply(&'static [u8], Duration);
     impl Outbound for Reply {
         fn connect_tcp<'a>(&'a self, target: &'a Target, _exit: Exit) -> Connecting<'a> {
@@ -386,12 +449,16 @@ mod tests {
         let active = Arc::new(AtomicUsize::new(0));
         let maximum = Arc::new(AtomicUsize::new(0));
         let seen_maximum = maximum.clone();
+        // A closed loopback port may take seconds to fail on Windows. Hold
+        // successful replies until the failure callback has actually run.
+        let (release, released) = tokio::sync::watch::channel(false);
         let server = tokio::spawn(async move {
             let mut replies = JoinSet::new();
             for _ in 0..7 {
                 let (mut stream, _) = listener.accept().await.unwrap();
                 let active = active.clone();
                 let maximum = maximum.clone();
+                let mut released = released.clone();
                 replies.spawn(async move {
                     let count = active.fetch_add(1, Ordering::SeqCst) + 1;
                     maximum.fetch_max(count, Ordering::SeqCst);
@@ -421,6 +488,13 @@ mod tests {
                             break;
                         }
                     }
+                    tokio::time::timeout(
+                        Duration::from_secs(10),
+                        released.wait_for(|ready| *ready),
+                    )
+                    .await
+                    .unwrap()
+                    .unwrap();
                     tokio::time::sleep(Duration::from_millis(25)).await;
                     stream
                         .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 22\r\n\r\nip=203.0.113.1\nloc=JP\n")
@@ -456,7 +530,12 @@ mod tests {
                     .map_err(|_| "Connection failed".to_owned())?;
                 request(stream, started).await
             },
-            |result| reported.push(result.name.clone()),
+            |result| {
+                reported.push(result.name.clone());
+                if result.error.is_some() {
+                    release.send_replace(true);
+                }
+            },
         )
         .await
         .unwrap();

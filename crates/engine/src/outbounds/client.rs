@@ -436,6 +436,7 @@ pub(crate) fn build_proxy_outbound(
             Arc::new(client)
         }
         ProxyKind::AnyTls {
+            multiplex,
             server,
             port,
             password,
@@ -463,6 +464,12 @@ pub(crate) fn build_proxy_outbound(
             };
             Arc::new(
                 anytls::AnyTls::with_node_resolver(config, dialer, node_resolver)
+                    .and_then(|client| match multiplex {
+                        Some(options) if options.enabled => client.with_max_streams(
+                            options.max_streams.map_or(4, |value| value.get() as usize),
+                        ),
+                        _ => Ok(client),
+                    })
                     .map_err(|error| format!("Proxy '{}': {error}", proxy.name))?,
             )
         }

@@ -155,6 +155,8 @@
       "dialer": "前置代理",
       "endpointOption": "{{name}}（端点）",
       "cableAccess": "接入方式",
+      "anyTlsStreams": "每条连接的并发流数",
+      "anyTlsSequential": "关闭（顺序复用）",
       "cableCarrier": "承载方式",
       "targetFamily": "可访问的目标地址",
       "server": "服务器地址",

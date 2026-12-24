@@ -260,6 +260,7 @@ export type VlessProxy = ProxyBase & {
 
 export type AnyTlsProxy = ProxyBase & {
   type: 'anytls'
+  multiplex?: { enabled?: boolean; maxStreams?: number }
   server: string
   port: number
   password: string

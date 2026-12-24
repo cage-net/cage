@@ -572,6 +572,7 @@ fn convert_proxy(raw: &RawMihomoProxy) -> Result<ProxyNode, String> {
                 .ok_or_else(|| "AnyTLS is missing password".to_owned())?
                 .to_owned();
             ProxyKind::AnyTls {
+                multiplex: None,
                 server,
                 port,
                 password,

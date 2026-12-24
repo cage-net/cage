@@ -359,6 +359,7 @@ pub fn share_proxy_uri(proxy: &ProxyNode) -> ShareUri {
                 })
         }
         ProxyKind::AnyTls {
+            multiplex: _,
             server,
             port,
             password,
@@ -970,6 +971,7 @@ mod tests {
             default_node(
                 "AnyTLS".into(),
                 ProxyKind::AnyTls {
+                    multiplex: None,
                     server: "::1".into(),
                     port: 443,
                     password: "p@ss:#".into(),

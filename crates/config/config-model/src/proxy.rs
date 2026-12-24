@@ -534,6 +534,8 @@ pub enum ProxyKind {
         grpc_service_name: Option<String>,
     },
     AnyTls {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        multiplex: Option<crate::v1::AnyTlsMultiplex>,
         server: String,
         port: u16,
         password: String,

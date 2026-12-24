@@ -405,3 +405,22 @@ fn document_and_named_sections_require_objects_not_positional_arrays() {
     }
     assert!(serde_json::from_str::<v1::Config>(r#"{"rules":[],"rules":[]}"#).is_err());
 }
+
+#[test]
+fn anytls_multiplex_is_opt_in_and_bounded() {
+    let base =
+        json!({"name":"example","type":"anytls","server":"host","port":443,"password":"test"});
+    accepts(json!({"proxies":[base]}));
+    let mut node = base;
+    for limit in [1, 2, 4, 8, 16, 0, 17] {
+        node["multiplex"] = json!({"enabled":true,"maxStreams":limit});
+        let document = json!({"proxies":[node]});
+        if (1..=16).contains(&limit) {
+            accepts(document);
+        } else {
+            rejects(document);
+        }
+    }
+    let options: v1::AnyTlsMultiplex = serde_json::from_value(json!({"maxStreams":8})).unwrap();
+    assert!(!options.enabled);
+}

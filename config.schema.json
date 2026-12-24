@@ -340,6 +340,25 @@
       },
       "additionalProperties": false
     },
+    "AnyTlsMultiplex": {
+      "description": "Local AnyTLS scheduling policy. Only TCP streams share a session.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Defaults to false. Disabled sessions retain sequential reuse.",
+          "default": false,
+          "type": "boolean"
+        },
+        "maxStreams": {
+          "description": "Defaults to four when enabled. One selects the sequential implementation.",
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 16.0,
+          "minimum": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
     "BalanceStrategy": {
       "type": "string",
       "enum": [
@@ -4617,6 +4636,9 @@
             },
             "id": {
               "type": "string"
+            },
+            "multiplex": {
+              "$ref": "#/definitions/AnyTlsMultiplex"
             },
             "multiplier": {
               "$ref": "#/definitions/Multiplier"

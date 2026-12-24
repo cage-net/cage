@@ -39,6 +39,7 @@ pub struct AnyTls {
     password: [u8; 32],
     padding: Padding,
     pool: Arc<Pool>,
+    multiplex: Option<session::mux::Pool>,
 }
 
 #[derive(Default)]
@@ -173,7 +174,18 @@ impl AnyTls {
             password: Sha256::digest(config.password.as_bytes()).into(),
             padding: Arc::default(),
             pool: Arc::default(),
+            multiplex: None,
         })
+    }
+
+    /// Opt in to bounded concurrent TCP streams. UDP keeps its own sessions.
+    pub fn with_max_streams(mut self, limit: usize) -> Result<Self, String> {
+        self.multiplex = match limit {
+            1 => None,
+            2..=16 => Some(session::mux::Pool::new(limit)),
+            _ => return Err("AnyTLS maxStreams must be between 1 and 16".into()),
+        };
+        Ok(self)
     }
 
     async fn open(
@@ -241,6 +253,9 @@ impl Outbound for AnyTls {
             }
             let address = socks5::encode_address(&target.host, target.port)
                 .map_err(|_| Error::InvalidTarget)?;
+            if let Some(pool) = &self.multiplex {
+                return pool.open(self, &address, exit).await;
+            }
             self.open(&address, &[], exit).await
         })
     }

@@ -4,6 +4,22 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
+/// Local AnyTLS scheduling policy. Only TCP streams share a session.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AnyTlsMultiplex {
+    /// Defaults to false. Disabled sessions retain sequential reuse.
+    #[serde(default)]
+    pub enabled: bool,
+    /// Defaults to four when enabled. One selects the sequential implementation.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "optional"
+    )]
+    pub max_streams: Option<Bounded<1, 16>>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Congestion {
@@ -711,6 +727,8 @@ proxy_nodes! {
     },
     #[serde(rename = "anytls")]
     Anytls {
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "optional")]
+        multiplex: Option<AnyTlsMultiplex>,
         server: String,
         port: u16,
         password: String,

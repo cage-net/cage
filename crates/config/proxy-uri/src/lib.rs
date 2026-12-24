@@ -556,6 +556,7 @@ fn parse_tls_password_uri(parsed: &ParsedUri<'_>) -> Result<ProxyNode, String> {
         return Ok(default_proxy_node(
             name,
             ProxyKind::AnyTls {
+                multiplex: None,
                 server: host.to_owned(),
                 port,
                 password,

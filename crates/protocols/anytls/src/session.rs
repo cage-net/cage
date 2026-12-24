@@ -1,3 +1,4 @@
+pub(super) mod mux;
 use crate::padding::Scheme;
 use bytes::{Buf, Bytes, BytesMut};
 use outbound::BoxStream;
@@ -170,6 +171,13 @@ async fn handle_control(
     padding: &Padding,
     version: &mut u8,
 ) -> io::Result<()> {
+    if frame.command == HEART_REQUEST {
+        return writer.lock().await.control(HEART_RESPONSE, frame.id).await;
+    }
+    update_control(frame, padding, version)
+}
+
+fn update_control(frame: Frame, padding: &Padding, version: &mut u8) -> io::Result<()> {
     match frame.command {
         PADDING => {
             if let Some(scheme) = Scheme::parse(&frame.data) {
@@ -182,13 +190,6 @@ async fn handle_control(
                     *version = value.parse().unwrap_or(1);
                 }
             }
-        }
-        HEART_REQUEST => {
-            writer
-                .lock()
-                .await
-                .control(HEART_RESPONSE, frame.id)
-                .await?
         }
         ALERT => {
             return Err(io::Error::other(format!(

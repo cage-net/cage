@@ -210,6 +210,7 @@ export type ProxyDraft = {
   udpRelayMode: UdpRelayMode
   zeroRtt: boolean
   cableAccess: CageCableAccess
+  anyTlsMultiplex?: { enabled?: boolean; maxStreams?: number }
   cableCarrier: CageCableCarrier
   psk: string
   serviceId: string
@@ -467,6 +468,7 @@ export function draftFrom(proxy: ProxyNode): ProxyDraft {
     })
   } else if (proxy.type === 'anytls') {
     Object.assign(draft, {
+      anyTlsMultiplex: proxy.multiplex,
       password: proxy.password, sni: proxy.sni ?? '',
       alpn: (proxy.alpn ?? []).join(', '), skipCertVerify: proxy.skipCertVerify ?? false,
     })
@@ -733,6 +735,7 @@ export function draftToProxy(draft: ProxyDraft): ProxyNode | string {
     case 'anytls':
       if (!draft.password) return i18n.t('proxies:validation.passwordRequired')
       return {
+        ...(draft.anyTlsMultiplex ? { multiplex: draft.anyTlsMultiplex } : {}),
         ...base, type: 'anytls', fingerprint: optional(draft.clientFingerprint), password: draft.password,
         sni: optional(draft.sni), alpn: splitAlpn(draft.alpn), skipCertVerify: draft.skipCertVerify,
       }

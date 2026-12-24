@@ -495,6 +495,25 @@ export function ProxyEditorSheet({
                 <p className="text-xs text-muted-foreground">{t('editor.fields.bandwidthHint')}</p>
               </div>
 
+              {anyTls && (
+                <Field id="proxy-anytls-streams" label={t('editor.fields.anyTlsStreams')}>
+                  <Select
+                    value={String(draft.anyTlsMultiplex?.enabled ? draft.anyTlsMultiplex.maxStreams ?? 4 : 1)}
+                    onValueChange={(value) => value && patch({
+                      anyTlsMultiplex: value === '1' ? undefined : { enabled: true, maxStreams: Number(value) },
+                    })}
+                  >
+                    <SelectTrigger id="proxy-anytls-streams" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">{t('editor.fields.anyTlsSequential')}</SelectItem>
+                      {Array.from({ length: 15 }, (_, i) => (
+                        <SelectItem key={i} value={String(i + 2)}>{i + 2}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
+
               {http && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label={t('editor.fields.httpVersion')}>

@@ -254,6 +254,7 @@ proxies:
             assert_eq!(
                 bundle.proxies[0].kind,
                 ProxyKind::AnyTls {
+                    multiplex: None,
                     server: "proxy.example".into(),
                     port: 443,
                     password: "p@ss:word".into(),

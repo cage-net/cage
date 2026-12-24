@@ -157,6 +157,8 @@
       "dialer": "Upstream Proxy",
       "endpointOption": "{{name}} (Endpoint)",
       "cableAccess": "Access Mode",
+      "anyTlsStreams": "Concurrent streams per connection",
+      "anyTlsSequential": "Off (sequential reuse)",
       "cableCarrier": "Transport",
       "targetFamily": "Target IP Family",
       "server": "Server Address",

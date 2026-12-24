@@ -152,6 +152,28 @@ test('builds signed Schema v1 release.json, release-checksums.json, SHA256SUMS, 
   )
 })
 
+test('defaults missing or blank minimum versions and validates explicit values', t => {
+  const { assets, receipts } = createFixture(t)
+  const build = env => buildReleaseArtifacts(env, assets, receipts, { updateConfig: testUpdateConfig })
+  for (const [env, expected] of [
+    [baseEnv, '0.0.0'],
+    [{ ...baseEnv, CAGE_UPDATE_MINIMUM_VERSION: '' }, '0.0.0'],
+    [{ ...baseEnv, CAGE_UPDATE_MINIMUM_VERSION: '  \t ' }, '0.0.0'],
+    [{ ...baseEnv, CAGE_UPDATE_MINIMUM_VERSION: ' 1.1.0 ' }, '1.1.0'],
+  ]) {
+    const verified = verifyReleaseEnvelope(build(env).manifestText, testUpdateConfig, {
+      expectedChannel: 'stable',
+      nowMs: Date.parse('2026-12-10T00:00:00Z'),
+      minReleaseSeq: 42,
+    })
+    assert.equal(verified.payload.minimumVersion, expected)
+  }
+  assert.throws(
+    () => build({ ...baseEnv, CAGE_UPDATE_MINIMUM_VERSION: 'invalid' }),
+    /CAGE_UPDATE_MINIMUM_VERSION must be valid SemVer/,
+  )
+})
+
 test('prerelease never emits release.json and may run without signing key per policy', t => {
   const { assets, receipts } = createFixture(t, { version: '1.2.0-rc.1', channel: 'prerelease' })
   const withKey = buildReleaseArtifacts(

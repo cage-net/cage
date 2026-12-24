@@ -155,7 +155,7 @@ export function buildReleaseArtifacts(env, assetsDir, receiptsDir, options = {})
     throw new Error(`CAGE_RELEASE_SEQ must be a positive safe integer, got: ${env.CAGE_RELEASE_SEQ}`)
   }
 
-  const minimumVersion = (env.CAGE_UPDATE_MINIMUM_VERSION ?? '0.0.0').trim()
+  const minimumVersion = env.CAGE_UPDATE_MINIMUM_VERSION?.trim() || '0.0.0'
   const parsedMin = parseStrictSemver(minimumVersion)
   if (!parsedMin) {
     throw new Error(`CAGE_UPDATE_MINIMUM_VERSION must be valid SemVer: ${minimumVersion}`)

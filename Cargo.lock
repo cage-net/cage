@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acme"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -102,7 +102,7 @@ dependencies = [
 
 [[package]]
 name = "allocator"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "mimalloc",
  "tikv-jemallocator",
@@ -209,7 +209,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "anytls"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "fastrand",
@@ -608,7 +608,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "bench"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "engine",
  "libc",
@@ -881,7 +881,7 @@ dependencies = [
 
 [[package]]
 name = "cage-cable"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -919,7 +919,7 @@ dependencies = [
 
 [[package]]
 name = "cage-proto"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -932,7 +932,7 @@ dependencies = [
 
 [[package]]
 name = "cage-wire"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "cage-proto",
  "getrandom 0.4.3",
@@ -1204,7 +1204,7 @@ checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 
 [[package]]
 name = "cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "acme",
  "allocator",
@@ -1277,7 +1277,7 @@ dependencies = [
 
 [[package]]
 name = "config-model"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ipnet",
  "schemars 0.8.22",
@@ -1312,7 +1312,7 @@ dependencies = [
 
 [[package]]
 name = "control"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "engine",
@@ -1707,7 +1707,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "allocator",
  "cc",
@@ -1868,7 +1868,7 @@ dependencies = [
 
 [[package]]
 name = "dns"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "core-foundation 0.10.1",
@@ -1898,7 +1898,7 @@ dependencies = [
 
 [[package]]
 name = "dns-provider"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "reqwest",
  "serde",
@@ -2010,7 +2010,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "endpoint"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "boringtun",
@@ -2039,7 +2039,7 @@ dependencies = [
 
 [[package]]
 name = "engine"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "anytls",
  "bytes",
@@ -2225,7 +2225,7 @@ dependencies = [
 
 [[package]]
 name = "ffi"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "allocator",
  "control",
@@ -2286,7 +2286,7 @@ dependencies = [
 
 [[package]]
 name = "flow"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "serde",
 ]
@@ -2584,7 +2584,7 @@ dependencies = [
 
 [[package]]
 name = "geo"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "aho-corasick",
  "maxminddb",
@@ -3012,7 +3012,7 @@ dependencies = [
 
 [[package]]
 name = "http-proxy"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -3125,7 +3125,7 @@ dependencies = [
 
 [[package]]
 name = "hysteria2"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "blake2",
  "bytes",
@@ -3314,7 +3314,7 @@ dependencies = [
 
 [[package]]
 name = "inbound"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "flow",
  "outbound",
@@ -3365,7 +3365,7 @@ dependencies = [
 
 [[package]]
 name = "inspect"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "flow",
  "ring",
@@ -3373,7 +3373,7 @@ dependencies = [
 
 [[package]]
 name = "installer"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "maintenance",
  "serde",
@@ -3409,7 +3409,7 @@ checksum = "8e537132deb99c0eb4b752f0346b6a836200eaaa3516dd7e5514b63930a09e5d"
 
 [[package]]
 name = "iperf3"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -3881,7 +3881,7 @@ dependencies = [
 
 [[package]]
 name = "linux-capture"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "config-model",
  "flow",
@@ -3930,7 +3930,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "maintenance"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -4141,14 +4141,14 @@ dependencies = [
 
 [[package]]
 name = "netfilter2"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "netfilter2-sys",
 ]
 
 [[package]]
 name = "netfilter2-sys"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "libloading 0.8.9",
 ]
@@ -4576,7 +4576,7 @@ dependencies = [
 
 [[package]]
 name = "observation"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -4676,7 +4676,7 @@ dependencies = [
 
 [[package]]
 name = "outbound"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "cage-proto",
  "config-model",
@@ -4695,7 +4695,7 @@ dependencies = [
 
 [[package]]
 name = "packet"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "tokio",
  "weft",
@@ -4703,7 +4703,7 @@ dependencies = [
 
 [[package]]
 name = "packet-relay"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "dns",
  "engine",
@@ -4942,7 +4942,7 @@ dependencies = [
 
 [[package]]
 name = "policy"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "aho-corasick",
  "config-model",
@@ -5046,7 +5046,7 @@ dependencies = [
 
 [[package]]
 name = "probe"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "getrandom 0.3.4",
  "outbound",
@@ -5125,7 +5125,7 @@ dependencies = [
 
 [[package]]
 name = "profile"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "config-model",
@@ -5167,7 +5167,7 @@ dependencies = [
 
 [[package]]
 name = "proxy-host"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "control",
  "engine",
@@ -5182,7 +5182,7 @@ dependencies = [
 
 [[package]]
 name = "proxy-uri"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "cage-proto",
@@ -5679,7 +5679,7 @@ dependencies = [
 
 [[package]]
 name = "runtime"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "acme",
  "argon2",
@@ -5714,7 +5714,7 @@ dependencies = [
 
 [[package]]
 name = "runtime-api"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "dns",
  "engine",
@@ -5975,7 +5975,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "script"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "flow",
  "geo",
@@ -6257,7 +6257,7 @@ dependencies = [
 
 [[package]]
 name = "server"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "acme",
  "anytls",
@@ -6326,7 +6326,7 @@ dependencies = [
 
 [[package]]
 name = "session"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "concurrent-queue",
  "flow",
@@ -6502,7 +6502,7 @@ dependencies = [
 
 [[package]]
 name = "socks5"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "inbound",
  "outbound",
@@ -6612,7 +6612,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "stun"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -6622,7 +6622,7 @@ dependencies = [
 
 [[package]]
 name = "subscription"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "config-model",
@@ -7080,7 +7080,7 @@ dependencies = [
 
 [[package]]
 name = "taut"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "anyhow",
  "quinn",
@@ -7245,7 +7245,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tls"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "rcgen",
  "rustls",
@@ -7256,7 +7256,7 @@ dependencies = [
 
 [[package]]
 name = "tls-capture"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "brotli",
@@ -7500,7 +7500,7 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "traceroute"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "getrandom 0.3.4",
  "libc",
@@ -7610,7 +7610,7 @@ dependencies = [
 
 [[package]]
 name = "transport"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "brotli-decompressor",
@@ -7672,7 +7672,7 @@ dependencies = [
 
 [[package]]
 name = "trojan"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "inbound",
  "outbound",
@@ -7690,7 +7690,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "tuic"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "futures-util",
@@ -7884,7 +7884,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vless"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.3",
@@ -8200,7 +8200,7 @@ dependencies = [
 
 [[package]]
 name = "weft"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "etherparse",
@@ -8276,7 +8276,7 @@ dependencies = [
 
 [[package]]
 name = "windows-capture"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "engine",
  "flow",

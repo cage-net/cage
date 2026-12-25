@@ -6,7 +6,7 @@ members = ["crates/config/config-model", "crates/config/profile", "crates/config
 default-members = ["crates/config/config-model", "crates/config/profile", "crates/config/proxy-uri", "crates/observation", "crates/iperf3", "crates/acme", "crates/tls-capture", "crates/dns-provider", "crates/traceroute", "crates/stun", "crates/service/proxy-host", "crates/weft", "crates/bench", "crates/maintenance", "crates/probe", "crates/taut", "crates/inbound", "crates/transport", "crates/protocols/http", "crates/service/runtime", "crates/service/runtime-api", "crates/service/control", "crates/dns", "crates/session", "crates/packet", "crates/packet-relay", "crates/service/server", "crates/endpoint", "crates/flow", "crates/geo", "crates/script", "crates/policy", "crates/engine", "crates/config/subscription", "crates/protocols/socks5", "crates/outbound", "crates/tls", "crates/protocols/tuic", "crates/protocols/cage-proto", "crates/protocols/cage-cable", "crates/protocols/cage-wire", "crates/protocols/hysteria2", "crates/protocols/vless", "crates/protocols/trojan", "crates/protocols/anytls", "crates/inspect", "crates/platform/ffi", "crates/platform/linux-capture", "crates/platform/windows-capture", "crates/platform/netfilter2-sys", "crates/platform/netfilter2", "apps/cli", "third_party/quinn-proto", "third_party/quinn", "third_party/quinn-udp"]
 
 [workspace.package]
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 license = "Apache-2.0"
 

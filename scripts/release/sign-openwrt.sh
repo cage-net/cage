@@ -115,7 +115,9 @@ if [[ $os_signing == 'apk-signed' ]]; then
 #!/bin/sh
 set -eu
 package=$1
-apk adbsign --reset-signatures --sign-key /work/sign-key.pem "/work/$package"
+# Stage 1 supplies an unsigned APK checked against its receipt above. Only
+# adbsign may read an unsigned input. The output must pass strict verification.
+apk adbsign --allow-untrusted --reset-signatures --sign-key /work/sign-key.pem "/work/$package"
 rm -f /work/sign-key.pem
 apk verify --keys-dir /work/keys "/work/$package"
 mkdir -p /out

@@ -112,6 +112,8 @@ jobs:
           trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
           docker cp packaging/openwrt/. "$c:/work"
           docker start -a "$c"
+      - name: Check OpenWrt signing and rejection of a different public key
+        run: bash scripts/ci/test-openwrt-signing.sh
       - name: Build installer frontend
         run: (cd apps/installer && bun install --frozen-lockfile && bun run build)
       - name: Check installer crate on Linux

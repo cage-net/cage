@@ -8,8 +8,8 @@
 use crate::{
     Result, reject,
     update::{
-        HopKind, MACOS_ARM64, MAX_ENVELOPE_BYTES, MAX_REDIRECTS, OsSigningLevel, Release,
-        RequestPolicy, UpdateError,
+        HopKind, MACOS_ARM64, MACOS_ARM64_NO_EXTENSION, MAX_ENVELOPE_BYTES, MAX_REDIRECTS,
+        OsSigningLevel, Platform, Release, RequestPolicy, UpdateError,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -415,7 +415,7 @@ pub fn download_release(
     validate(release)?;
     crate::inspect_directory(cache).map_err(|e| UpdateError::VerificationFailed(e.to_string()))?;
     fs::create_dir_all(cache).map_err(|e| UpdateError::VerificationFailed(e.to_string()))?;
-    let target = cache.join(format!("cage-{}-macos-aarch64-app.tar.gz", release.version));
+    let target = cache.join(format!("{}-{}", release.version, release.file));
     if target.exists() && verify_download(release, &target).is_ok() {
         progress(100);
         return Ok(target);
@@ -506,7 +506,7 @@ pub enum SigningIdentity {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bundle {
     pub version: String,
-    pub extension_version: u64,
+    pub extension_version: Option<u64>,
     pub signing: SigningIdentity,
     pub cdhash: Vec<u8>,
 }
@@ -630,13 +630,30 @@ pub fn inspect_bundle_signing(
     Ok((SigningIdentity::DeveloperId { team_id, notarized }, cdhash))
 }
 
+/// Only the extension-free package omits the entire SystemExtensions directory.
+/// Reject damaged bundles instead of silently selecting another update channel.
+pub fn update_platform(app: &Path) -> Result<Platform> {
+    match fs::symlink_metadata(app.join("Contents/Library/SystemExtensions")) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(MACOS_ARM64_NO_EXTENSION),
+        Err(e) => Err(e.into()),
+        Ok(dir) if dir.is_dir() && app.join(EXTENSION_PLIST).is_file() => Ok(MACOS_ARM64),
+        Ok(_) => Err(reject("incomplete network extension bundle")),
+    }
+}
+
 /// Verify the complete, nested code signature and read the structured identity used for updates.
 pub fn inspect_application(app: &Path) -> Result<Bundle> {
     crate::inspect_directory(app)?;
     let version = bundle_version(app)?;
-    let extension_version = plist_value(&app.join(EXTENSION_PLIST), "CFBundleVersion")?
-        .parse()
-        .map_err(|_| reject("invalid network extension version"))?;
+    let extension_version = if update_platform(app)? == MACOS_ARM64 {
+        Some(
+            plist_value(&app.join(EXTENSION_PLIST), "CFBundleVersion")?
+                .parse()
+                .map_err(|_| reject("invalid network extension version"))?,
+        )
+    } else {
+        None
+    };
     let (signing, cdhash) = inspect_bundle_signing(app, BUNDLE_ID)?;
     Ok(Bundle {
         version,
@@ -711,6 +728,18 @@ pub fn compare(previous: Bundle, next: Bundle, release: &Release) -> Result<Chan
                 "cannot downgrade Developer ID signed application to ad-hoc",
             ));
         }
+    }
+    let platform = if previous.extension_version.is_some() {
+        MACOS_ARM64
+    } else {
+        MACOS_ARM64_NO_EXTENSION
+    };
+    if release.file != platform.file
+        || previous.extension_version.is_some() != next.extension_version.is_some()
+    {
+        return Err(reject(
+            "application update cannot change the network extension variant",
+        ));
     }
     if next.extension_version < previous.extension_version {
         return Err(reject("network extension cannot be downgraded"));
@@ -1176,7 +1205,7 @@ mod tests {
     fn bundle(version: &str, extension_version: u64, signing: SigningIdentity) -> Bundle {
         Bundle {
             version: version.into(),
-            extension_version,
+            extension_version: Some(extension_version),
             signing,
             cdhash: vec![0xaa; 20],
         }
@@ -1203,6 +1232,44 @@ mod tests {
             sha256: "a".repeat(64),
             os_signing,
         }
+    }
+
+    #[test]
+    fn select_only_the_installed_variant_and_reject_incomplete_extensions() {
+        let root = tempfile::tempdir().unwrap();
+        let app = root.path();
+        fs::create_dir_all(app.join("Contents/Library")).unwrap();
+        assert_eq!(update_platform(app).unwrap(), MACOS_ARM64_NO_EXTENSION);
+        let plist = app.join(EXTENSION_PLIST);
+        fs::create_dir_all(plist.parent().unwrap()).unwrap();
+        assert!(update_platform(app).is_err());
+        fs::write(plist, b"fixture").unwrap();
+        assert_eq!(update_platform(app).unwrap(), MACOS_ARM64);
+    }
+
+    #[test]
+    fn extension_free_update_requires_matching_archive_and_bundles() {
+        let full = release(OsSigningLevel::AdHoc);
+        let mut plain = full.clone();
+        plain.file = MACOS_ARM64_NO_EXTENSION.file.into();
+        plain.url = full.url.replace(&full.file, &plain.file);
+        plain.validate().unwrap();
+        let prev = bundle("1.1.0", 1, SigningIdentity::AdHoc);
+        let next = bundle("1.2.0", 2, SigningIdentity::AdHoc);
+        let prev_plain = Bundle {
+            extension_version: None,
+            ..prev.clone()
+        };
+        let next_plain = Bundle {
+            extension_version: None,
+            ..next.clone()
+        };
+        let change = compare(prev_plain.clone(), next_plain.clone(), &plain).unwrap();
+        assert!(!change.extension());
+        assert!(compare(prev_plain.clone(), next_plain.clone(), &full).is_err());
+        assert!(compare(prev.clone(), next.clone(), &plain).is_err());
+        assert!(compare(prev, next_plain, &full).is_err());
+        assert!(compare(prev_plain, next, &plain).is_err());
     }
 
     #[test]

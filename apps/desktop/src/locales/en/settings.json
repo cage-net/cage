@@ -56,6 +56,10 @@
     "mismatch": "Passwords do not match."
   },
   "updates": {
+    "automatic": "Automatically check for updates",
+    "available": "Cage {{version}} is available.",
+    "view": "View update",
+    "later": "Later",
     "title": "App Updates",
     "downloading": "Downloading update ({{progress}}%)…",
     "checking": "Checking for updates…",

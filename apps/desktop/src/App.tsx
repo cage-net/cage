@@ -13,6 +13,7 @@ import type { ConfigDocument } from '@/lib/config-v1.generated'
 import { RoutingControl } from '@/components/common/RoutingControl'
 import { routingView, changeRouting } from '@/lib/routing'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { MacUpdateNotice } from '@/components/views/settings/UpdateCard'
 import { WindowControls } from '@/components/layout/WindowControls'
 import { PageActionsSlot, PageSurfaceSlot, PageTitleSlot } from '@/components/layout/page-actions-slot'
 import { isMacDesktop, isWindowsDesktop } from '@/lib/platform'
@@ -830,6 +831,9 @@ export function DesktopShell() {
               </h1>}
             <div ref={setActionSlot} data-tauri-drag-region="false" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2" />
           </header>
+        )}
+        {isMacDesktop && !remoteAddress && !mockConnections && (
+          <MacUpdateNotice inSettings={currentTab === 'settings'} onOpen={() => selectTab('settings')} />
         )}
         {readOnlyProfile && currentProfile && (
           <div role="status" className="mx-6 mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">

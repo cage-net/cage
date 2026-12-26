@@ -239,7 +239,6 @@
     "cancelled": "Update cancelled. You can keep using the current version.",
     "unsupportedPlatform": "Automatic in-app updates are not supported on this platform.",
     "moveToApplications": "Move Cage to the Applications folder to use in-app updates.",
-    "manualUpdate": "Download updates for this edition from the release page.",
     "devBuildDisabled": "In-app updates are disabled in development and preview builds.",
     "readyToCheck": "Ready to check for updates.",
     "missingTrustRoot": "This build has no trusted release root key. In-app updates are unavailable.",

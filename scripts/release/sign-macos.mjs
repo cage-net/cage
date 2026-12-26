@@ -301,7 +301,7 @@ try {
     file: variant.file,
     role: 'desktop',
     format: 'macos-app-tar-gz',
-    updatable: variant.includesExtension && receipt.updatesEnabled,
+    updatable: receipt.updatesEnabled,
   }))
   const outputAssets = [...desktopAssets, { file: cliTarName, role: 'cli', format: 'tar-gz', updatable: false }]
     .sort((a, b) => (a.file < b.file ? -1 : 1))

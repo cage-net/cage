@@ -118,6 +118,12 @@ pub const MACOS_ARM64: Platform = Platform {
     file: "cage-macos-aarch64-app.tar.gz",
 };
 
+pub const MACOS_ARM64_NO_EXTENSION: Platform = Platform {
+    key: "macos-aarch64-no-extension",
+    file: "cage-macos-aarch64-app-no-extension.tar.gz",
+    ..MACOS_ARM64
+};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum OsSigningLevel {
@@ -1237,14 +1243,11 @@ impl Release {
     }
 
     pub fn validate(&self) -> std::result::Result<(), UpdateError> {
-        let platform = [WINDOWS_X64, MACOS_ARM64]
-            .iter()
-            .find(|p| p.target == self.target)
+        let platform = [WINDOWS_X64, MACOS_ARM64, MACOS_ARM64_NO_EXTENSION]
+            .into_iter()
+            .find(|p| p.target == self.target && p.file == self.file)
             .ok_or_else(|| UpdateError::VerificationFailed("unsupported update target".into()))?;
-        if self.runtime_protocol != 1
-            || self.format != platform.format
-            || self.file != platform.file
-        {
+        if self.runtime_protocol != 1 || self.format != platform.format {
             return Err(UpdateError::VerificationFailed(
                 "update target, format, file, or protocol mismatch".into(),
             ));

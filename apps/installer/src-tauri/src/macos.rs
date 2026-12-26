@@ -6,8 +6,7 @@ use crate::maintenance::{Progress, save_failure_report};
 use maintenance::{
     Error, Result, macos,
     update::{
-        AuthenticateOptions, MACOS_ARM64, MAX_ENVELOPE_BYTES, Release, embedded_config,
-        read_bounded_file,
+        AuthenticateOptions, MAX_ENVELOPE_BYTES, Release, embedded_config, read_bounded_file,
     },
 };
 use std::{
@@ -54,7 +53,8 @@ impl Request {
         let current = macos::bundle_version(&self.app)?;
         let bytes = read_bounded_file(&self.metadata, MAX_ENVELOPE_BYTES)?;
         let config = embedded_config().map_err(Error::from)?;
-        let options = AuthenticateOptions::stable(&current, &MACOS_ARM64);
+        let platform = macos::update_platform(&self.app)?;
+        let options = AuthenticateOptions::stable(&current, &platform);
         let release = Release::authenticate(&bytes, &config, &options)
             .map_err(Error::from)?
             .ok_or_else(|| Error("no newer release".into()))?;
@@ -181,14 +181,15 @@ pub fn host(request: &Request, cancel: &AtomicU8, emit: &impl Fn(Progress)) -> R
     }
 
     // The switch can no longer be cancelled; every failure restores the previous version.
-    let (exit_code, exit_message) = if change.extension() {
-        ("closing_current", "Closing the current version.")
-    } else {
-        (
-            "closing_current_keep_service",
-            "Closing the current version. The network service will keep running.",
-        )
-    };
+    let (exit_code, exit_message) =
+        if change.extension() || change.previous.extension_version.is_none() {
+            ("closing_current", "Closing the current version.")
+        } else {
+            (
+                "closing_current_keep_service",
+                "Closing the current version. The network service will keep running.",
+            )
+        };
     emit(Progress::running(35, false, exit_code, exit_message));
     if let Err(error) = macos::request_exit(installed, Duration::from_secs(20)) {
         let _ = macos::notify(installed, "--maintenance-cancelled");

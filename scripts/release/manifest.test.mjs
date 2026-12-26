@@ -103,6 +103,29 @@ const baseEnv = {
   CAGE_RELEASE_SEQ: '42',
 }
 
+test('one macOS receipt signs independent update entries for both desktop variants', t => {
+  const { assets, receipts } = createFixture(t)
+  const path = join(receipts, 'receipt-macos-aarch64.json')
+  const receipt = JSON.parse(readFileSync(path, 'utf8'))
+  const file = 'cage-macos-aarch64-app-no-extension.tar.gz'
+  const bytes = Buffer.from('no-extension archive')
+  const sha256 = createHash('sha256').update(bytes).digest('hex')
+  writeFileSync(join(assets, file), bytes)
+  receipt.assets.push({ ...receipt.assets[0], file, sha256, size: bytes.length })
+  writeFileSync(path, JSON.stringify(receipt))
+  const out = buildReleaseArtifacts(baseEnv, assets, receipts, { updateConfig: testUpdateConfig })
+  const { payload } = verifyReleaseEnvelope(out.manifestText, testUpdateConfig, {
+    expectedChannel: 'stable', nowMs: Date.parse('2026-12-10T00:00:00Z'), minReleaseSeq: 42,
+  })
+  const full = payload.platforms['macos-aarch64']
+  const lite = payload.platforms['macos-aarch64-no-extension']
+  assert.equal(full.file, receipt.assets[0].file)
+  assert.equal(full.sha256, receipt.assets[0].sha256)
+  assert.equal(lite.sha256, sha256)
+  assert.equal(lite.file, file)
+  assert.equal(lite.url, `https://github.com/example/cage/releases/download/v1.2.0/${file}`)
+})
+
 test('builds signed Schema v1 release.json, release-checksums.json, SHA256SUMS, and SHA256SUMS.sig', t => {
   const { assets, receipts } = createFixture(t)
   const out = buildReleaseArtifacts(

@@ -13,6 +13,7 @@ export const MAX_ENVELOPE_BYTES = 512 * 1024
 const VALID_OS_SIGNING = new Set(['none', 'ad-hoc', 'authenticode', 'developer-id', 'developer-id-notarized', 'apk-signed'])
 const UPDATABLE_PLATFORMS = {
   'windows-x86_64': { target: 'x86_64-pc-windows-msvc', format: 'windows-setup-exe', file: 'cage-windows-x86_64-setup.exe' },
+  'macos-aarch64-no-extension': { receipt: 'macos-aarch64', target: 'aarch64-apple-darwin', format: 'macos-app-tar-gz', file: 'cage-macos-aarch64-app-no-extension.tar.gz' },
   'macos-aarch64': { target: 'aarch64-apple-darwin', format: 'macos-app-tar-gz', file: 'cage-macos-aarch64-app.tar.gz' },
 }
 const META_FILES = new Set(['SHA256SUMS', 'SHA256SUMS.sig', 'release-checksums.json', 'release.json', 'release-prerelease.json'])
@@ -241,11 +242,16 @@ export function buildReleaseArtifacts(env, assetsDir, receiptsDir, options = {})
       })
 
       if (asset.updatable) {
-        const spec = UPDATABLE_PLATFORMS[receipt.platform]
-        if (!spec || receipt.target !== spec.target || asset.file !== spec.file || asset.format !== spec.format || receipt.runtimeProtocol !== 1) {
+        // Both macOS variants share a signing receipt but have distinct update targets.
+        const key = Object.keys(UPDATABLE_PLATFORMS).find(id => {
+          const entry = UPDATABLE_PLATFORMS[id]
+          return receipt.platform === (entry.receipt ?? id) && asset.file === entry.file
+        })
+        const spec = UPDATABLE_PLATFORMS[key]
+        if (!spec || receipt.target !== spec.target || asset.format !== spec.format || receipt.runtimeProtocol !== 1) {
           throw new Error(`Invalid updatable asset declaration in ${name}: ${asset.file}`)
         }
-        updatablePlatforms[receipt.platform] = {
+        updatablePlatforms[key] = {
           target: spec.target,
           format: spec.format,
           runtimeProtocol: 1,

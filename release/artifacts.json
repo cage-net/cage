@@ -20,7 +20,7 @@
           "role": "desktop",
           "distribution": "github-release",
           "format": "macos-app-tar-gz",
-          "updatable": false,
+          "updatable": true,
           "profile": "desktop-macos"
         },
         {

@@ -10,11 +10,6 @@ use tauri::Emitter;
 #[cfg(any(windows, target_os = "macos"))]
 use tauri::Manager;
 
-#[cfg(windows)]
-const PLATFORM: maintenance::update::Platform = maintenance::update::WINDOWS_X64;
-#[cfg(target_os = "macos")]
-const PLATFORM: maintenance::update::Platform = maintenance::update::MACOS_ARM64;
-
 #[cfg(any(windows, target_os = "macos"))]
 pub fn handoff_cancelled(app: &tauri::AppHandle) {
     let state = app.state::<State>();
@@ -191,15 +186,12 @@ fn compute_initial_availability() -> (bool, Option<&'static str>, &'static str) 
     }
     #[cfg(target_os = "macos")]
     {
-        let Some(app) = application() else {
+        if application().is_none() {
             return (
                 false,
                 Some("not_in_applications"),
                 "updater.moveToApplications",
             );
-        };
-        if !crate::macos::bundled_extension(&app).is_dir() {
-            return (false, Some("manual_update"), "updater.manualUpdate");
         }
     }
     #[cfg(any(windows, target_os = "macos"))]
@@ -592,7 +584,7 @@ mod macos_http {
         maintenance::inspect_directory(cache)
             .map_err(|e| UpdateError::VerificationFailed(e.to_string()))?;
         fs::create_dir_all(cache).map_err(|e| UpdateError::VerificationFailed(e.to_string()))?;
-        let target = cache.join(format!("cage-{}-macos-aarch64-app.tar.gz", release.version));
+        let target = cache.join(format!("{}-{}", release.version, release.file));
         if target.exists() && maintenance::macos::verify_download(release, &target).is_ok() {
             progress(100);
             return Ok(target);
@@ -683,6 +675,15 @@ pub fn check_update(app: tauri::AppHandle, state: tauri::State<'_, State>) -> Re
                 let mut high_water = UpdateHighWaterMark::load(&hw_path);
                 let now_unix = current_unix_seconds();
 
+                #[cfg(windows)]
+                let platform = maintenance::update::WINDOWS_X64;
+                #[cfg(target_os = "macos")]
+                let platform = {
+                    let bundle = application().ok_or_else(|| UpdateError::InvalidPolicy("maintenance program missing".into()))?;
+                    maintenance::macos::update_platform(&bundle)
+                        .map_err(|e| UpdateError::InvalidPolicy(e.to_string()))?
+                };
+
                 let mut best: Option<(
                     Option<Release>,
                     u64,
@@ -713,7 +714,7 @@ pub fn check_update(app: tauri::AppHandle, state: tauri::State<'_, State>) -> Re
                     };
                     let opts = AuthenticateOptions {
                         current_version: env!("CARGO_PKG_VERSION"),
-                        platform: &PLATFORM,
+                        platform: &platform,
                         expected_channel: "stable",
                         now_unix,
                         min_release_seq: high_water.highest_release_seq,

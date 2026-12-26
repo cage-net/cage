@@ -239,7 +239,6 @@
     "cancelled": "更新已取消，当前版本可以继续使用。",
     "unsupportedPlatform": "当前平台不支持应用内自动更新。",
     "moveToApplications": "请将 Cage 移至「应用程序」文件夹后再使用在线更新。",
-    "manualUpdate": "请从发布页面下载更新。",
     "devBuildDisabled": "当前开发或预览构建未启用在线更新。",
     "readyToCheck": "可以检查是否有新版本。",
     "missingTrustRoot": "当前构建未配置发布信任根公钥，无法在线更新。",

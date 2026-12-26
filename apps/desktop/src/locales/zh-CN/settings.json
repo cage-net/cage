@@ -56,6 +56,10 @@
     "mismatch": "两次输入的管理密码不一致。"
   },
   "updates": {
+    "automatic": "自动检查更新",
+    "available": "发现新版本 Cage {{version}}",
+    "view": "查看更新",
+    "later": "稍后",
     "title": "应用更新",
     "downloading": "正在下载更新 {{progress}}%",
     "checking": "正在检查更新…",

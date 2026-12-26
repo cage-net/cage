@@ -4,7 +4,8 @@ import { formatBackendMessage } from '@/lib/i18n'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { ArrowUpRight, Check, Download, ExternalLink, RefreshCw, Settings2 } from 'lucide-react'
-import { Section } from '@/components/common/ConfigForm'
+import { Section, Toggle } from '@/components/common/ConfigForm'
+import { isMacDesktop } from '@/lib/platform'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -44,8 +45,62 @@ type UpdatePreferencesView = {
   builtinSources: BuiltinSourceView[]
 }
 
+const AUTO_CHECK = 'macos-auto-check-updates'
+const NEXT_CHECK = 'macos-next-update-check'
+const DAY = 24 * 60 * 60 * 1000
+
+export function MacUpdateNotice({ inSettings, onOpen }: { inSettings: boolean; onOpen: () => void }) {
+  const { t } = useTranslation('settings')
+  const [version, setVersion] = useState<string | null>(null)
+  const [dismissed, setDismissed] = useState<string | null>(null)
+
+  useEffect(() => {
+    let disposed = false
+    const observe = (status: UpdateStatus) => {
+      if (disposed) return
+      if (status.phase === 'current' || status.phase === 'available') {
+        localStorage.setItem(NEXT_CHECK, String(Date.now() + DAY))
+      }
+      setVersion(status.phase === 'available' ? status.releaseVersion : null)
+    }
+    const subscription = listen<UpdateStatus>('update-progress', ({ payload }) => observe(payload))
+    async function check() {
+      if (document.hidden || localStorage.getItem(AUTO_CHECK) === 'false') return
+      const remaining = Number(localStorage.getItem(NEXT_CHECK)) - Date.now()
+      if (remaining > 0 && remaining <= DAY) return
+      const status = await invoke<UpdateStatus>('update_status')
+      if (disposed || !status.enabled || !['idle', 'current', 'error'].includes(status.phase)) return
+      if (status.releaseVersion || localStorage.getItem(AUTO_CHECK) === 'false') return
+      // Limit retries after network failures without delaying a manual check.
+      localStorage.setItem(NEXT_CHECK, String(Date.now() + 60 * 60 * 1000))
+      await invoke('check_update')
+    }
+    const tick = () => { void check().catch(() => {}) }
+    const start = window.setTimeout(tick, 10_000)
+    const timer = window.setInterval(tick, 60 * 60 * 1000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      disposed = true
+      window.clearTimeout(start)
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+      void subscription.then(stop => stop())
+    }
+  }, [])
+
+  if (inSettings || !version || version === dismissed) return null
+  return (
+    <div role="status" className="mx-6 mt-2 flex shrink-0 items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs">
+      <span className="mr-auto">{t('updates.available', { version })}</span>
+      <Button size="sm" variant="outline" onClick={onOpen}>{t('updates.view')}</Button>
+      <Button size="sm" variant="ghost" onClick={() => setDismissed(version)}>{t('updates.later')}</Button>
+    </div>
+  )
+}
+
 export function UpdateCard() {
   const { t } = useTranslation(['settings', 'common'])
+  const [automatic, setAutomatic] = useState(() => localStorage.getItem(AUTO_CHECK) !== 'false')
   const [status, setStatus] = useState<UpdateStatus | null>(null)
   const [prefs, setPrefs] = useState<UpdatePreferencesView | null>(null)
   const [sourceSelection, setSourceSelection] = useState<string>('auto')
@@ -203,6 +258,17 @@ export function UpdateCard() {
           )}
         </div>
       </div>
+
+      {isMacDesktop && status?.enabled && (
+        <Toggle
+          label={t('updates.automatic')}
+          checked={automatic}
+          onChange={value => {
+            localStorage.setItem(AUTO_CHECK, String(value))
+            setAutomatic(value)
+          }}
+        />
+      )}
 
       {status?.errorCode === 'manual_upgrade_required' && status.releaseUrl && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs">

@@ -116,7 +116,7 @@
       "assets": [
         {
           "id": "openwrt-x64",
-          "fileTemplate": "cage-{apkVersion}_x86_64.apk",
+          "fileTemplate": "cage-openwrt-{apkVersion}_x86_64.apk",
           "role": "openwrt-apk",
           "distribution": "github-release",
           "profile": "openwrt"
@@ -129,7 +129,7 @@
       "assets": [
         {
           "id": "openwrt-arm64",
-          "fileTemplate": "cage-{apkVersion}_aarch64_cortex-a53.apk",
+          "fileTemplate": "cage-openwrt-{apkVersion}_aarch64_cortex-a53.apk",
           "role": "openwrt-apk",
           "distribution": "github-release",
           "profile": "openwrt"

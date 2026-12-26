@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/staging"
 image=$(node -p "require('./release/vendor-inputs.json').openwrtApkImage")
-file=cage-1.0.0-r0_x86_64.apk
+file=cage-openwrt-1.0.0-r0_x86_64.apk
 docker run --rm --network none "$image" sh -ec '
   mkdir /payload
   echo fixture > /payload/test

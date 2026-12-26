@@ -56,7 +56,7 @@ if (process.env.GITHUB_SHA && receipt.commit && receipt.commit !== process.env.G
 const actual = fs.readdirSync(stagingDir).filter(n => n !== 'staging-receipt.json' && n !== 'SHA256SUMS').sort();
 if (!Array.isArray(receipt.files) || receipt.files.length !== 1) throw new Error('OpenWrt staging must contain exactly one APK file');
 const entry = receipt.files[0];
-if (actual.length !== 1 || actual[0] !== entry.path || !/^cage-[0-9A-Za-z._~+-]+_(aarch64_cortex-a53|x86_64)\.apk$/.test(entry.path)) {
+if (actual.length !== 1 || actual[0] !== entry.path || !/^cage-openwrt-[0-9A-Za-z._~+-]+_(aarch64_cortex-a53|x86_64)\.apk$/.test(entry.path)) {
   throw new Error('Unexpected file set in OpenWrt staging: ' + JSON.stringify(actual));
 }
 const full = path.join(stagingDir, entry.path);

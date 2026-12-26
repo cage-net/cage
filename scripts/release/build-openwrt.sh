@@ -120,7 +120,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-package="cage-${version}_${arch}.apk"
+package="cage-openwrt-${version}_${arch}.apk"
 stage="$work/root"
 mkdir -p "$stage/usr/bin" "$stage/usr/libexec" "$stage/etc/init.d" "$stage/etc/config" \
   "$stage/usr/share/cage/examples" \

@@ -60,6 +60,7 @@ function stream(o: Fields, encode: boolean) {
 }
 export function proxyToForm(value: unknown): ProxyNode {
   const o = clone(value), type = o.type
+  o.tags ??= []
   if (type === 'http') {
     const protocol = fields(take(o,'protocol')); o.carrier = protocol.type ?? 'h1'
     delete protocol.type; Object.assign(o,protocol)

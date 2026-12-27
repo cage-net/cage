@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import type { ProxyNode } from '../src/types'
+import { proxyToForm } from '../src/lib/config-document'
 import {
   collectOutboundNames,
   isQrTooLong,
@@ -48,6 +49,16 @@ test('prepareImportedProxies assigns fresh IDs, collects invalid lines, and dedu
   expect(result.proxies.map((item) => item.name)).toEqual(['relay 2', 'warp 2', 'Auto 2'])
   expect(result.proxies.every((item) => typeof item.id === 'string' && item.id.length > 0)).toBe(true)
   expect(result.errors.map(({ line }) => line)).toEqual([2])
+})
+
+test('URI imports supply an empty tag list when v1 omits it and preserve existing tags', () => {
+  const raw = 'socks5://127.0.0.1:1080'
+  const node = { name: 'Demo', type: 'socks5', server: '127.0.0.1', port: 1080 }
+  const { proxies } = prepareImportedProxies([
+    { line: 1, raw, proxy: proxyToForm(node) },
+    { line: 2, raw, proxy: proxyToForm({ ...node, tags: ['EU'] }) },
+  ], [])
+  expect(proxies.map(proxy => proxy.tags)).toEqual([[], ['EU']])
 })
 
 test('URI preview assigns distinct UUIDs on HTTP pages without randomUUID', () => {

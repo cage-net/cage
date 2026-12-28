@@ -301,6 +301,7 @@ pub mod providers {
     #[serde(tag = "operation", rename_all = "camelCase")]
     pub enum Request {
         Read,
+        UpdateGeo,
         Update {
             id: String,
         },

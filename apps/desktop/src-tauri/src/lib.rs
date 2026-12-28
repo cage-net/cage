@@ -2,7 +2,12 @@ use allocator as _;
 
 #[tauri::command]
 async fn providers(state: BackendState<'_>, request: runtime::providers::Request) -> Result<serde_json::Value, String> {
-    blocking(state, move |backend| runtime::measurement::decode(backend.providers(request)?)).await
+    let update_geo = matches!(request, runtime::providers::Request::UpdateGeo);
+    let result = blocking(state, move |backend| runtime::measurement::decode(backend.providers(request)?)).await?;
+    if update_geo {
+        *IP_LOOKUP.lock().unwrap() = None;
+    }
+    Ok(result)
 }
 
 mod app_links;

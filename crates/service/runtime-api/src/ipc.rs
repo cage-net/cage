@@ -15,7 +15,7 @@ pub fn action_timeout(action: &Action) -> Duration {
         Action::Apply { .. }
         | Action::Enable { .. }
         | Action::Providers {
-            request: crate::providers::Request::Update { .. },
+            request: crate::providers::Request::Update { .. } | crate::providers::Request::UpdateGeo,
         } => PROVIDER_CONFIG_TIMEOUT,
         _ => TIMEOUT,
     }

@@ -17,6 +17,8 @@ const FILES: [DataFile; 3] = [DataFile::Ip, DataFile::Site, DataFile::Asn];
 #[derive(Clone, Copy)]
 pub enum GeoRefresh<'a> {
     Due,
+    /// Check every available source, even when no active rule references it.
+    All,
     Source(&'a str),
 }
 
@@ -270,6 +272,7 @@ pub async fn prepare_geo_with(
 ) -> Result<bool, String> {
     let effective = config.effective()?;
     let required = match refresh {
+        GeoRefresh::All => FILES.to_vec(),
         GeoRefresh::Due => crate::engine::required_geo_files(&effective, mobile)?,
         GeoRefresh::Source(id) => vec![
             effective
@@ -280,7 +283,7 @@ pub async fn prepare_geo_with(
                 .ok_or("Geo data provider not found")?,
         ],
     };
-    let force = matches!(refresh, GeoRefresh::Source(_));
+    let force = !matches!(refresh, GeoRefresh::Due);
     let mut paths = geo_data_files(&effective)?;
     let mut staged = Vec::new();
     let now = SystemTime::now()

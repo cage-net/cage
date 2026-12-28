@@ -244,6 +244,22 @@ impl Controller {
                 authorization,
             } => self.discover_provider(&target, authorization.as_deref()),
             Request::Update { id } => self.update_provider(id),
+            Request::UpdateGeo => {
+                let _updating = self.provider_update.lock().unwrap();
+                let (config, revision) = {
+                    let state = self.state.lock().unwrap();
+                    (state.saved.config.clone(), state.saved.revision)
+                };
+                let mode = engine::providers::GeoRefresh::All;
+                let changed = if let Some(config) = config {
+                    self.refresh_geo(config, revision, mode)?
+                } else {
+                    // Allow downloads before the first profile without applying an empty profile.
+                    let empty = serde_json::from_str("{}").map_err(|e| e.to_string())?;
+                    super::prepare_geo(&empty, Some(self.provider_directory()), None, mode)?
+                };
+                Ok(changed.to_string())
+            }
             Request::StoreCredential { id, credential } => {
                 super::credentials::store(Some(self.provider_directory()), &id, &credential)?;
                 Ok("null".into())
@@ -576,7 +592,7 @@ impl Controller {
         config: ProxyConfig,
         revision: u64,
         mode: engine::providers::GeoRefresh<'_>,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         let changed = super::prepare_geo(&config, Some(self.provider_directory()), None, mode)?;
         if changed {
             let mut state = self.state.lock().unwrap();
@@ -584,7 +600,7 @@ impl Controller {
             self.apply_config(&mut state, config.clone(), revision, &[])?;
             self.notify_config_transition(&state, (revision, enabled), Some(&config));
         }
-        Ok(())
+        Ok(changed)
     }
 }
 

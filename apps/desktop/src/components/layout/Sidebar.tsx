@@ -9,6 +9,7 @@ import {
   ChartColumnStacked,
   ArrowLeftRight,
   Globe,
+  Info,
   Route,
   ScrollText,
   Stethoscope,
@@ -73,6 +74,7 @@ type NavItemKey =
   | 'inbounds'
   | 'diagnostics'
   | 'settings'
+  | 'about'
 
 type NavItem = { key: NavItemKey; icon: React.ElementType }
 
@@ -104,6 +106,7 @@ const NAV_GROUPS: { id: NavGroupId; items: NavItem[] }[] = [
     items: [
       { key: 'diagnostics', icon: Stethoscope },
       { key: 'settings', icon: Settings2 },
+      { key: 'about', icon: Info },
     ],
   },
 ]

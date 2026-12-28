@@ -5,8 +5,13 @@
     "network": "网络",
     "tweak": "调优",
     "advanced": "高级",
-    "data": "数据管理",
-    "system": "系统"
+    "data": "数据管理"
+  },
+  "about": {
+    "build": {
+      "title": "版本与构建",
+      "copyInfo": "复制环境信息"
+    }
   },
   "dataOffline": "连接后台后可管理统计与历史数据。",
   "guide": {
@@ -155,7 +160,7 @@
     }
   },
   "data": {
-    "title": "数据管理",
+    "title": "统计与历史",
     "intro": "清除不影响代理配置和当前连接，也不会改变记录开关。",
     "total": "共 {{size}}",
     "refreshSize": "刷新数据大小",
@@ -572,12 +577,12 @@
     },
     "capture": {
       "title": "选择接管模式",
-      "subtitle": "选择适合当前设备的默认接管模式，之后随时可在「设置 › 系统」中切换。",
+      "subtitle": "选择适合当前设备的默认接管模式，之后随时可在「设置 › 网络」中切换。",
       "selectPrompt": "请选择接管模式。",
       "deployed": "已部署",
       "hints": {
         "systemProxy": "零系统侵入，开启后自动写入系统 HTTP / SOCKS 代理设置，关闭时自动恢复。",
-        "tun": "虚拟网卡模式将接管所选网段流量，进入后可在「设置 › 系统」中细调路由与排除网段。",
+        "tun": "虚拟网卡模式将接管所选网段流量，进入后可在「设置 › 网络」中细调路由与排除网段。",
         "windowsTransparentReady": "外部 NetFilter2 组件已就绪（{{version}}，独立驱动服务 {{driverName}}），通过系统服务按进程透明接管流量。",
         "windowsTransparentMissing": "透明代理需要导入外部 NetFilter2 组件，导入后将以独立服务隔离管理，不改动系统已有驱动。",
         "windowsVpn": "通过系统 VPN 插件接管网络流量，暂不支持分应用接管与 IPv6 流量。",

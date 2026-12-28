@@ -44,7 +44,8 @@
       "latencyTest": "connection testing",
       "memoryStats": "memory statistics",
       "storageStats": "storage usage statistics",
-      "remoteManagement": "remote management"
+      "remoteManagement": "remote management",
+      "runtimeLogs": "runtime logs"
     }
   },
   "common": {

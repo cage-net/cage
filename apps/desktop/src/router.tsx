@@ -17,6 +17,7 @@ import { NearbyDevicesView } from '@/components/views/NearbyDevicesView'
 import { WelcomeView } from '@/components/views/welcome/WelcomeView'
 import { pickWelcomeStep, type WelcomeStepId } from '@/components/views/welcome/steps'
 import {
+  AboutRoute,
   ConnectionsRoute,
   DiagnosticsRoute,
   DnsRoute,
@@ -50,7 +51,7 @@ import {
   validateLogsSearch,
   validateQualitySearch,
 } from '@/lib/tab-routes'
-import { isMacDesktop } from '@/lib/platform'
+import { remoteAddress } from '@/lib/remote-backends'
 import type { TabKey } from '@/types'
 
 let legacyTabHandled = false
@@ -163,7 +164,7 @@ const usageRoute = createRoute({
 const logsRoute = createRoute({
   getParentRoute: () => workspaceRoute,
   path: '/logs',
-  validateSearch: (search: Record<string, unknown>) => validateLogsSearch(search, isMacDesktop),
+  validateSearch: (search: Record<string, unknown>) => validateLogsSearch(search, isTauri() && !remoteAddress),
   staticData: { tab: 'logs', tabbed: true, viewport: true },
   component: LogsRoute,
 })
@@ -325,11 +326,18 @@ const nearbyDevicesRoute = createRoute({
   component: NearbyDevicesView,
 })
 
+const aboutRoute = createRoute({
+  getParentRoute: () => workspaceRoute,
+  path: '/about',
+  staticData: { tab: 'about' },
+  component: AboutRoute,
+})
+
 const systemRoute = createRoute({
   getParentRoute: () => workspaceRoute,
   path: '/system',
   beforeLoad: () => {
-    throw redirect({ to: '/settings', search: { tab: 'system' }, replace: true })
+    throw redirect({ to: '/about', replace: true })
   },
 })
 
@@ -357,6 +365,7 @@ const routeTree = rootRoute.addChildren([
     tlsCaptureRoute,
     diagnosticsRoute,
     nearbyDevicesRoute,
+    aboutRoute,
     systemRoute,
     welcomeRoute,
   ]),

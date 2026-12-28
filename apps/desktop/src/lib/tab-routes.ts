@@ -25,6 +25,7 @@ export const TAB_PATHS = {
   'tls-capture': '/tls-capture',
   diagnostics: '/diagnostics',
   system: '/system',
+  about: '/about',
 } as const satisfies Record<TabKey, string>
 
 export type AppPath = (typeof TAB_PATHS)[TabKey]
@@ -38,7 +39,7 @@ export const PROFILES_TABS = ['list', 'json'] as const
 export const PROXIES_TABS = ['proxies', 'groups', 'providers', 'endpoints'] as const
 export const DNS_TABS = ['common', 'global', 'rule', 'direct'] as const
 export const RULES_TABS = ['classifier', 'rules', 'ruleSets', 'scripts', 'statistics'] as const
-export const SETTINGS_TABS = ['general', 'network', 'tweak', 'advanced', 'data', 'system'] as const
+export const SETTINGS_TABS = ['general', 'network', 'tweak', 'advanced', 'data'] as const
 export const TLS_TABS = ['settings', 'certificate'] as const
 export const DIAGNOSTIC_TOOLS: readonly DiagnosticTool[] = [
   'iperf3',

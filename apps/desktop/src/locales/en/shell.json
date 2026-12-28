@@ -20,6 +20,7 @@
     "tweak": "Tweak",
     "config": "Configuration",
     "system": "System",
+    "about": "About",
     "diagnostics": "Diagnostics",
     "tls-capture": "TLS Decryption",
     "nearby-devices": "Nearby Devices"
@@ -91,7 +92,8 @@
       "dns": "DNS",
       "inbounds": "Inbounds",
       "diagnostics": "Diagnostics",
-      "settings": "Settings"
+      "settings": "Settings",
+      "about": "About"
     },
     "proxy": "Proxy",
     "proxyActive": "Proxy Active",

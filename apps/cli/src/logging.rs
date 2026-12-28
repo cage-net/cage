@@ -37,6 +37,35 @@ pub fn init(level: Option<LogLevel>) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+#[cfg(feature = "daemon")]
+pub fn init_daemon(
+    level: Option<LogLevel>,
+    state_directory: &std::path::Path,
+    stderr: bool,
+) -> Result<(), String> {
+    use tracing_subscriber::{Layer, layer::SubscriberExt, util::SubscriberInitExt};
+
+    let file_layer = runtime::logging::layer(state_directory)?;
+    if stderr {
+        let stderr_filter = filter(level, std::env::var("RUST_LOG").ok())?;
+        let stderr_layer = tracing_subscriber::fmt::layer()
+            .with_writer(std::io::stderr)
+            .with_ansi(std::io::stderr().is_terminal())
+            .with_target(true)
+            .with_filter(stderr_filter);
+        tracing_subscriber::registry()
+            .with(file_layer)
+            .with(stderr_layer)
+            .try_init()
+            .map_err(|error| error.to_string())
+    } else {
+        tracing_subscriber::registry()
+            .with(file_layer)
+            .try_init()
+            .map_err(|error| error.to_string())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

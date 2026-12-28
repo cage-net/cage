@@ -61,7 +61,22 @@ async fn main() {
         .or(matches!(args.command, cli::Command::Bench(_)).then_some(cli::LogLevel::Off));
     #[cfg(not(feature = "bench"))]
     let log_level = args.log_level;
-    if let Err(error) = logging::init(log_level) {
+    #[cfg(feature = "daemon")]
+    let init_logging = if let cli::Command::Daemon(ref daemon_args) = args.command
+        && !daemon_args.preflight
+    {
+        let state_dir = daemon::state_directory(daemon_args);
+        #[cfg(windows)]
+        let stderr = !daemon_args.service;
+        #[cfg(not(windows))]
+        let stderr = true;
+        logging::init_daemon(log_level, &state_dir, stderr)
+    } else {
+        logging::init(log_level)
+    };
+    #[cfg(not(feature = "daemon"))]
+    let init_logging = logging::init(log_level);
+    if let Err(error) = init_logging {
         eprintln!("failed to initialize logging: {error}");
         std::process::exit(1);
     }

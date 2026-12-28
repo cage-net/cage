@@ -5,8 +5,13 @@
     "network": "Network",
     "tweak": "Tweak",
     "advanced": "Advanced",
-    "data": "Data",
-    "system": "System"
+    "data": "Data"
+  },
+  "about": {
+    "build": {
+      "title": "Version & Build",
+      "copyInfo": "Copy Environment Info"
+    }
   },
   "dataOffline": "Connect to a service to manage statistics and history.",
   "guide": {
@@ -155,7 +160,7 @@
     }
   },
   "data": {
-    "title": "Data Management",
+    "title": "Statistics & History",
     "intro": "Clearing data does not affect your profiles, active connections, or logging switches.",
     "total": "Total {{size}}",
     "refreshSize": "Refresh storage usage",
@@ -572,12 +577,12 @@
     },
     "capture": {
       "title": "Choose Capture Mode",
-      "subtitle": "Pick the default capture mode for this device. You can switch anytime in Settings › System.",
+      "subtitle": "Pick the default capture mode for this device. You can switch anytime in Settings › Network.",
       "selectPrompt": "Select a capture mode.",
       "deployed": "installed",
       "hints": {
         "systemProxy": "Non-invasive: automatically applies system HTTP/SOCKS proxy settings when turned on and restores them when off.",
-        "tun": "TUN mode captures traffic for selected CIDRs. Fine-tune routes and exclusions anytime in Settings › System.",
+        "tun": "TUN mode captures traffic for selected CIDRs. Fine-tune routes and exclusions anytime in Settings › Network.",
         "windowsTransparentReady": "External NetFilter2 component is ready ({{version}}, isolated service {{driverName}}), capturing traffic transparently per process.",
         "windowsTransparentMissing": "Transparent Proxy requires importing an external NetFilter2 component, managed as an isolated service without altering existing drivers.",
         "windowsVpn": "Captures traffic via the system VPN adapter. Per-app capture and IPv6 traffic are not supported yet.",

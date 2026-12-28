@@ -146,11 +146,13 @@ export function Toggle({
   label,
   hint,
   checked,
+  disabled,
   onChange,
 }: {
   label: string
   hint?: string
   checked: boolean
+  disabled?: boolean
   onChange: (value: boolean) => void
 }) {
   if (useFieldRowLayout()) {
@@ -160,14 +162,14 @@ export function Toggle({
           <span className="block text-[13px]">{label}</span>
           {hint && <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{hint}</span>}
         </span>
-        <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
+        <Switch aria-label={label} checked={checked} disabled={disabled} onCheckedChange={onChange} />
       </Label>
     )
   }
   return (
     <Label className="flex items-center justify-between gap-3 font-normal">
       <span>{label}</span>
-      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
+      <Switch aria-label={label} checked={checked} disabled={disabled} onCheckedChange={onChange} />
     </Label>
   )
 }

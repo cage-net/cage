@@ -44,7 +44,8 @@
       "latencyTest": "连接测试",
       "memoryStats": "内存统计",
       "storageStats": "数据占用统计",
-      "remoteManagement": "远程管理"
+      "remoteManagement": "远程管理",
+      "runtimeLogs": "运行日志"
     }
   },
   "common": {

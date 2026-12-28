@@ -749,6 +749,7 @@ export type TabKey =
   | 'topology'
   | 'config'
   | 'system'
+  | 'about'
   | 'diagnostics'
   | 'tls-capture'
   | 'http-records'

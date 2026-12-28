@@ -8,7 +8,7 @@ use std::{
 };
 use tracing_appender::non_blocking::{ErrorCounter, WorkerGuard};
 use tracing_subscriber::{
-    filter::LevelFilter, layer::SubscriberExt, reload, util::SubscriberInitExt,
+    Layer, filter::LevelFilter, layer::SubscriberExt, reload, util::SubscriberInitExt,
 };
 
 const FILE_BYTES: u64 = 5 * 1024 * 1024;
@@ -58,9 +58,12 @@ pub fn init_with_existing_logger(state_directory: &Path) -> Result<(), String> {
     init_inner(state_directory, false)
 }
 
-fn init_inner(state_directory: &Path, install_log_bridge: bool) -> Result<(), String> {
+/// Creates a composable file logging layer for callers that install their own `tracing_subscriber` registry (such as `cage daemon`).
+pub fn layer(
+    state_directory: &Path,
+) -> Result<Box<dyn Layer<tracing_subscriber::Registry> + Send + Sync>, String> {
     if LOGGING.get().is_some() {
-        return Ok(());
+        return Err("Runtime logging is already initialized".to_string());
     }
     let directory = state_directory.join("logs");
     fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
@@ -85,19 +88,11 @@ fn init_inner(state_directory: &Path, install_log_bridge: bool) -> Result<(), St
         .finish(SharedWriter(shared.clone()));
     let dropped = writer.error_counter();
     let (filter, handle) = reload::Layer::new(level_filter(level));
-    let subscriber = tracing_subscriber::registry()
-        .with(filter)
-        .with(
-            tracing_subscriber::fmt::layer()
-                .json()
-                .with_ansi(false)
-                .with_writer(writer),
-        );
-    if install_log_bridge {
-        subscriber.try_init().map_err(|e| e.to_string())?;
-    } else {
-        tracing::subscriber::set_global_default(subscriber).map_err(|e| e.to_string())?;
-    }
+    let file_layer = tracing_subscriber::fmt::layer()
+        .json()
+        .with_ansi(false)
+        .with_writer(writer)
+        .with_filter(filter);
     LOGGING
         .set(Logging {
             directory,
@@ -107,7 +102,21 @@ fn init_inner(state_directory: &Path, install_log_bridge: bool) -> Result<(), St
             writer: shared,
             _guard: guard,
         })
-        .map_err(|_| "Runtime logging is already initialized".to_string())
+        .map_err(|_| "Runtime logging is already initialized".to_string())?;
+    Ok(Box::new(file_layer))
+}
+
+fn init_inner(state_directory: &Path, install_log_bridge: bool) -> Result<(), String> {
+    if LOGGING.get().is_some() {
+        return Ok(());
+    }
+    let subscriber = tracing_subscriber::registry().with(layer(state_directory)?);
+    if install_log_bridge {
+        subscriber.try_init().map_err(|e| e.to_string())?;
+    } else {
+        tracing::subscriber::set_global_default(subscriber).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 fn active() -> Result<&'static Logging, String> {

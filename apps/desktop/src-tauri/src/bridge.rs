@@ -347,6 +347,10 @@ impl Backend for Bridge {
         &self,
         level: Option<runtime::logging::LogLevel>,
     ) -> Result<runtime::logging::Settings, String> {
+        #[cfg(windows)]
+        if self.vpn.selected() {
+            return Err(crate::l10n::vpn_unsupported("runtimeLogs"));
+        }
         let reply = self.call_action(Action::LogSettings { level })?;
         serde_json::from_str(
             reply
@@ -358,6 +362,10 @@ impl Backend for Bridge {
     }
 
     fn read_runtime_logs(&self) -> Result<String, String> {
+        #[cfg(windows)]
+        if self.vpn.selected() {
+            return Err(crate::l10n::vpn_unsupported("runtimeLogs"));
+        }
         self.call_action(Action::ReadLogs)?
             .answer
             .ok_or_else(|| crate::l10n::text("runtime.noRuntimeLogs"))

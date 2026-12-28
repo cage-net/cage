@@ -1,10 +1,11 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
+import { isTauri } from '@tauri-apps/api/core'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { backend } from '@/lib/backend'
-import type { CaptureSettings, CaptureStatus } from '@/lib/capture-settings'
+import { activeCaptureMode, type CaptureSettings, type CaptureStatus } from '@/lib/capture-settings'
 import { remoteAddress } from '@/lib/remote-backends'
 import { modeDns } from '@/lib/routing'
 import type { ProxyStatus, Settings } from '@/types'
@@ -19,19 +20,20 @@ import {
 } from '@/components/common/ConfigForm'
 import { PageTabs } from '@/components/layout/PageTabs'
 import { ApplicationFilterMode } from './ApplicationFilterMode'
+import { CaptureModeSection } from './CaptureModeSection'
+import { DnsLogSection } from './DnsLogSection'
+import { GeoDataSection } from './GeoDataSection'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocale } from '@/hooks/use-locale'
 import { LOCALE_NATIVE_NAMES } from '@/lib/i18n'
-import { isMacDesktop, isWindowsDesktop } from '@/lib/platform'
+import { isMacDesktop } from '@/lib/platform'
 import { useRouteTab } from '@/hooks/use-route-tab'
 import { type SETTINGS_TABS } from '@/lib/tab-routes'
-import { UpdateCard } from './UpdateCard'
 import { RuntimeLogSettings } from '../logs/RuntimeLogs'
 import { DataManagement } from './DataManagement'
 import { ManagementPassword } from './ManagementPassword'
 import { TrafficPanelSettings } from './TrafficPanelSettings'
 import { TweakView } from '../TweakView'
-import { SystemView } from '../system/SystemView'
 import { cleanSettings, settingsError } from '@/lib/config-form'
 
 type SystemSectionProps = {
@@ -41,7 +43,6 @@ type SystemSectionProps = {
   dnsError?: string
   unavailable: boolean
   onToggleDns: (enabled: boolean) => void
-  onRefresh: () => void
   capture?: CaptureStatus | null
   captureError?: string
   onCaptureSettings?: (settings: CaptureSettings) => Promise<void>
@@ -64,7 +65,6 @@ const SETTING_TAB_IDS: readonly SettingsTab[] = [
   'tweak',
   'advanced',
   'data',
-  'system',
 ]
 
 export function SettingsView(props: Props) {
@@ -72,6 +72,10 @@ export function SettingsView(props: Props) {
   const [tab, setTab] = useRouteTab<SettingsTab>('general')
   const isFormTab = tab === 'network' || tab === 'advanced'
   const settingTabs = SETTING_TAB_IDS.map((value) => ({ value, label: t(`tabs.${value}`) }))
+  const system = props.system
+  const isMac = isMacDesktop || system?.status?.backend === 'macos' || system?.status?.backend === 'macos-packet'
+  const captureMode = system?.capture?.settings.mode ?? activeCaptureMode(system?.status?.backend)
+  const usesExtension = isMac && captureMode !== 'systemProxy' && captureMode !== 'tun'
 
   return (
     <>
@@ -80,10 +84,19 @@ export function SettingsView(props: Props) {
         <div className="space-y-8">
           <AppearanceSection />
           {!remoteAddress && isMacDesktop && <TrafficPanelSettings />}
-          <ManagementPassword />
           {!remoteAddress && <WelcomeGuideSection />}
-          {!remoteAddress && (isWindowsDesktop || isMacDesktop) && <UpdateCard />}
         </div>
+      )}
+      {tab === 'network' && system && (
+        <CaptureModeSection
+          status={system.status}
+          busy={props.busy}
+          dnsBusy={system.dnsBusy}
+          unavailable={system.unavailable}
+          capture={system.capture}
+          captureError={system.captureError}
+          onCaptureSettings={system.onCaptureSettings}
+        />
       )}
       <ConfigSections {...props} tab={tab} visible={isFormTab} />
       {tab === 'tweak' && (
@@ -95,13 +108,10 @@ export function SettingsView(props: Props) {
         />
       )}
       {tab === 'data' && (
-        backend ? <DataManagement /> : <p className="text-sm text-muted-foreground">{t('dataOffline')}</p>
-      )}
-      {tab === 'system' && props.system && (
-        <SystemView
-          {...props.system}
-          busy={props.busy}
-        />
+        <div className="space-y-8">
+          {isTauri() && <GeoDataSection usesExtension={usesExtension} />}
+          {backend ? <DataManagement /> : <p className="text-sm text-muted-foreground">{t('dataOffline')}</p>}
+        </div>
       )}
     </>
   )
@@ -187,14 +197,14 @@ function AppearanceSection() {
   )
 }
 
-function ConfigSections({ settings, busy, isProxyRunning, supportsConnectionRates, onUpdate, tab, visible }: Props & { tab: SettingsTab; visible: boolean }) {
+function ConfigSections({ settings, busy, isProxyRunning, supportsConnectionRates, onUpdate, system, tab, visible }: Props & { tab: SettingsTab; visible: boolean }) {
   const { t } = useTranslation(['settings', 'common'])
   const saved = {
     applicationFilter: settings.applicationFilter,
     bypassCidr: settings.bypassCidr,
     bypassPorts: settings.bypassPorts,
     bypassDscp: settings.bypassDscp,
-    egress:settings.egress,
+    egress: settings.egress,
     privacy: { blockStun: settings.privacy?.blockStun ?? false },
     controller: settings.controller,
     connectionRateHistory: settings.connectionRateHistory ?? false,
@@ -226,78 +236,70 @@ function ConfigSections({ settings, busy, isProxyRunning, supportsConnectionRate
           if (tab === 'advanced') {
             return (
               <>
-              {supportsConnectionRates && <Section title={t('advanced.traffic.title')}>
-                <Toggle
-                  label={t('advanced.traffic.connectionRateHistory')}
-                  checked={draft.connectionRateHistory}
-                  onChange={(connectionRateHistory) => patch({ connectionRateHistory })}
-                  hint={t('advanced.traffic.connectionRateHistoryHint')}
-                />
-              </Section>}
-              <Section title={t('advanced.controller.title')}>
-                <Toggle
-                  label={t('advanced.controller.enable')}
-                  checked={!!controller}
-                  onChange={(enabled) =>
-                    patch({ controller: enabled ? { listen: '127.0.0.1:9090', webui: true } : undefined })
-                  }
-                />
-                {controller && (
-                  <>
-                    <ListField
-                      label={t('advanced.controller.listen')}
-                      value={controller.listen}
-                      onChange={(listen) => patch({ controller: { ...controller, listen } })}
-                      hint={t('advanced.controller.listenHint')}
-                      required
-                    />
-                    <Toggle
-                      label={t('advanced.controller.webui')}
-                      checked={controller.webui ?? true}
-                      onChange={(webui) => patch({ controller: { ...controller, webui } })}
-                    />
-                    <TextField
-                      label={t('advanced.controller.domain')}
-                      value={controller.domain ?? ''}
-                      onChange={(domain) => patch({ controller: { ...controller, domain } })}
-                      hint={t('advanced.controller.domainHint')}
-                    />
-                    <TextField
-                      label={t('advanced.controller.httpsHost')}
-                      value={controller.httpsHost ?? ''}
-                      onChange={(httpsHost) => patch({ controller: { ...controller, httpsHost } })}
-                      placeholder="manage.example.com"
-                    />
-                    <TextField
-                      label={t('advanced.controller.lanHttp')}
-                      value={controller.lanHttp ?? ''}
-                      onChange={(lanHttp) => patch({ controller: { ...controller, lanHttp } })}
-                      placeholder="192.168.1.1:1909"
-                      hint={t('advanced.controller.lanHttpHint')}
-                    />
-                    <TextField
-                      label={t('advanced.controller.address')}
-                      value={controller.address ?? ''}
-                      onChange={(address) => patch({ controller: { ...controller, address } })}
-                      placeholder="198.19.255.254"
-                    />
-                  </>
-                )}
-              </Section>
+                {supportsConnectionRates && <Section title={t('advanced.traffic.title')}>
+                  <Toggle
+                    label={t('advanced.traffic.connectionRateHistory')}
+                    checked={draft.connectionRateHistory}
+                    onChange={(connectionRateHistory) => patch({ connectionRateHistory })}
+                    hint={t('advanced.traffic.connectionRateHistoryHint')}
+                  />
+                </Section>}
+                <Section title={t('advanced.controller.title')}>
+                  <Toggle
+                    label={t('advanced.controller.enable')}
+                    checked={!!controller}
+                    onChange={(enabled) =>
+                      patch({ controller: enabled ? { listen: '127.0.0.1:9090', webui: true } : undefined })
+                    }
+                  />
+                  {controller && (
+                    <>
+                      <ListField
+                        label={t('advanced.controller.listen')}
+                        value={controller.listen}
+                        onChange={(listen) => patch({ controller: { ...controller, listen } })}
+                        hint={t('advanced.controller.listenHint')}
+                        required
+                      />
+                      <Toggle
+                        label={t('advanced.controller.webui')}
+                        checked={controller.webui ?? true}
+                        onChange={(webui) => patch({ controller: { ...controller, webui } })}
+                      />
+                      <TextField
+                        label={t('advanced.controller.domain')}
+                        value={controller.domain ?? ''}
+                        onChange={(domain) => patch({ controller: { ...controller, domain } })}
+                        hint={t('advanced.controller.domainHint')}
+                      />
+                      <TextField
+                        label={t('advanced.controller.httpsHost')}
+                        value={controller.httpsHost ?? ''}
+                        onChange={(httpsHost) => patch({ controller: { ...controller, httpsHost } })}
+                        placeholder="manage.example.com"
+                      />
+                      <TextField
+                        label={t('advanced.controller.lanHttp')}
+                        value={controller.lanHttp ?? ''}
+                        onChange={(lanHttp) => patch({ controller: { ...controller, lanHttp } })}
+                        placeholder="192.168.1.1:1909"
+                        hint={t('advanced.controller.lanHttpHint')}
+                      />
+                      <TextField
+                        label={t('advanced.controller.address')}
+                        value={controller.address ?? ''}
+                        onChange={(address) => patch({ controller: { ...controller, address } })}
+                        placeholder="198.19.255.254"
+                      />
+                    </>
+                  )}
+                </Section>
               </>
             )
           }
 
           return (
             <>
-              <Section title={t('network.privacy.title')}>
-                <Toggle
-                  label={t('network.privacy.blockStun')}
-                  checked={draft.privacy?.blockStun ?? false}
-                  onChange={(blockStun) => patch({ privacy: { ...draft.privacy, blockStun } })}
-                  hint={t('network.privacy.blockStunHint')}
-                />
-              </Section>
               <Section title={t('network.appFilter.title')}>
                 <ApplicationFilterMode
                   value={filter.mode}
@@ -333,19 +335,38 @@ function ConfigSections({ settings, busy, isProxyRunning, supportsConnectionRate
                   hint={t('network.bypass.dscpHint')}
                 />
               </Section>
+              <Section title={t('network.privacy.title')}>
+                <Toggle
+                  label={t('network.privacy.blockStun')}
+                  checked={draft.privacy?.blockStun ?? false}
+                  onChange={(blockStun) => patch({ privacy: { ...draft.privacy, blockStun } })}
+                  hint={t('network.privacy.blockStunHint')}
+                />
+              </Section>
               <Section title={t('network.egress.title')}>
-                <NumberField label={t('network.egress.soMark')} value={draft.egress?.mark} min={1} max={4294967295} onChange={mark=>patch({egress:{...draft.egress,mark}})} placeholder={t('common:labels.systemDefault')} />
-                <TextField label={t('network.egress.interface')} value={draft.egress?.interface??""} onChange={value=>patch({egress:{...draft.egress,interface:value||undefined}})} placeholder={t('common:labels.systemDefault')} />
-                <TextField label={t('network.egress.sourceIpv4')} value={draft.egress?.sourceIpv4??""} onChange={value=>patch({egress:{...draft.egress,sourceIpv4:value||undefined}})} placeholder={t('network.egress.systemChoice')} />
-                <TextField label={t('network.egress.sourceIpv6')} value={draft.egress?.sourceIpv6??""} onChange={value=>patch({egress:{...draft.egress,sourceIpv6:value||undefined}})} placeholder={t('network.egress.systemChoice')} />
-                <Choice label={t('network.egress.targetFamily')} value={draft.egress?.targetFamily??"dual"} onChange={targetFamily=>patch({egress:{...draft.egress,targetFamily}})} options={[{value:"dual",label:t('network.egress.families.dual')},{value:"ipv4",label:t('network.egress.families.ipv4')},{value:"ipv6",label:t('network.egress.families.ipv6')}]} />
+                <NumberField label={t('network.egress.soMark')} value={draft.egress?.mark} min={1} max={4294967295} onChange={mark => patch({ egress: { ...draft.egress, mark } })} placeholder={t('common:labels.systemDefault')} />
+                <TextField label={t('network.egress.interface')} value={draft.egress?.interface ?? ''} onChange={value => patch({ egress: { ...draft.egress, interface: value || undefined } })} placeholder={t('common:labels.systemDefault')} />
+                <TextField label={t('network.egress.sourceIpv4')} value={draft.egress?.sourceIpv4 ?? ''} onChange={value => patch({ egress: { ...draft.egress, sourceIpv4: value || undefined } })} placeholder={t('network.egress.systemChoice')} />
+                <TextField label={t('network.egress.sourceIpv6')} value={draft.egress?.sourceIpv6 ?? ''} onChange={value => patch({ egress: { ...draft.egress, sourceIpv6: value || undefined } })} placeholder={t('network.egress.systemChoice')} />
+                <Choice label={t('network.egress.targetFamily')} value={draft.egress?.targetFamily ?? 'dual'} onChange={targetFamily => patch({ egress: { ...draft.egress, targetFamily } })} options={[{ value: 'dual', label: t('network.egress.families.dual') }, { value: 'ipv4', label: t('network.egress.families.ipv4') }, { value: 'ipv6', label: t('network.egress.families.ipv6') }]} />
                 <p className="text-xs text-muted-foreground">{t('network.egress.overrideHint')}</p>
               </Section>
             </>
           )
         }}
       </ConfigForm>
-      {tab === 'advanced' && isMacDesktop && <RuntimeLogSettings />}
+      {tab === 'advanced' && <ManagementPassword />}
+      {tab === 'advanced' && system && (
+        <DnsLogSection
+          status={system.status}
+          dnsEnabled={system.dnsEnabled}
+          dnsBusy={system.dnsBusy}
+          dnsError={system.dnsError}
+          unavailable={system.unavailable}
+          onToggleDns={system.onToggleDns}
+        />
+      )}
+      {tab === 'advanced' && isTauri() && !remoteAddress && <RuntimeLogSettings />}
     </div>
   )
 }

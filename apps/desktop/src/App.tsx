@@ -13,7 +13,7 @@ import type { ConfigDocument } from '@/lib/config-v1.generated'
 import { RoutingControl } from '@/components/common/RoutingControl'
 import { routingView, changeRouting } from '@/lib/routing'
 import { Sidebar } from '@/components/layout/Sidebar'
-import { MacUpdateNotice } from '@/components/views/settings/UpdateCard'
+import { MacUpdateNotice } from '@/components/views/about/UpdateCard'
 import { WindowControls } from '@/components/layout/WindowControls'
 import { PageActionsSlot, PageSurfaceSlot, PageTitleSlot } from '@/components/layout/page-actions-slot'
 import { isMacDesktop, isWindowsDesktop } from '@/lib/platform'
@@ -392,7 +392,7 @@ export function DesktopShell() {
     }
   }, [refreshConnections])
 
-  // DNS log status is displayed on the Settings (System) page.
+  // DNS log status is displayed on the Settings (Advanced) page.
   const showsDns = visible && currentTab === 'settings'
   useEffect(() => {
     const api = backend
@@ -833,7 +833,7 @@ export function DesktopShell() {
           </header>
         )}
         {isMacDesktop && !remoteAddress && !mockConnections && (
-          <MacUpdateNotice inSettings={currentTab === 'settings'} onOpen={() => selectTab('settings')} />
+          <MacUpdateNotice inAbout={currentTab === 'about'} onOpen={() => selectTab('about')} />
         )}
         {readOnlyProfile && currentProfile && (
           <div role="status" className="mx-6 mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">

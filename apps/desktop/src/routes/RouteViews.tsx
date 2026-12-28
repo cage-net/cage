@@ -14,6 +14,7 @@ import { DnsView } from '@/components/views/dns/DnsView'
 import { RulesView } from '@/components/views/RulesView'
 import { TopologyView } from '@/components/views/TopologyView'
 import { SettingsView } from '@/components/views/settings/SettingsView'
+import { AboutView } from '@/components/views/about/AboutView'
 import { TlsCaptureView } from '@/components/views/TlsCaptureView'
 import { NetworkDiagnosticsView } from '@/components/views/diagnostics/NetworkDiagnosticsView'
 import { PageTabs } from '@/components/layout/PageTabs'
@@ -299,7 +300,6 @@ export function SettingsRoute() {
     unavailable,
     toggleDns,
     changeCaptureSettings,
-    refresh,
     handleUpdateProxies,
   } = useDesktopApp()
   const [capture, setCapture] = useState<CaptureStatus | null>(null)
@@ -337,8 +337,19 @@ export function SettingsRoute() {
             setCapture((current) => current ? { ...current, settings: next } : null)
           }
         } : undefined,
-        onRefresh: () => void refresh(),
       }}
+    />
+  )
+}
+
+export function AboutRoute() {
+  const { status, busy, unavailable, refresh } = useDesktopApp()
+  return (
+    <AboutView
+      status={status}
+      busy={busy}
+      unavailable={unavailable}
+      onRefresh={() => void refresh()}
     />
   )
 }

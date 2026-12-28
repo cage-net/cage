@@ -55,6 +55,14 @@ impl From<cli::Daemon> for Options {
     }
 }
 
+pub fn state_directory(args: &cli::Daemon) -> std::path::PathBuf {
+    let state = args
+        .state
+        .clone()
+        .unwrap_or_else(|| default_storage().state);
+    state.parent().unwrap_or(Path::new(".")).to_path_buf()
+}
+
 pub async fn daemon_command(args: cli::Daemon) -> Result<(), String> {
     if args.preflight {
         let storage = Options::from(args).storage;

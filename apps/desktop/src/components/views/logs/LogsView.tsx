@@ -27,7 +27,8 @@ import { addRuleMenu } from '@/lib/quick-rule-menu'
 import { useQuickRule } from '@/hooks/use-quick-rule'
 import { hostCidr, type ConnectionCondition } from '@/lib/connection-config'
 import { ConnectionQuickConfig, type QuickConfigProps } from '../connections/ConnectionQuickConfig'
-import { isMacDesktop } from '@/lib/platform'
+import { isTauri } from '@tauri-apps/api/core'
+import { remoteAddress } from '@/lib/remote-backends'
 import { RuntimeLogs } from './RuntimeLogs'
 import { RuntimeEvents } from './RuntimeEvents'
 
@@ -53,12 +54,13 @@ const COLUMNS: ColumnSpec[] = [
 export function LogsView({ status, events, onClear, logError, quickConfig }: LogsViewProps & { status: ProxyStatus | null }) {
   const { t } = useTranslation('observability')
   const [kind, setKind] = useRouteTab<'connections' | 'events' | 'runtime'>('connections')
+  const supportsRuntimeLogs = isTauri() && !remoteAddress
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <PageTabs label={t('logs.tabs.ariaLabel')} value={kind} onChange={setKind} options={[
         { value: 'connections', label: t('logs.tabs.connections') },
         { value: 'events', label: t('logs.tabs.events') },
-        ...(isMacDesktop ? [{ value: 'runtime' as const, label: t('logs.tabs.runtime') }] : []),
+        ...(supportsRuntimeLogs ? [{ value: 'runtime' as const, label: t('logs.tabs.runtime') }] : []),
       ]} />
       {kind === 'events' ? <div className="min-h-0 flex-1 overflow-y-auto">
         {status?.capabilities?.includes('runtimeEvents') ? <RuntimeEvents /> : <p className="text-sm text-muted-foreground">{t(status ? 'logs.eventsUnsupported.outdated' : 'logs.eventsUnsupported.disconnected')}</p>}

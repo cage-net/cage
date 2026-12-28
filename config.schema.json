@@ -3053,6 +3053,10 @@
             "name": {
               "type": "string"
             },
+            "optimisticConnect": {
+              "description": "Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.",
+              "type": "boolean"
+            },
             "type": {
               "type": "string",
               "enum": [
@@ -3133,6 +3137,10 @@
             "name": {
               "type": "string"
             },
+            "optimisticConnect": {
+              "description": "Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.",
+              "type": "boolean"
+            },
             "tls": {
               "$ref": "#/definitions/ServerTls"
             },
@@ -3184,6 +3192,10 @@
             },
             "name": {
               "type": "string"
+            },
+            "optimisticConnect": {
+              "description": "Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.",
+              "type": "boolean"
             },
             "tls": {
               "$ref": "#/definitions/ServerTls"

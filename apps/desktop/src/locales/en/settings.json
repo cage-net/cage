@@ -492,6 +492,8 @@
       "type": "Inbound Type",
       "listen": "Listen Addresses",
       "listenHint": "One address per line.",
+      "optimisticConnect": "Optimistic Connect",
+      "optimisticConnectHint": "Reply to CONNECT before remote target confirmation to save 1 RTT on Cage Wire and Cable; target failures close the tunnel after connect.",
       "bypassMark": "Outbound Bypass Mark",
       "tunInterfaceName": "TUN Interface Name",
       "tunBypassMode": "TUN Bypass Method",

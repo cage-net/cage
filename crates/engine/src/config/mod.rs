@@ -636,6 +636,16 @@ impl ProxyConfig {
                     inbound.name
                 ));
             }
+            if !matches!(
+                inbound.kind,
+                InboundKind::Mixed | InboundKind::Socks5 | InboundKind::Http
+            ) && inbound.optimistic_connect.is_some()
+            {
+                return Err(format!(
+                    "Inbound '{}': optimisticConnect is only supported on mixed, socks5, and http inbounds",
+                    inbound.name
+                ));
+            }
             for (index, user) in inbound.users.iter().enumerate() {
                 let id = user.id.clone().unwrap_or_else(|| {
                     if user.uuid.is_empty() {

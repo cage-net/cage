@@ -120,14 +120,9 @@ export function changeInboundType(inbound: InboundConfig, type: InboundKind): In
   if (type === 'cage-cable') return { name: inbound.name, type, listen: '127.0.0.1:443', access: 'direct', users: [{ uuid: '', password: '' }], tls: { certificate: '', privateKey: '' } }
   if (type === 'cage-wire') return { name: inbound.name, type, listen: '127.0.0.1:443', serviceId: '', users: [{ uuid: '', password: '' }], tls: { certificate: '', privateKey: '' } }
   if (type === 'vless' || type === 'tuic' || type === 'trojan' || type === 'anytls') return { name: inbound.name, type, listen: '127.0.0.1:443', users: [{ uuid: '', ...(type !== 'vless' ? { password: '' } : {}) }], ...(type !== 'vless' ? { tls: { certificate: '', privateKey: '' } } : {}) }
-  return type === 'tun'
-    ? { name: inbound.name, type, interfaceName: 'utun9', bypassInterface: '' }
-    : {
-        name: inbound.name,
-        type,
-        listen: '127.0.0.1:1080',
-        ...(type === 'transparent' ? { bypassMark: 255 } : {}),
-      }
+  if (type === 'tun') return { name: inbound.name, type, interfaceName: 'utun9', bypassInterface: '' }
+  if (type === 'transparent') return { name: inbound.name, type, listen: '127.0.0.1:1080', bypassMark: 255 }
+  return { name: inbound.name, type, listen: '127.0.0.1:1080' }
 }
 
 const cableAllowsDirect = (access?: InboundConfig extends never ? never : 'direct' | 'cdn' | ('direct' | 'cdn')[]) =>
@@ -193,6 +188,13 @@ export const cleanInbounds = (inbounds: InboundConfig[]): InboundConfig[] =>
       }
     }
     if (common.type === 'vless' || common.type === 'tuic' || common.type === 'trojan' || common.type === 'anytls') return { ...common, listen: listen.length === 1 ? listen[0] : listen, users: common.users.map((user) => ({ ...user, uuid: common.type === 'trojan' || common.type === 'anytls' ? undefined : user.uuid?.trim(), name: user.name?.trim() || undefined, flow: user.flow || undefined })), tls: common.tls && { ...common.tls, certificate: common.tls.certificate.trim(), privateKey: common.tls.privateKey.trim() } }
+    if (common.type === 'mixed') {
+      return {
+        ...common,
+        listen: listen.length === 1 ? listen[0] : listen,
+        optimisticConnect: common.optimisticConnect ? true : undefined,
+      }
+    }
     return { ...common, listen: listen.length === 1 ? listen[0] : listen }
   })
 
@@ -420,7 +422,7 @@ export function inboundsError(inbounds: InboundConfig[]): string | null {
       addresses.push(...listen)
       if (
         item.bypassMark !== undefined &&
-        (item.type === 'mixed' || !integer(item.bypassMark, 1, 4294967295))
+        (item.type !== 'transparent' || !integer(item.bypassMark, 1, 4294967295))
       )
         return i18n.t('validation:inbound.bypassMarkInvalid')
     }

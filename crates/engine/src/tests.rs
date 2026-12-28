@@ -257,6 +257,38 @@ fn transparent_inbound_configuration_and_rules() {
     invalid.inbounds[0].bypass_mark = None;
     assert!(invalid.validate().is_ok());
 }
+
+#[test]
+fn optimistic_connect_inbound_configuration_and_validation() {
+    let config = config(
+        r#"{"inbounds":[{"name":"local","type":"mixed","listen":"127.0.0.1:1080","optimisticConnect":true},{"name":"s5","type":"socks5","listen":"127.0.0.1:1081","optimisticConnect":false}]}"#,
+    );
+    assert!(config.validate().is_ok());
+    assert_eq!(config.inbounds[0].optimistic_connect, Some(true));
+    assert_eq!(config.inbounds[1].optimistic_connect, Some(false));
+    let encoded = serde_json::to_value(&config).unwrap();
+    assert_eq!(encoded["inbounds"][0]["optimisticConnect"], true);
+    assert_eq!(encoded["inbounds"][1]["optimisticConnect"], false);
+
+    let default_cfg =
+        config_from_json(serde_json::json!({"inbounds":[{"name":"local","type":"mixed","listen":"127.0.0.1:1080"}]}));
+    assert_eq!(default_cfg.inbounds[0].optimistic_connect, None);
+    assert!(serde_json::to_value(&default_cfg).unwrap()["inbounds"][0]
+        .get("optimisticConnect")
+        .is_none());
+
+    let mut invalid = default_cfg;
+    invalid.inbounds[0].kind = super::InboundKind::Transparent;
+    invalid.inbounds[0].bypass_mark = Some(255);
+    invalid.inbounds[0].optimistic_connect = Some(true);
+    assert!(invalid.validate().is_err());
+}
+
+fn config_from_json(value: serde_json::Value) -> ProxyConfig {
+    let parsed: ProxyConfig = serde_json::from_value(value).unwrap();
+    parsed.validate().unwrap();
+    parsed
+}
 use super::*;
 use flow::{AppProtocol, DomainSource, FlowDescriptor};
 

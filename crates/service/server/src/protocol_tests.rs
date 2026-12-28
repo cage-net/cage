@@ -1093,3 +1093,369 @@ async fn dynamic_acme_resolver_hot_swaps_tcp_and_quic_listeners_without_restart(
     conn.close(0u32.into(), b"done");
     quic_task.abort();
 }
+
+async fn start_mixed_inbound(
+    config: &mut ProxyConfig,
+) -> (SocketAddr, tokio::task::JoinHandle<io::Result<()>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    config.inbounds[0].listen = vec![address];
+    config.validate().unwrap();
+    let engine = Arc::new(Engine::new(config).unwrap());
+    let live = LiveEngine::new(engine, 0);
+    let task = tokio::spawn(serve_mixed(
+        listener,
+        config.inbounds[0].clone(),
+        live,
+        Arc::new(vec![address]),
+        None,
+    ));
+    (address, task)
+}
+
+async fn socks5_connect_reply(stream: &mut TcpStream, host: &str, port: u16) -> u8 {
+    stream.write_all(&[5, 1, 0]).await.unwrap();
+    let mut method = [0u8; 2];
+    stream.read_exact(&mut method).await.unwrap();
+    assert_eq!(method, [5, 0]);
+    let mut req = vec![5, 1, 0, 3, host.len() as u8];
+    req.extend_from_slice(host.as_bytes());
+    req.extend_from_slice(&port.to_be_bytes());
+    stream.write_all(&req).await.unwrap();
+    let mut head = [0u8; 4];
+    stream.read_exact(&mut head).await.unwrap();
+    assert_eq!(head[0], 5);
+    let addr_len = match head[3] {
+        1 => 4,
+        3 => {
+            let mut len = [0u8; 1];
+            stream.read_exact(&mut len).await.unwrap();
+            len[0] as usize
+        }
+        4 => 16,
+        other => panic!("unexpected SOCKS5 atyp {other}"),
+    };
+    let mut tail = vec![0u8; addr_len + 2];
+    stream.read_exact(&mut tail).await.unwrap();
+    head[1]
+}
+
+async fn http_connect_status(stream: &mut TcpStream, host: &str, port: u16) -> String {
+    let req = format!("CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n");
+    stream.write_all(req.as_bytes()).await.unwrap();
+    let mut buf = Vec::new();
+    let mut byte = [0u8; 1];
+    while !buf.ends_with(b"\r\n\r\n") {
+        let n = stream.read(&mut byte).await.unwrap();
+        assert_ne!(n, 0, "unexpected EOF reading HTTP CONNECT response");
+        buf.push(byte[0]);
+    }
+    let text = String::from_utf8(buf).unwrap();
+    text.lines().next().unwrap().to_owned()
+}
+
+fn wire_or_cable_exit_and_proxy(
+    cert: &CertificateFiles,
+    protocol: &str,
+    wire_mode: &str,
+) -> (serde_json::Value, Box<dyn Fn(SocketAddr) -> serde_json::Value>) {
+    let psk = "42".repeat(32);
+    let exit_inbound = if protocol == "cage-wire" {
+        serde_json::json!({
+            "name":"exit", "type":"cage-wire", "listen":"127.0.0.1:0",
+            "serviceId":"localhost", "users":[{"uuid":UUID,"psk":psk}], "tls":cert.tls()
+        })
+    } else {
+        serde_json::json!({
+            "name":"exit", "type":"cage-cable", "listen":"127.0.0.1:0",
+            "serviceId":"localhost", "users":[{"uuid":UUID,"psk":psk}], "tls":cert.tls()
+        })
+    };
+    let protocol = protocol.to_owned();
+    let wire_mode = wire_mode.to_owned();
+    let make_proxy = Box::new(move |addr: SocketAddr| {
+        if protocol == "cage-wire" {
+            serde_json::json!({
+                "name":"next", "type":"cage-wire", "server":addr.ip().to_string(),
+                "port":addr.port(), "uuid":UUID, "psk":psk, "serviceId":"localhost",
+                "prewarm":{"enabled":false},
+                "tcp":{"mode":wire_mode},
+                "tls":{"sni":"localhost","skipCertVerify":true}
+            })
+        } else {
+            serde_json::json!({
+                "name":"next", "type":"cage-cable", "server":addr.ip().to_string(),
+                "port":addr.port(), "uuid":UUID, "psk":psk, "serviceId":"localhost",
+                "carrier":"h2",
+                "tls":{"sni":"localhost","skipCertVerify":true}
+            })
+        }
+    });
+    (exit_inbound, make_proxy)
+}
+
+#[tokio::test]
+async fn optimistic_connect_defaults_to_sync_confirmation_on_mixed() {
+    let cert = CertificateFiles::new();
+    let (exit_inbound, make_proxy) = wire_or_cable_exit_and_proxy(&cert, "cage-wire", "chunked");
+    let exit_cfg: ProxyConfig =
+        serde_json::from_value(serde_json::json!({"inbounds":[exit_inbound]})).unwrap();
+    let exit = protocol_listener::bind(&exit_cfg.inbounds[0], Default::default(), None, None)
+        .await
+        .unwrap();
+    let exit_addr = exit.local_addr().unwrap();
+    let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+    let exit_task = tokio::spawn(async move { exit.serve(tx).await });
+
+    let mut cfg: ProxyConfig = serde_json::from_value(serde_json::json!({
+        "inbounds":[{"name":"local","type":"mixed","listen":"127.0.0.1:0"}],
+        "proxies":[make_proxy(exit_addr)],
+        "rules":["MATCH,next"]
+    }))
+    .unwrap();
+    let (addr, server_task) = start_mixed_inbound(&mut cfg).await;
+
+    tokio::time::timeout(Duration::from_secs(5), async {
+        // SOCKS5: reply must wait for remote confirmation and propagate rejection.
+        let mut s5 = TcpStream::connect(addr).await.unwrap();
+        let s5_fut = tokio::spawn(async move {
+            let rep = socks5_connect_reply(&mut s5, "example.com", 443).await;
+            (rep, s5)
+        });
+        let mut req = rx.recv().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(
+            !s5_fut.is_finished(),
+            "default mixed inbound must hold SOCKS5 reply until remote OPEN_OK"
+        );
+        req.request
+            .responder
+            .respond(&mut *req.stream, Outcome::Rejected)
+            .await
+            .unwrap();
+        let (rep, _) = s5_fut.await.unwrap();
+        assert_ne!(rep, 0, "default sync mode must report SOCKS5 rejection");
+
+        // HTTP CONNECT: reply must wait for remote confirmation and propagate failure.
+        let mut http = TcpStream::connect(addr).await.unwrap();
+        let http_fut = tokio::spawn(async move {
+            let status = http_connect_status(&mut http, "example.com", 443).await;
+            (status, http)
+        });
+        let mut req = rx.recv().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(
+            !http_fut.is_finished(),
+            "default mixed inbound must hold HTTP CONNECT 200 until remote OPEN_OK"
+        );
+        req.request
+            .responder
+            .respond(&mut *req.stream, Outcome::Failed)
+            .await
+            .unwrap();
+        let (status, _) = http_fut.await.unwrap();
+        assert!(status.contains("502"), "expected 502, got {status}");
+    })
+    .await
+    .unwrap();
+
+    server_task.abort();
+    exit_task.abort();
+}
+
+#[tokio::test]
+async fn optimistic_connect_delivers_payload_before_remote_confirmation() {
+    for (inbound_type, client_proto, outbound_proto, wire_mode) in [
+        ("mixed", "socks5", "cage-wire", "raw"),
+        ("mixed", "socks5", "cage-wire", "chunked"),
+        ("mixed", "http", "cage-wire", "chunked"),
+        ("mixed", "socks5", "cage-cable", ""),
+        ("socks5", "socks5", "cage-wire", "chunked"),
+    ] {
+        let cert = CertificateFiles::new();
+        let (exit_inbound, make_proxy) =
+            wire_or_cable_exit_and_proxy(&cert, outbound_proto, wire_mode);
+        let exit_cfg: ProxyConfig =
+            serde_json::from_value(serde_json::json!({"inbounds":[exit_inbound]})).unwrap();
+        let exit = protocol_listener::bind(&exit_cfg.inbounds[0], Default::default(), None, None)
+            .await
+            .unwrap();
+        let exit_addr = exit.local_addr().unwrap();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let exit_task = tokio::spawn(async move { exit.serve(tx).await });
+
+        let mut cfg: ProxyConfig = serde_json::from_value(serde_json::json!({
+            "inbounds":[{"name":"local","type":inbound_type,"listen":"127.0.0.1:0","optimisticConnect":true}],
+            "proxies":[make_proxy(exit_addr)],
+            "rules":["MATCH,next"]
+        }))
+        .unwrap();
+        let (addr, server_task) = if inbound_type == "mixed" {
+            start_mixed_inbound(&mut cfg).await
+        } else {
+            start(&mut cfg).await
+        };
+
+        tokio::time::timeout(Duration::from_secs(5), async {
+            let mut client = TcpStream::connect(addr).await.unwrap();
+            if client_proto == "socks5" {
+                let rep = socks5_connect_reply(&mut client, "example.com", 443).await;
+                assert_eq!(rep, 0, "optimistic SOCKS5 should succeed before OPEN_OK");
+            } else {
+                let status = http_connect_status(&mut client, "example.com", 443).await;
+                assert!(
+                    status.contains("200"),
+                    "optimistic HTTP CONNECT should return 200 before OPEN_OK, got {status}"
+                );
+            }
+            // The exit has NOT responded yet; write application payload now.
+            let payload = b"hello-before-open-ok";
+            client.write_all(payload).await.unwrap();
+
+            let mut req = rx.recv().await.unwrap();
+            let prefix = if outbound_proto == "cage-wire" && wire_mode == "chunked" {
+                // Wire Chunked frames payload with a 4-byte header inside the pre-open budget.
+                let mut frame = vec![0u8; 4 + payload.len()];
+                req.stream.read_exact(&mut frame).await.unwrap();
+                req.request.responder.validate_pending_upload(&frame).unwrap();
+                frame
+            } else {
+                let mut raw = vec![0u8; payload.len()];
+                req.stream.read_exact(&mut raw).await.unwrap();
+                assert_eq!(&raw, payload);
+                raw
+            };
+            // Only now send OPEN_OK from the exit and verify full round-trip + clean close.
+            req.request
+                .responder
+                .respond(&mut *req.stream, Outcome::Connected)
+                .await
+                .unwrap();
+            let mut flow = req
+                .request
+                .responder
+                .prepare_relay(outbound::with_read_prefix(req.stream, prefix));
+            client.write_all(b"-tail").await.unwrap();
+            client.shutdown().await.unwrap();
+
+            let mut received = Vec::new();
+            flow.read_to_end(&mut received).await.unwrap();
+            assert_eq!(received, b"hello-before-open-ok-tail");
+            flow.write_all(&received).await.unwrap();
+            flow.shutdown().await.unwrap();
+
+            let mut echoed = Vec::new();
+            client.read_to_end(&mut echoed).await.unwrap();
+            assert_eq!(echoed, b"hello-before-open-ok-tail");
+        })
+        .await
+        .unwrap();
+
+        server_task.abort();
+        exit_task.abort();
+    }
+}
+
+#[tokio::test]
+async fn optimistic_connect_closes_on_remote_rejection_and_timeout() {
+    let cert = CertificateFiles::new();
+    let (exit_inbound, make_proxy) = wire_or_cable_exit_and_proxy(&cert, "cage-wire", "chunked");
+    let exit_cfg: ProxyConfig =
+        serde_json::from_value(serde_json::json!({"inbounds":[exit_inbound]})).unwrap();
+    let exit = protocol_listener::bind(&exit_cfg.inbounds[0], Default::default(), None, None)
+        .await
+        .unwrap();
+    let exit_addr = exit.local_addr().unwrap();
+    let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+    let exit_task = tokio::spawn(async move { exit.serve(tx).await });
+
+    let mut cfg: ProxyConfig = serde_json::from_value(serde_json::json!({
+        "tweak":{"connection":{"connectTimeoutMs":1000}},
+        "inbounds":[{"name":"local","type":"mixed","listen":"127.0.0.1:0","optimisticConnect":true}],
+        "proxies":[make_proxy(exit_addr)],
+        "rules":["MATCH,next"]
+    }))
+    .unwrap();
+    let (addr, server_task) = start_mixed_inbound(&mut cfg).await;
+
+    tokio::time::timeout(Duration::from_secs(5), async {
+        // 1. Remote rejection closes the optimistically accepted tunnel promptly.
+        let mut client = TcpStream::connect(addr).await.unwrap();
+        assert_eq!(socks5_connect_reply(&mut client, "example.com", 443).await, 0);
+        client.write_all(b"early").await.unwrap();
+        let mut req = rx.recv().await.unwrap();
+        let mut frame = vec![0u8; 4 + 5];
+        req.stream.read_exact(&mut frame).await.unwrap();
+        req.request
+            .responder
+            .respond(&mut *req.stream, Outcome::Rejected)
+            .await
+            .unwrap();
+        let mut reply = Vec::new();
+        let _ = client.read_to_end(&mut reply).await;
+        assert!(reply.is_empty());
+
+        // 2. Missing confirmation enforces the absolute connect timeout and closes the tunnel.
+        let mut client = TcpStream::connect(addr).await.unwrap();
+        let status = http_connect_status(&mut client, "example.com", 443).await;
+        assert!(status.contains("200"), "expected optimistic 200, got {status}");
+        client.write_all(b"wait").await.unwrap();
+        let _held = rx.recv().await.unwrap();
+        let mut reply = Vec::new();
+        let _ = client.read_to_end(&mut reply).await;
+        assert!(reply.is_empty());
+    })
+    .await
+    .unwrap();
+
+    server_task.abort();
+    exit_task.abort();
+}
+
+#[tokio::test]
+async fn optimistic_connect_keeps_sync_errors_for_unreachable_proxy_and_direct() {
+    // Bind and drop a listener to obtain a closed local port.
+    let closed_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let closed_port = closed_listener.local_addr().unwrap().port();
+    drop(closed_listener);
+
+    let psk = "42".repeat(32);
+    let mut cfg: ProxyConfig = serde_json::from_value(serde_json::json!({
+        "inbounds":[{"name":"local","type":"mixed","listen":"127.0.0.1:0","optimisticConnect":true}],
+        "proxies":[{
+            "name":"down", "type":"cage-wire", "server":"127.0.0.1", "port":closed_port,
+            "uuid":UUID, "psk":psk, "serviceId":"localhost",
+            "prewarm":{"enabled":false},
+            "tls":{"sni":"localhost","skipCertVerify":true}
+        }],
+        "rules":[
+            "IP-CIDR,127.0.0.1/32,DIRECT,no-resolve",
+            "MATCH,down"
+        ]
+    }))
+    .unwrap();
+    let (addr, server_task) = start_mixed_inbound(&mut cfg).await;
+
+    tokio::time::timeout(Duration::from_secs(15), async {
+        // Proxy server itself unreachable -> still synchronous SOCKS5 error & HTTP 502.
+        let mut s5 = TcpStream::connect(addr).await.unwrap();
+        assert_ne!(socks5_connect_reply(&mut s5, "proxy.test", 443).await, 0);
+        let mut http = TcpStream::connect(addr).await.unwrap();
+        let status = http_connect_status(&mut http, "proxy.test", 443).await;
+        assert!(status.contains("502"), "expected 502, got {status}");
+
+        // Direct target refused -> still synchronous SOCKS5 error & HTTP 502.
+        let mut s5_direct = TcpStream::connect(addr).await.unwrap();
+        assert_ne!(
+            socks5_connect_reply(&mut s5_direct, "127.0.0.1", closed_port).await,
+            0
+        );
+        let mut http_direct = TcpStream::connect(addr).await.unwrap();
+        let status_direct = http_connect_status(&mut http_direct, "127.0.0.1", closed_port).await;
+        assert!(status_direct.contains("502"), "expected 502, got {status_direct}");
+    })
+    .await
+    .unwrap();
+
+    server_task.abort();
+}

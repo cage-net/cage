@@ -492,6 +492,8 @@
       "type": "入站类型",
       "listen": "监听地址",
       "listenHint": "每行一个地址。",
+      "optimisticConnect": "乐观建连（跳过远端确认等待）",
+      "optimisticConnectHint": "收到 CONNECT 后不等远端目标确认即先返回成功，可减少 Cage Wire / Cable 1 个 RTT；目标失败时会表现为建连后断开。",
       "bypassMark": "出站绕过标记",
       "tunInterfaceName": "TUN 网卡名称",
       "tunBypassMode": "TUN 绕过方式",

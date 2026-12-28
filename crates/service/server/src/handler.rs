@@ -318,13 +318,23 @@ async fn handle_authorized_request(
     }
     let active = &conn.guard.connection;
     let endpoint = format!("{}:{}", conn.target.host, conn.target.port);
-    let connect_started = std::time::Instant::now();
+    let connect_started = tokio::time::Instant::now();
     let connect_timeout = engine.tweak().connect_timeout();
-    let dial = permit.as_ref().map(FlowPermit::begin_dial);
+    let mut dial = permit.as_ref().map(FlowPermit::begin_dial);
     let mut bound_peer = None;
     // Cable exposes validated application bytes before confirmation. Other
     // inbounds may still have protocol framing in their pending read buffer.
     let pipeline_upload = request.protocol == InboundProtocol::CageCable;
+    // Opt-in early CONNECT reply for explicit proxy tunnels; keeps
+    // ConfirmBeforeSuccess by default and never affects direct or chain hops.
+    let optimistic_connect = inbound.optimistic_connect.unwrap_or(false)
+        && proxied
+        && !bind
+        && completion == Completion::Bidirectional
+        && matches!(
+            request.protocol,
+            InboundProtocol::Socks5 | InboundProtocol::Http
+        );
     let pending_limit = request.responder.pending_upload_limit();
     let mut pending_upload = Vec::new();
     let upstream = if let Some(flow) = bind_flow {
@@ -367,7 +377,7 @@ async fn handle_authorized_request(
         }
     } else {
         let connect = async {
-            if pipeline_upload {
+            if pipeline_upload || optimistic_connect {
                 session::relay::connect_tcp_pending_with_initial(
                     active,
                     &*conn.outbound,
@@ -474,6 +484,11 @@ async fn handle_authorized_request(
     }
     let bound = bound_peer.or_else(|| upstream.info.local_addr());
     let remote_confirm = upstream.info.take_remote_confirm();
+    let (sync_confirm, deferred_confirm) = if optimistic_connect {
+        (None, remote_confirm)
+    } else {
+        (remote_confirm, None)
+    };
     let initial_consumed = upstream.info.initial_upload_consumed();
     let relay_buffer = request
         .responder
@@ -490,7 +505,7 @@ async fn handle_authorized_request(
         active.record_upload(&initial_upload, manager);
     }
     // Initial payload not yet submitted during stream setup can be written before awaiting next-hop confirmation.
-    if initial_written < initial_upload.len() && remote_confirm.is_some() {
+    if initial_written < initial_upload.len() && sync_confirm.is_some() {
         if let Err(error) = upstream.write_all(&initial_upload).await {
             drop(dial);
             let err = outbound::Error::Connect(error);
@@ -510,8 +525,9 @@ async fn handle_authorized_request(
         initial_written = initial_upload.len();
     }
     // Keep the inbound success response gated on the next hop, even when its
-    // transport accepts early application bytes.
-    if let Some(confirm) = remote_confirm {
+    // transport accepts early application bytes, unless optimisticConnect was
+    // explicitly enabled for this local/explicit CONNECT inbound.
+    if let Some(confirm) = sync_confirm {
         let confirmed = tokio::select! {
             biased;
             _ = active.cancelled() => {
@@ -611,11 +627,13 @@ async fn handle_authorized_request(
             }
         }
     }
-    drop(dial);
-    connection.connected(connect_started.elapsed());
-    manager.mark_connected(active.id);
+    if deferred_confirm.is_none() {
+        drop(dial.take());
+        connection.connected(connect_started.elapsed());
+        manager.mark_connected(active.id);
+    }
     let _telemetry = telemetry.map(|telemetry| telemetry.track(active.clone(), peer.ip()));
-    let relayed = async {
+    let responded = async {
         let initial_download = if request.responder.supports_first_packet() {
             use std::pin::Pin;
             use std::task::Poll;
@@ -666,9 +684,42 @@ async fn handle_authorized_request(
         if initial_download != 0 {
             active.record_download(initial_download, manager);
         }
-        if let Some(permit) = &mut permit {
-            permit.activate();
+        Ok::<(), io::Error>(())
+    };
+    let respond_result = tokio::select! {
+        biased;
+        _ = active.cancelled() => {
+            drop(dial);
+            conn.guard.cancel();
+            return Ok(());
         }
+        result = responded => result,
+    };
+    if let Err(error) = respond_result {
+        drop(dial);
+        if connection::side(&error) == Some(Side::Outbound) {
+            let _ = request
+                .responder
+                .report(LinkEvent::failure("transfer", &error))
+                .await;
+        }
+        connection.relay_failed(&error);
+        conn.guard.fail(
+            "Transfer interrupted",
+            format!("TCP relay failed for {endpoint} (outbound {outbound_name}): {error}"),
+        );
+        drop(upstream);
+        drop(_telemetry);
+        drop(permit);
+        request.responder.flow_completed(false);
+        return Ok(());
+    }
+    if deferred_confirm.is_none()
+        && let Some(permit) = &mut permit
+    {
+        permit.activate();
+    }
+    let relayed = async {
         if initial_written < initial_upload.len() {
             upstream
                 .write_all(&initial_upload[initial_written..])
@@ -742,19 +793,72 @@ async fn handle_authorized_request(
             Ok::<bool, io::Error>(matches!(result, outbound::relay::RelayOutcome::Complete(_)))
         }
     };
-    let result = tokio::select! {
-        biased;
-        _ = active.cancelled() => {
-            conn.guard.cancel();
-            return Ok(());
+    let result = if let Some(confirm) = deferred_confirm {
+        tokio::select! {
+            biased;
+            _ = active.cancelled() => {
+                drop(dial);
+                conn.guard.cancel();
+                return Ok(());
+            }
+            result = session::relay::relay_with_confirmation(
+                Some(confirm),
+                connect_started + connect_timeout,
+                relayed,
+                || {
+                    drop(dial.take());
+                    if let Some(permit) = &mut permit {
+                        permit.activate();
+                    }
+                    connection.connected(connect_started.elapsed());
+                    manager.mark_connected(active.id);
+                },
+            ) => result,
         }
-        result = relayed => result,
+    } else {
+        tokio::select! {
+            biased;
+            _ = active.cancelled() => {
+                conn.guard.cancel();
+                return Ok(());
+            }
+            result = relayed => result.map_err(session::relay::PendingRelayError::Transfer),
+        }
     };
+    drop(dial);
     let clean = matches!(result, Ok(true));
     let completion_owner = active.clone();
     match result {
         Ok(_) => conn.guard.finish("Closed"),
-        Err(error) => {
+        Err(session::relay::PendingRelayError::Confirm(error)) => {
+            if error.kind() == io::ErrorKind::TimedOut {
+                connection.connect_timed_out(connect_timeout);
+                conn.guard.fail(
+                    "Outbound timed out",
+                    format!(
+                        "TCP remote target connect timed out for {endpoint} (outbound {outbound_name})"
+                    ),
+                );
+                let _ = request
+                    .responder
+                    .report(LinkEvent::failure(
+                        "connect",
+                        &io::Error::new(io::ErrorKind::TimedOut, "Target connection timed out"),
+                    ))
+                    .await;
+            } else {
+                let err = outbound::Error::Connect(error);
+                connection.connect_failed(&err);
+                conn.guard.fail(
+                    "Outbound failed",
+                    format!(
+                        "TCP remote target connect failed for {endpoint} (outbound {outbound_name}): {err}"
+                    ),
+                );
+                let _ = request.responder.report(link_error("connect", &err)).await;
+            }
+        }
+        Err(session::relay::PendingRelayError::Transfer(error)) => {
             if connection::side(&error) == Some(Side::Outbound) {
                 let _ = request
                     .responder

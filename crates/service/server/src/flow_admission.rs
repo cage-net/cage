@@ -160,11 +160,11 @@ impl FlowPermit {
         self.active = true;
     }
 
-    pub(crate) fn begin_dial(&self) -> PendingDial<'_> {
+    pub(crate) fn begin_dial(&self) -> PendingDial {
         let mut state = self.admission.state.lock().unwrap();
         state.stats.pending_dials += 1;
         state.stats.total_dials = state.stats.total_dials.saturating_add(1);
-        PendingDial(&self.admission)
+        PendingDial(self.admission.clone())
     }
 }
 
@@ -185,9 +185,9 @@ impl Drop for FlowPermit {
     }
 }
 
-pub(crate) struct PendingDial<'a>(&'a FlowAdmission);
+pub(crate) struct PendingDial(Arc<FlowAdmission>);
 
-impl Drop for PendingDial<'_> {
+impl Drop for PendingDial {
     fn drop(&mut self) {
         self.0.state.lock().unwrap().stats.pending_dials -= 1;
     }

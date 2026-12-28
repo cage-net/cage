@@ -814,6 +814,14 @@ pub enum InboundConfig {
     Mixed {
         name: String,
         listen: Listen,
+        /// Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "optional"
+        )]
+        #[serde(rename = "optimisticConnect")]
+        optimistic_connect: Option<bool>,
     },
     Transparent {
         name: String,
@@ -848,6 +856,14 @@ pub enum InboundConfig {
             deserialize_with = "optional"
         )]
         udp: Option<bool>,
+        /// Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "optional"
+        )]
+        #[serde(rename = "optimisticConnect")]
+        optimistic_connect: Option<bool>,
     },
     Http {
         name: String,
@@ -885,6 +901,14 @@ pub enum InboundConfig {
         )]
         #[serde(rename = "maxConnections")]
         max_connections: Option<NonZeroUsize>,
+        /// Reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "optional"
+        )]
+        #[serde(rename = "optimisticConnect")]
+        optimistic_connect: Option<bool>,
     },
     Vless {
         name: String,

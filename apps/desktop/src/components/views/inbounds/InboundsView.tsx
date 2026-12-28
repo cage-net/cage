@@ -5,7 +5,7 @@ import type { InboundConfig, InboundKind, Settings } from '@/types'
 import { Button } from '@/components/ui/button'
 import { PageActions } from '@/components/layout/PageActions'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { TextField, NumberField, ListField, Choice } from '@/components/common/ConfigForm'
+import { TextField, NumberField, ListField, Choice, Toggle } from '@/components/common/ConfigForm'
 import { RemoteInboundFields } from './RemoteInboundFields'
 import { changeInboundType, cleanInbounds, inboundsError } from '@/lib/config-form'
 
@@ -172,6 +172,23 @@ export function InboundsView({ settings, busy, isProxyRunning, onUpdate }: Props
                         hint={t('inbounds.fields.listenHint')}
                         required
                       />
+                      {inbound.type === 'mixed' && (
+                        <div className="space-y-1.5">
+                          <Toggle
+                            label={t('inbounds.fields.optimisticConnect')}
+                            checked={!!inbound.optimisticConnect}
+                            onChange={(optimisticConnect) =>
+                              replace({
+                                ...inbound,
+                                optimisticConnect: optimisticConnect ? true : undefined,
+                              })
+                            }
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            {t('inbounds.fields.optimisticConnectHint')}
+                          </p>
+                        </div>
+                      )}
                       {inbound.type === 'transparent' && (
                         <NumberField
                           label={t('inbounds.fields.bypassMark')}

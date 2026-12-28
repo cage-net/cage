@@ -394,7 +394,8 @@ export type InboundKind = 'mixed' | 'transparent' | 'tun' | 'vless' | 'tuic' | '
 
 export type InboundConfig = { name: string } & (
   | { type: 'vless' | 'tuic' | 'trojan' | 'anytls' | 'cage-cable' | 'cage-wire'; listen: string | string[]; bypassMark?: never; users: { id?: string; uuid?: string; password?: string; previousPsk?: string; name?: string; flow?: string; rateLimit?: RateLimit; maxConnections?: number }[]; tls?: { certificate: string; privateKey: string; alpn?: string[]; zeroRtt?: boolean; ech?: InboundEch }; network?: 'tcp' | 'ws' | 'grpc'; wsPath?: string; grpcServiceName?: string; congestionController?: CongestionController; fallback?: string; access?: CageCableServerAccess; serviceId?: string; path?: string; authHeader?: string; proofHeader?: string; altSvc?: string; h3Datagram?: boolean; allowUdp?: boolean; preauthTimeoutSecs?: number; openTimeoutSecs?: number; reuse?: CageWireReuse; tcp?: CageWireTcp; limits?: CageWireLimits; ktls?: CageWireKtls }
-  | { type: 'mixed' | 'transparent'; listen: string | string[]; bypassMark?: number }
+  | { type: 'mixed'; listen: string | string[]; bypassMark?: never; optimisticConnect?: boolean }
+  | { type: 'transparent'; listen: string | string[]; bypassMark?: number }
   | ({ type: 'tun'; interfaceName: string } & (
       | { bypassMark: number; bypassInterface?: never }
       | { bypassInterface: string; bypassMark?: never }

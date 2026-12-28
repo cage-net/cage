@@ -108,10 +108,12 @@ fn all_inbound_variants_and_user_shapes() {
     let tls = json!({"cert":{"type":"file","certificate":"cert.pem","privateKey":"key.pem"}});
     let variants = [
         json!({"type":"mixed","listen":listen}),
+        json!({"type":"mixed","listen":"127.0.0.1:1080","optimisticConnect":true}),
+        json!({"type":"mixed","listen":"127.0.0.1:1080","optimisticConnect":false}),
         json!({"type":"transparent","listen":listen,"bypassMark":1}),
         json!({"type":"tun","interfaceName":"test","bypass":{"type":"mark","mark":1}}),
-        json!({"type":"socks5","listen":"127.0.0.1:1080","users":[{"username":"user","password":"test"}]}),
-        json!({"type":"http","users":[{"uuid":"id","password":"test"}],"tls":tls}),
+        json!({"type":"socks5","listen":"127.0.0.1:1080","users":[{"username":"user","password":"test"}],"optimisticConnect":true}),
+        json!({"type":"http","users":[{"uuid":"id","password":"test"}],"tls":tls,"optimisticConnect":true}),
         json!({"type":"vless","users":[{"uuid":"id","flow":"xtls-rprx-vision"}],"tls":tls}),
         json!({"type":"trojan","users":[{"password":"test"}],"tls":tls}),
         json!({"type":"anytls","users":[{"password":"test"}],"tls":tls}),
@@ -143,6 +145,10 @@ fn all_inbound_variants_and_user_shapes() {
         json!({"type":"cage-wire","serviceId":"service","users":[{"uuid":"id","password":"test"}]}),
         json!({"type":"cage-cable","users":[{"uuid":"id","psk":"test"}],"allowInnerAesGcm":true}),
         json!({"type":"cage-cable","users":[{"uuid":"id","psk":"test"}],"flowReuse":{"wss":{"enabled":true}}}),
+        json!({"type":"cage-wire","serviceId":"service","users":[{"uuid":"id","psk":"test"}],"optimisticConnect":true}),
+        json!({"type":"cage-cable","users":[{"uuid":"id","psk":"test"}],"optimisticConnect":true}),
+        json!({"type":"transparent","listen":"127.0.0.1:1080","bypassMark":1,"optimisticConnect":true}),
+        json!({"type":"tun","interfaceName":"test","bypass":{"type":"mark","mark":1},"optimisticConnect":true}),
         json!({"type":"http","users":[{"uuid":"id","password":"test"}],"tls":{"cert":"edge","zeroRtt":true}}),
     ] {
         inbound["name"] = json!("entry");

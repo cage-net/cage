@@ -44,6 +44,13 @@ pub struct InboundConfig {
     /// Native SOCKS5 UDP relay; enabled by default for plaintext inbounds and disabled for TLS inbounds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub udp: Option<bool>,
+    /// Mixed, SOCKS5, and HTTP inbounds only: reply to CONNECT before awaiting remote target confirmation on pipelined outbounds; defaults to false.
+    #[serde(
+        default,
+        rename = "optimisticConnect",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub optimistic_connect: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tls: Option<InboundTls>,
     #[serde(default, skip_serializing_if = "is_default_network")]

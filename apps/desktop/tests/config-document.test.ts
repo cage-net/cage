@@ -96,3 +96,14 @@ test('the form preserves a group selection that is only available on an overridd
   const saved = toEngineConfig(parseSettings(document))
   expect(saved.groups?.[0]).toEqual(document.groups[0])
 })
+
+test('mixed inbound optimisticConnect survives form conversion', () => {
+  const document = {
+    inbounds: [
+      { name: 'fast', type: 'mixed', listen: '127.0.0.1:1080', optimisticConnect: true },
+      { name: 'sync', type: 'mixed', listen: '127.0.0.1:1081' },
+    ],
+  }
+  const saved = toEngineConfig(parseSettings(document))
+  expect(saved.inbounds).toEqual(document.inbounds)
+})

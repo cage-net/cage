@@ -82,6 +82,16 @@ keyring = { version = "3.6.3", features = ["async-secret-service", "async-io", "
 tauri-plugin-deep-link = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+base64 = "0.22"
+png = "0.18"
+windows = { version = "0.62", features = [
+  "Win32_Graphics_Imaging",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_WindowsProgramming",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
 keyring = { version = "3.6.3", features = ["windows-native"] }
 tauri = { version = "2.12.0", features = ["macos-private-api", "tray-icon", "image-png"] }
 maintenance = { workspace = true }

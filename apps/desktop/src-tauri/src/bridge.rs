@@ -308,6 +308,11 @@ impl Bridge {
 }
 
 impl Backend for Bridge {
+    #[cfg(windows)]
+    fn app_icon(&self, path: &str) -> Option<String> {
+        crate::windows_icon::load(path)
+    }
+
     fn memory_usage(&self) -> Result<runtime::memory::Snapshot, String> {
         #[cfg(windows)]
         if self.vpn.selected() {

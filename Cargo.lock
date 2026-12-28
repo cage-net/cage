@@ -1710,6 +1710,7 @@ name = "desktop"
 version = "0.5.1"
 dependencies = [
  "allocator",
+ "base64 0.22.1",
  "cc",
  "clap",
  "engine",
@@ -1723,6 +1724,7 @@ dependencies = [
  "oauth2",
  "open",
  "outbound",
+ "png 0.18.1",
  "policy",
  "profile",
  "proxy-host",
@@ -1744,6 +1746,7 @@ dependencies = [
  "tls",
  "tokio",
  "uuid",
+ "windows",
 ]
 
 [[package]]

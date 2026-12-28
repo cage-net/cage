@@ -215,6 +215,8 @@ mod menu_bar;
 mod tray;
 #[cfg(target_os = "windows")]
 mod tray_geometry;
+#[cfg(windows)]
+mod windows_icon;
 #[cfg(target_os = "windows")]
 mod windows_tray;
 #[cfg(target_os = "windows")]

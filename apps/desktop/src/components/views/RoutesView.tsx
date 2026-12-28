@@ -1,3 +1,4 @@
+import { GeoDownload } from '@/components/shared/GeoDownload'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
@@ -181,7 +182,7 @@ export function RoutesView({ snapshot, settings, localEgress, lookup }: RoutesVi
     { value: 'globe', label: t('overview.mapView.globe') },
     { value: 'flat', label: t('overview.mapView.flat') },
   ]
-  const { map, arrivals, serial } = useRouteMap(snapshot, settings, lookup)
+  const { map, arrivals, serial, missingIp } = useRouteMap(snapshot, settings, lookup)
   const [view, setView] = useState<RouteCanvasView>('globe')
   const [hoveredList, setHoveredList] = useState<RouteSelection | null>(null)
   const [selection, setSelection] = useState<RouteSelection | null>(null)
@@ -699,9 +700,9 @@ export function RoutesView({ snapshot, settings, localEgress, lookup }: RoutesVi
         <div className="min-w-0 lg:pl-5">
           <Metric
             label={t('overview.metrics.targetRegions')}
-            value={formatNumber(map.regions.length, undefined, locale)}
+            value={missingIp ? '—' : formatNumber(map.regions.length, undefined, locale)}
             detail={
-              map.regions.length > 0
+              missingIp ? t('overview.metrics.missingGeo') : map.regions.length > 0
                 ? (() => {
                     const shown = map.regions.slice(0, 3).map((region) => countryName(region.country, locale)).join(t('overview.listSeparator'))
                     return map.regions.length > 3 ? t('overview.metrics.regionListShortMore', { items: shown }) : shown
@@ -714,6 +715,7 @@ export function RoutesView({ snapshot, settings, localEgress, lookup }: RoutesVi
         </div>
       </div>
 
+      {missingIp && <GeoDownload placement="routes" />}
       {view === 'globe' ? (
         <div className="flex min-h-0 flex-col gap-6 pt-4 lg:flex-row">
           {mapArea}

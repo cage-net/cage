@@ -4,6 +4,7 @@ import { connectionAppKey } from './connection-apps'
 import { connectionRouteKind } from './connection-route'
 import globeData from './globe-data.json'
 import { i18n } from './i18n'
+import { useGeoData } from './geo-data'
 import { isIpAddress, loadIpInfo } from './ip-info'
 
 export type LngLat = [number, number]
@@ -365,8 +366,13 @@ export function buildRouteMap(
 
 /** Aggregates active connections into route flows by outbound and target region, deriving speeds from byte deltas between consecutive snapshots. */
 export function useRouteMap(snapshot: ConnectionSnapshot, settings: Settings, lookup: RouteLookup = defaultLookup) {
-  const [countries, setCountries] = useState(() => new Map<string, string | null>())
-  const pending = useRef(new Set<string>())
+  const { revision, missingIp } = useGeoData()
+  const [locations, setLocations] = useState(() => ({ revision, countries: new Map<string, string | null>() }))
+  const { countries } = locations
+  if (locations.revision !== revision) {
+    setLocations({ revision, countries: new Map() })
+  }
+  const pending = useRef(new Map<string, number>())
   const previous = useRef<{ time: number; bytes: Map<string, { upload: number; download: number }>; seen: Set<string> } | null>(null)
   const [sample, setSample] = useState<{ speeds: Map<string, RouteSpeed>; arrivals: Connection[]; serial: number }>(
     () => ({ speeds: new Map(), arrivals: [], serial: 0 }),
@@ -379,14 +385,18 @@ export function useRouteMap(snapshot: ConnectionSnapshot, settings: Settings, lo
     for (const proxy of settings.proxies) if (!proxy.country && 'server' in proxy) hosts.add(proxy.server)
     for (const endpoint of settings.endpoints ?? []) if ('server' in endpoint && endpoint.server) hosts.add(endpoint.server)
     for (const host of hosts) {
-      if (countries.has(host) || pending.current.has(host) || !isIpAddress(host)) continue
-      pending.current.add(host)
+      if (countries.has(host) || pending.current.get(host) === revision || !isIpAddress(host)) continue
+      pending.current.set(host, revision)
       void lookup.ip(host).then((country) => {
+        if (pending.current.get(host) !== revision) return
         pending.current.delete(host)
-        setCountries((current) => new Map(current).set(host, country))
+        // An old lookup may finish after a new database was activated.
+        setLocations(current => current.revision === revision
+          ? { revision, countries: new Map(current.countries).set(host, country) }
+          : current)
       })
     }
-  }, [snapshot, settings.proxies, settings.endpoints, countries, lookup])
+  }, [snapshot, settings.proxies, settings.endpoints, countries, lookup, revision])
 
   useEffect(() => {
     const time = performance.now()
@@ -435,7 +445,7 @@ export function useRouteMap(snapshot: ConnectionSnapshot, settings: Settings, lo
     return placed?.country ? [{ flow: flowKey(placed), failed: connection.status !== 'active' }] : []
   }), [sample, countries])
 
-  return { map, arrivals, serial: sample.serial }
+  return { map, arrivals, serial: sample.serial, missingIp: missingIp && lookup === defaultLookup }
 }
 
 function place(connection: Connection, countries: Map<string, string | null>): Placed | null {

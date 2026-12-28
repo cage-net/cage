@@ -12,6 +12,7 @@ async fn providers(state: BackendState<'_>, request: runtime::providers::Request
 
 mod app_links;
 mod connections;
+mod geo_status;
 mod l10n;
 mod nearby_devices;
 mod profile_share;
@@ -520,7 +521,7 @@ async fn list_network_services() -> Vec<NetworkService> {
 /// All categories in the current GEOSITE database for rule selection.
 #[tauri::command]
 async fn list_geosite_categories() -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(geo::site_categories)
+    tauri::async_runtime::spawn_blocking(|| geo::site_categories_with(&geo_status::files()))
         .await
         .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())
@@ -543,7 +544,7 @@ async fn ip_info(ip: std::net::IpAddr) -> Result<IpInfo, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let mut lookup = IP_LOOKUP.lock().unwrap();
         if lookup.is_none() {
-            *lookup = Some(geo::IpLookup::new().map_err(|error| error.to_string())?);
+            *lookup = Some(geo::IpLookup::from_files(&geo_status::files()));
         }
         let info = lookup.as_ref().unwrap().lookup(ip);
         Ok(IpInfo {
@@ -683,6 +684,7 @@ pub fn run() {
         get_app_icon,
         list_network_services,
         list_geosite_categories,
+        geo_status::geo_data_status,
         ip_info,
         import_geo_data,
         get_connections,

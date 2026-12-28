@@ -1,3 +1,4 @@
+import { GeoDownload } from '@/components/shared/GeoDownload'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { isBuiltinRouteLabel, outboundRouteKind, ruleTargetKind } from '@/lib/connection-route'
@@ -439,7 +440,7 @@ export function OverviewView({
     { value: 'globe', label: t('overview.mapView.globe') },
   ]
   const { stats } = snapshot
-  const { map, arrivals, serial } = useRouteMap(snapshot, settings, lookup)
+  const { map, arrivals, serial, missingIp } = useRouteMap(snapshot, settings, lookup)
   const [view, setView] = useState<RouteCanvasView>(readInitialMapView)
   const [hoveredList, setHoveredList] = useState<RouteSelection | null>(null)
   const [selection, setSelection] = useState<RouteSelection | null>(null)
@@ -637,7 +638,7 @@ export function OverviewView({
 
   const regionsSection = (
     <Panel title={t('overview.panels.targetRegions')} note={map.regions.length > 0 ? t('overview.panels.regionCount', { count: map.regions.length }) : undefined}>
-      {map.regions.length === 0 ? (
+      {missingIp ? <GeoDownload placement="overview" /> : map.regions.length === 0 ? (
         <Empty>{map.unlocated > 0 ? t('overview.panels.unlocatedDetail', { count: map.unlocated }) : t('overview.panels.noLocatedRegions')}</Empty>
       ) : (
         <div className="mt-2 -mx-2 space-y-0.5">
@@ -953,9 +954,9 @@ export function OverviewView({
           <Metric
             inlineDetail
             label={t('overview.metrics.targetRegions')}
-            value={formatNumber(map.regions.length, undefined, locale)}
+            value={missingIp ? '—' : formatNumber(map.regions.length, undefined, locale)}
             detail={
-              map.regions.length > 0
+              missingIp ? t('overview.metrics.missingGeo') : map.regions.length > 0
                 ? (() => {
                     const shown = map.regions.slice(0, 3).map((region) => countryName(region.country, locale)).join(t('overview.listSeparator'))
                     return map.regions.length > 3 ? t('overview.metrics.regionListShortMore', { items: shown }) : shown

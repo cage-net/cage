@@ -167,6 +167,7 @@
       "targetRegions": "目标地区",
       "regionListShortMore": "{{items}} 等",
       "unlocatedShort_other": "另有 {{count}} 个连接未知",
+      "missingGeo": "缺少地理数据",
       "noRegions": "暂无目标地区",
       "currentSpeed": "当前速率",
       "activeTraffic": "活动流量 <value/>",

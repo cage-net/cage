@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, PanelTop } from 'lucide-react'
 import { useTheme } from '@/hooks/use-theme'
 import { isMacDesktop } from '@/lib/platform'
+import { GeoDownload } from '@/components/shared/GeoDownload'
 import { Switch } from '@/components/ui/switch'
 import {
   getCaptureModeLabel,
@@ -86,6 +87,7 @@ export function ReadyStep({
 
         {/* Lightweight common preferences */}
         <div className="divide-y divide-border rounded-xl border border-border bg-card text-[13px]">
+          <GeoDownload placement="welcome" />
           <div className="flex items-center justify-between gap-6 px-4 py-3">
             <div className="min-w-0">
               <div className="font-medium text-foreground">{t('network.privacy.blockStun')}</div>

@@ -170,6 +170,7 @@
       "regionListShortMore": "{{items}} and more",
       "unlocatedShort_one": "{{count}} connection with unknown region",
       "unlocatedShort_other": "{{count}} connections with unknown region",
+      "missingGeo": "Geo data missing",
       "noRegions": "No target regions",
       "currentSpeed": "Current Speed",
       "activeTraffic": "Active Traffic <value/>",

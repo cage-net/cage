@@ -86,6 +86,11 @@ jobs:
   # =========================================================================
   # Stage 1: Untrusted Builds & Smoke Tests (0 secrets, contents: read)
   # =========================================================================
+  build-sdk:
+    needs: plan
+    if: github.event_name == 'push' || inputs.platforms == 'all'
+    uses: ./.github/workflows/release-build-lib.yml
+
   build-macos:
     name: Stage 1 - macOS Build
     needs: plan
@@ -594,6 +599,7 @@ jobs:
     name: Stage 3a - Publish GitHub Release
     needs:
       - plan
+      - build-sdk
       - sign-windows
       - sign-macos
       - build-linux-desktop
@@ -636,6 +642,8 @@ jobs:
         with: { name: stage2-openwrt-x86_64, path: build/in/openwrt-x86_64 }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: stage2-openwrt-aarch64, path: build/in/openwrt-aarch64 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: stage1-sdk, path: build/in/sdk }
       - name: Verify per-platform SHA256SUMS and assemble final inventory
         run: |
           set -euo pipefail
@@ -656,6 +664,7 @@ jobs:
           done
       - name: Generate signed Schema v1 manifest and identity-bound checksums
         env:
+          CAGE_REQUIRE_SDK: 'true'
           CAGE_UPDATE_SIGNING_KEY: ${{ secrets.CAGE_UPDATE_SIGNING_KEY }}
           CAGE_UPDATE_SIGNING_KEY_ID: ${{ vars.CAGE_UPDATE_SIGNING_KEY_ID }}
           CAGE_UPDATE_PUBLIC_KEYS: ${{ vars.CAGE_UPDATE_PUBLIC_KEYS }}
@@ -714,6 +723,7 @@ jobs:
         with:
           subject-path: |
             build/release-assets/cage-*
+            build/release-assets/libcage-*
             build/release-assets/SHA256SUMS
             build/release-assets/release-checksums.json
 

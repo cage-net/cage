@@ -208,6 +208,15 @@ export function buildReleaseArtifacts(env, assetsDir, receiptsDir, options = {})
     if (receipt.channel && receipt.channel !== channel) {
       throw new Error(`Receipt ${name} channel mismatch: expected ${channel}, got ${receipt.channel}`)
     }
+    if (receipt.platform === 'sdk') {
+      const expected = new Set(['linux.tar.gz', 'macos.tar.gz', 'windows.zip', 'android.zip', 'ios.zip']
+        .map(suffix => `libcage-v${version}-${suffix}`))
+      if (name !== 'receipt-sdk.json' || receipt.commit !== commit ||
+          receipt.assets.some(asset => !expected.delete(asset.file) || asset.role !== 'sdk' ||
+            asset.updatable !== false || asset.osSigning !== 'none') || expected.size) {
+        throw new Error('Invalid SDK release inventory')
+      }
+    }
     if (signingPolicy.channels[channel]?.minimumOsSigning?.[receipt.platform]) {
       assertMinimumSigning(receipt.platform, receipt.osSigning, channel, signingPolicy)
     }
@@ -264,6 +273,10 @@ export function buildReleaseArtifacts(env, assetsDir, receiptsDir, options = {})
         }
       }
     }
+  }
+
+  if (env.CAGE_REQUIRE_SDK === 'true' && !seenPlatforms.has('sdk')) {
+    throw new Error('Missing SDK release receipt')
   }
 
   // Ensure assetsDir has no stray undeclared non-metadata files.

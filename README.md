@@ -77,7 +77,7 @@
 - **Cross-Platform Delivery**
   - **CLI & Daemon (`cage`)**: Linux, macOS, Windows, OpenWrt (`.apk`), and Docker (`full`, `slim`, `agent`)
   - **Desktop App (`apps/desktop`)**: macOS (with and without Network Extension), Windows (Wintun + optional NetFilter2 / VPN plugin), and Linux (`.deb`, `.AppImage`)
-  - **Native FFI (`crates/platform/ffi`)**: C static library (`libffi.a`) powering the macOS Network Extension and native mobile clients *(Android and iOS apps are maintained separately outside this repository)*
+  - **Native FFI (`crates/platform/ffi`)** powers the macOS Network Extension and native mobile clients. The [experimental C SDK](crates/platform/ffi/sdk/README.md) provides `cage.h` and native libraries for Linux, Windows, macOS, Android and iOS.
 
 ## Quick Start
 

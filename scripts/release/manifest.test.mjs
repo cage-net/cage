@@ -435,3 +435,30 @@ test('all shared Schema v1 cross-language test vectors match expectations', () =
     }
   }
 })
+
+test('five versioned SDK archives are signed downloads outside desktop updates', t => {
+  const { assets, receipts } = createFixture(t)
+  const build = () => buildReleaseArtifacts({ ...baseEnv, CAGE_REQUIRE_SDK: 'true' },
+    assets, receipts, { updateConfig: testUpdateConfig })
+  assert.throws(build, /Missing SDK release receipt/)
+  const entries = ['android.zip', 'ios.zip', 'linux.tar.gz', 'macos.tar.gz', 'windows.zip'].map(suffix => {
+    const file = `libcage-v1.2.0-${suffix}`
+    const bytes = Buffer.from(file)
+    writeFileSync(join(assets, file), bytes)
+    return { file, role: 'sdk', size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+      osSigning: 'none', updatable: false }
+  })
+  const receipt = { schema: 1, platform: 'sdk', version: '1.2.0', commit: COMMIT, assets: entries }
+  const save = () => writeFileSync(join(receipts, 'receipt-sdk.json'), JSON.stringify(receipt))
+  save()
+  const result = build()
+  const payload = Buffer.from(JSON.parse(result.manifestText).payload, 'base64').toString()
+  for (const { file } of entries) {
+    assert.ok(JSON.parse(result.checksumsText).files.some(asset => asset.file === file))
+    assert.ok(result.sha256sumsText.includes(file))
+    assert.ok(!payload.includes(file))
+  }
+  entries.pop()
+  save()
+  assert.throws(build, /Invalid SDK release inventory/)
+})

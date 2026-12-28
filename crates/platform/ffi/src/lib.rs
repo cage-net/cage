@@ -8,6 +8,18 @@ use flow::{
 use inspect::{DatagramInspector, Outcome};
 use std::ffi::c_void;
 
+/// Borrowed, process-lifetime NUL-terminated SDK version.
+#[unsafe(no_mangle)]
+pub extern "C" fn cage_version() -> *const std::ffi::c_char {
+    concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
+}
+
+/// Increment on incompatible changes to existing public C declarations.
+#[unsafe(no_mangle)]
+pub extern "C" fn cage_abi_version() -> u32 {
+    1
+}
+
 #[cfg(all(feature = "tun", any(target_os = "android", target_os = "ios")))]
 mod cloud_sync;
 mod connection;

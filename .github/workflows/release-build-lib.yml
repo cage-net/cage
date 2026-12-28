@@ -1,0 +1,88 @@
+name: Experimental Cage SDK
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+          - platform: windows-x86_64
+            runner: windows-2025
+          - platform: windows-aarch64
+            runner: windows-11-arm
+          - platform: macos-x86_64
+            runner: macos-26-intel
+          - platform: macos-aarch64
+            runner: macos-26
+          - platform: android-arm64-v8a
+            runner: ubuntu-24.04
+          - platform: android-x86_64
+            runner: ubuntu-24.04
+          - platform: ios
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: '0'
+      NDK_VERSION: '30.0.16248370'
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - if: matrix.platform == 'windows-aarch64'
+        run: rustup set default-host aarch64-pc-windows-msvc
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - if: runner.os == 'macOS'
+        run: if ! command -v cmake >/dev/null; then brew install cmake; fi
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ clang libclang-dev
+      - if: startsWith(matrix.platform, 'android-')
+        run: |
+          sdkmanager "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Build and test Windows SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/release/build-lib.ps1 -Platform $env:PLATFORM -OutputDir "$env:RUNNER_TEMP/sdk"
+      - name: Build and test Unix SDK
+        if: runner.os != 'Windows'
+        run: bash scripts/release/build-lib.sh "$PLATFORM" "$RUNNER_TEMP/sdk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: libcage-${{ matrix.platform }}-${{ github.sha }}
+          path: ${{ runner.temp }}/sdk
+          if-no-files-found: error
+
+  package:
+    needs: sdk
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: libcage-*-${{ github.sha }}
+          path: build/sdk-inputs
+      - name: Assemble five SDK downloads and receipt
+        run: python3 scripts/release/package-sdk.py build/sdk-inputs build/sdk-release "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: stage1-sdk
+          path: build/sdk-release/*
+          if-no-files-found: error
+          compression-level: 0

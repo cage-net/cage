@@ -33,7 +33,7 @@ function Segmented<T extends string>({
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-7 cursor-pointer rounded-md px-3 text-[13px] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50',
+              'h-7 cursor-pointer whitespace-nowrap rounded-md px-3 text-[13px] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50',
               selected
                 ? 'bg-card font-medium text-foreground shadow-xs dark:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_12%)]'
                 : 'text-muted-foreground hover:text-foreground'

@@ -371,7 +371,7 @@ export function ProxyEditorSheet({
               </Field>
 
               {cageCable && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
                   <Field label={t('editor.fields.cableAccess')}>
                     <Segmented
                       label={t('editor.fields.cableAccess')}

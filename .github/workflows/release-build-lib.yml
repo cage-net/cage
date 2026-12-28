@@ -51,8 +51,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends cmake g++ clang libclang-dev
       - if: startsWith(matrix.platform, 'android-')
         run: |
-          sdkmanager "ndk;$NDK_VERSION"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          if [[ ! -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
+          fi
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ndk" >> "$GITHUB_ENV"
       - name: Build and test Windows SDK
         if: runner.os == 'Windows'
         shell: pwsh

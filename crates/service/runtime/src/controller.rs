@@ -144,6 +144,7 @@ pub struct Controller {
     pub(super) storage: Storage,
     management_auth: management_auth::ManagementAuth,
     pub(super) provider_update: Mutex<()>,
+    pub(super) geo_queries: Mutex<providers::geo_query::Cache>,
     /// Capture mode and scope read at startup; cannot be changed via the control protocol while running.
     fixed: Option<(Option<String>, Option<serde_json::Value>)>,
     backend: Arc<Backend>,
@@ -344,6 +345,7 @@ impl Controller {
             management_auth: management_auth::ManagementAuth::load(&storage.state),
             storage,
             provider_update: Mutex::new(()),
+            geo_queries: Mutex::default(),
             fixed,
             backend,
             backend_kind,

@@ -1,5 +1,6 @@
 //! Provider source caching and background refresh without writing snapshots, errors, or timestamps into user config.
 mod cache;
+pub mod geo_query;
 mod credentials;
 pub use credentials::{TokenResponse, http_client};
 mod parse;

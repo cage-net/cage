@@ -302,6 +302,9 @@ pub mod providers {
     pub enum Request {
         Read,
         UpdateGeo,
+        GeoStatus,
+        GeoSites,
+        GeoLookup { ips: Vec<std::net::IpAddr> },
         Update {
             id: String,
         },

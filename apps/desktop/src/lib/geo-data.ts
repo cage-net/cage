@@ -74,7 +74,8 @@ export async function downloadGeo() {
     const changed = await invoke<boolean>('providers', { request: { operation: 'updateGeo' } })
     await refresh(true)
     window.dispatchEvent(new Event('cage-providers-updated'))
-    publish({ result: changed ? 'downloaded' : 'unchanged' })
+    const ready = state.status?.ip?.valid && state.status.site?.valid
+    publish({ result: !ready ? 'downloadFailed' : changed ? 'downloaded' : 'unchanged' })
   } catch (error) {
     await refresh()
     publish({ result: 'downloadFailed', error: String(error) })

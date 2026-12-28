@@ -129,6 +129,29 @@ const formSnapshots = (items: import('@/types').ProviderSnapshot[]) => items.map
 const encodeEdit = (request: OutboundEdit) => ({ ...request, config: formToDocument(request.config), replacement: request.replacement && outboundToDocument(request.resource, request.replacement) })
 type DocumentEditResult=Omit<OutboundEditResult,"config"> & {config?:ConfigDocument}
 const decodeEdit = (reply: DocumentEditResult) => ({ ...reply, config: reply.config && documentToForm(reply.config) })
+// Coalesce map lookups from one render into bounded service requests.
+type Lookup = { ip: string; resolve: (info: IpInfo) => void; reject: (error: unknown) => void }
+let pendingIps: Lookup[] = []
+function desktopIpInfo(ip: string) {
+  return new Promise<IpInfo>((resolve, reject) => {
+    pendingIps.push({ ip, resolve, reject })
+    if (pendingIps.length !== 1) return
+    queueMicrotask(async () => {
+      const pending = pendingIps
+      pendingIps = []
+      for (let i = 0; i < pending.length; i += 256) {
+        const batch = pending.slice(i, i + 256)
+        try {
+          const results = await invoke<IpInfo[]>('ip_info_batch', { ips: batch.map(item => item.ip) })
+          batch.forEach((item, index) => item.resolve(results[index]))
+        } catch (error) {
+          batch.forEach(item => item.reject(error))
+        }
+      }
+    })
+  })
+}
+
 const tauri: Backend = {
   setManagementPassword: (password) => invoke('set_management_password', { password }),
   providers: (request) => invoke<import('@/types').ProviderSnapshot[]>('providers', { request }).then(formSnapshots),
@@ -188,7 +211,7 @@ const tauri: Backend = {
   appIcon: (path) => invoke<string | null>('get_app_icon', { path }),
   networkServices: () => invoke<NetworkService[]>('list_network_services'),
   geositeCategories: () => invoke<string[]>('list_geosite_categories'),
-  ipInfo: (ip) => invoke<IpInfo>('ip_info', { ip }),
+  ipInfo: desktopIpInfo,
   setMenuConfig: (config) => invoke('set_menu_config', { config }),
 }
 

@@ -244,6 +244,21 @@ impl Controller {
                 authorization,
             } => self.discover_provider(&target, authorization.as_deref()),
             Request::Update { id } => self.update_provider(id),
+            Request::GeoStatus | Request::GeoSites | Request::GeoLookup { .. } => {
+                let files = {
+                    let state = self.state.lock().unwrap();
+                    state.saved.config.as_ref()
+                        .map(engine::providers::geo_data_files).transpose()?.unwrap_or_default()
+                };
+                let mut cache = self.geo_queries.lock().unwrap();
+                cache.refresh(files);
+                match request {
+                    Request::GeoStatus => serde_json::to_string(&cache.status),
+                    Request::GeoSites => serde_json::to_string(&cache.sites()?),
+                    Request::GeoLookup { ips } => serde_json::to_string(&cache.lookup(&ips)?),
+                    _ => unreachable!(),
+                }.map_err(|error| error.to_string())
+            }
             Request::UpdateGeo => {
                 let _updating = self.provider_update.lock().unwrap();
                 let (config, revision) = {

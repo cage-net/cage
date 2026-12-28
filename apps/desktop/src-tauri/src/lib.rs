@@ -5,7 +5,7 @@ async fn providers(state: BackendState<'_>, request: runtime::providers::Request
     let update_geo = matches!(request, runtime::providers::Request::UpdateGeo);
     let result = blocking(state, move |backend| runtime::measurement::decode(backend.providers(request)?)).await?;
     if update_geo {
-        *IP_LOOKUP.lock().unwrap() = None;
+        geo_status::invalidate();
     }
     Ok(result)
 }
@@ -523,47 +523,6 @@ async fn list_network_services() -> Vec<NetworkService> {
     .unwrap_or_default()
 }
 
-/// All categories in the current GEOSITE database for rule selection.
-#[tauri::command]
-async fn list_geosite_categories() -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(|| geo::site_categories_with(&geo_status::files()))
-        .await
-        .map_err(|error| error.to_string())?
-        .map_err(|error| error.to_string())
-}
-
-#[derive(serde::Serialize)]
-struct IpInfo {
-    lan: bool,
-    country: Option<String>,
-    asn: Option<u32>,
-    organization: Option<String>,
-    network: Option<String>,
-}
-
-/// GeoIP region and ASN lookup; databases are loaded lazily on first query.
-static IP_LOOKUP: std::sync::Mutex<Option<geo::IpLookup>> = std::sync::Mutex::new(None);
-
-#[tauri::command]
-async fn ip_info(ip: std::net::IpAddr) -> Result<IpInfo, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let mut lookup = IP_LOOKUP.lock().unwrap();
-        if lookup.is_none() {
-            *lookup = Some(geo::IpLookup::from_files(&geo_status::files()));
-        }
-        let info = lookup.as_ref().unwrap().lookup(ip);
-        Ok(IpInfo {
-            lan: info.lan,
-            country: info.country,
-            asn: info.asn,
-            organization: info.organization,
-            network: info.network,
-        })
-    })
-    .await
-    .map_err(|error| error.to_string())?
-}
-
 #[tauri::command]
 async fn import_geo_data(request: tauri::ipc::Request<'_>) -> Result<Option<String>, String> {
     let name = request.headers().get("x-cage-geo-file")
@@ -579,7 +538,7 @@ async fn import_geo_data(request: tauri::ipc::Request<'_>) -> Result<Option<Stri
     let bytes = bytes.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let _path = geo::import_data(&name, bytes.as_slice())?;
-        *IP_LOOKUP.lock().unwrap() = None;
+        geo_status::invalidate();
         #[cfg(target_os = "macos")]
         if let Err(error) = macos::import_geo(&_path) {
             return Ok(Some(error));
@@ -688,9 +647,10 @@ pub fn run() {
         config_warnings,
         get_app_icon,
         list_network_services,
-        list_geosite_categories,
+        geo_status::list_geosite_categories,
         geo_status::geo_data_status,
-        ip_info,
+        geo_status::ip_info,
+        geo_status::ip_info_batch,
         import_geo_data,
         get_connections,
         get_connection_rates,

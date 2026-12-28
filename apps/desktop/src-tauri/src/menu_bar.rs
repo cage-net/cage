@@ -260,11 +260,7 @@ pub fn start(
         let enabled = view.status.as_ref().is_some_and(|status| status.enabled);
         let can_toggle = view.can_toggle;
         let busy = view.busy;
-        let appearance = match view.status.as_ref().map(|status| status.phase.as_str()) {
-            None | Some("error" | "unavailable" | "approval_required") => 2,
-            _ if enabled => 1,
-            _ => 0,
-        };
+        let appearance = crate::tray::appearance(view) as i32;
         let _ = handle.run_on_main_thread(move || {
             // SAFETY: Main thread only; strings remain valid throughout the call and are copied.
             unsafe {

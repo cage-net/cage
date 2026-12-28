@@ -95,6 +95,7 @@ windows = { version = "0.62", features = [
 keyring = { version = "3.6.3", features = ["windows-native"] }
 tauri = { version = "2.12.0", features = ["macos-private-api", "tray-icon", "image-png"] }
 maintenance = { workspace = true }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "3.6.3", features = ["apple-native"] }

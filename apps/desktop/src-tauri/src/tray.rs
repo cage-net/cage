@@ -185,6 +185,31 @@ impl Monitor {
     }
 }
 
+/// Visual emphasis for the menu bar and system tray icon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub enum Appearance {
+    Inactive = 0,
+    Active = 1,
+    Warning = 2,
+}
+
+pub fn appearance(view: &View) -> Appearance {
+    match view.status.as_ref() {
+        None => Appearance::Warning,
+        Some(status)
+            if matches!(
+                status.phase.as_str(),
+                "error" | "unavailable" | "approval_required"
+            ) =>
+        {
+            Appearance::Warning
+        }
+        Some(status) if status.enabled => Appearance::Active,
+        Some(_) => Appearance::Inactive,
+    }
+}
+
 pub fn status_label(status: &runtime::RuntimeStatus) -> &'static str {
     let s = crate::l10n::strings();
     match status.phase.as_str() {
@@ -217,13 +242,79 @@ pub fn format_speed(bytes: u64) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::{Appearance, View, appearance, format_speed};
+
+    fn status_with(phase: &str, enabled: bool) -> runtime::RuntimeStatus {
+        serde_json::from_value(serde_json::json!({
+            "protocolVersion": 1,
+            "backendVersion": "0.0.0",
+            "instanceId": "test",
+            "revision": 1,
+            "enabled": enabled,
+            "phase": phase,
+            "backend": "windows",
+            "canToggle": true,
+            "message": "",
+            "capabilities": []
+        }))
+        .unwrap()
+    }
+
     #[test]
     fn menu_speed_units_and_bounds() {
-        use super::format_speed;
         assert_eq!(format_speed(0), "0 B/s");
         assert_eq!(format_speed(1023), "1023 B/s");
         assert_eq!(format_speed(1024), "1.0 KB/s");
         assert_eq!(format_speed(1536 * 1024), "1.5 MB/s");
         assert_eq!(format_speed(u64::MAX), "16777216 TB/s");
+    }
+
+    #[test]
+    fn appearance_maps_status_phases() {
+        assert_eq!(appearance(&View::default()), Appearance::Warning);
+        for phase in ["error", "unavailable", "approval_required"] {
+            assert_eq!(
+                appearance(&View {
+                    status: Some(status_with(phase, true)),
+                    ..View::default()
+                }),
+                Appearance::Warning
+            );
+            assert_eq!(
+                appearance(&View {
+                    status: Some(status_with(phase, false)),
+                    ..View::default()
+                }),
+                Appearance::Warning
+            );
+        }
+        assert_eq!(
+            appearance(&View {
+                status: Some(status_with("connected", true)),
+                ..View::default()
+            }),
+            Appearance::Active
+        );
+        assert_eq!(
+            appearance(&View {
+                status: Some(status_with("connecting", true)),
+                ..View::default()
+            }),
+            Appearance::Active
+        );
+        assert_eq!(
+            appearance(&View {
+                status: Some(status_with("disconnected", false)),
+                ..View::default()
+            }),
+            Appearance::Inactive
+        );
+        assert_eq!(
+            appearance(&View {
+                status: Some(status_with("disconnecting", false)),
+                ..View::default()
+            }),
+            Appearance::Inactive
+        );
     }
 }

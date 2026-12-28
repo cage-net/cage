@@ -269,16 +269,21 @@ async fn saved_config(state: BackendState<'_>) -> Result<Option<engine::ProxyCon
 
 #[tauri::command]
 async fn set_proxy_enabled(
+    app: tauri::AppHandle,
     state: BackendState<'_>,
     enabled: bool,
     config: Option<engine::ProxyConfig>,
     expected_revision: Option<u64>,
     expected_instance: Option<String>,
 ) -> Result<RuntimeStatus, String> {
-    blocking(state, move |backend| {
+    let result = blocking(state, move |backend| {
         backend.set_enabled(enabled, config, expected_revision, expected_instance)
     })
-    .await
+    .await;
+    if let Some(monitor) = monitor(&app) {
+        monitor.refresh();
+    }
+    result
 }
 
 #[tauri::command]
@@ -820,6 +825,13 @@ pub fn run() {
                 } else {
                     webview.as_ref().hide()
                 };
+            }
+            #[cfg(target_os = "windows")]
+            if matches!(event, tauri::WindowEvent::ThemeChanged(_))
+                && window.label() == "main"
+                && let Some(monitor) = monitor(window.app_handle())
+            {
+                monitor.refresh();
             }
             #[cfg(not(any(target_os = "macos", target_os = "windows")))]
             let _ = (window, event);

@@ -76,7 +76,7 @@
     },
     "direct": {
       "label": "直连",
-      "description": "全部直连不走代理"
+      "description": "全部不走代理"
     }
   },
   "direction": {

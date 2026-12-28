@@ -140,8 +140,8 @@ export function RoutingControl({ view, disabled, collapsed, hideOutbound, layout
               <Icon className={collapsed ? 'size-4' : 'size-3.5 shrink-0'} strokeWidth={collapsed ? 1.9 : 2} aria-hidden="true" />
               {!collapsed && (
                 <>
-                  <span className={cn('text-xs', active && 'font-medium')}>{mode.label}</span>
-                  <span className={cn('ml-auto truncate text-[11px]', active ? 'text-foreground/65' : 'text-muted-foreground/80')}>
+                  <span className={cn('shrink-0 whitespace-nowrap text-xs', active && 'font-medium')}>{mode.label}</span>
+                  <span className={cn('ml-auto min-w-0 truncate text-[11px]', active ? 'text-foreground/65' : 'text-muted-foreground/80')}>
                     {mode.description}
                   </span>
                   <ToggleIcon

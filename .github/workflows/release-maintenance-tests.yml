@@ -113,7 +113,14 @@ jobs:
           docker cp packaging/openwrt/. "$c:/work"
           docker start -a "$c"
       - name: Check OpenWrt signing and rejection of a different public key
-        run: bash scripts/ci/test-openwrt-signing.sh
+        run: |
+          bash scripts/ci/test-openwrt-signing.sh
+          python3 -B scripts/release/test_openwrt_index.py
+      - name: Test optional S3 publication against a mock bucket
+        run: |
+          python3 -m venv "$RUNNER_TEMP/feed-tests"
+          "$RUNNER_TEMP/feed-tests/bin/pip" install --only-binary=:all: boto3==1.40.76 'moto[s3]==5.1.17'
+          "$RUNNER_TEMP/feed-tests/bin/python" -B scripts/release/test_publish_openwrt.py
       - name: Build installer frontend
         run: (cd apps/installer && bun install --frozen-lockfile && bun run build)
       - name: Check installer crate on Linux

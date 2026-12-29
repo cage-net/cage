@@ -10,19 +10,21 @@ cd "$root"
 
 staging=
 output=
+index_output=
 channel=${CAGE_RELEASE_CHANNEL:-dry-run}
 
 usage() {
-  echo 'Usage: sign-openwrt.sh --staging DIR --output DIR [--channel stable|prerelease|dry-run]'
+  echo 'Usage: sign-openwrt.sh --staging DIR --output DIR [--index-output DIR] [--channel stable|prerelease|dry-run]'
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --staging|--output|--channel)
+    --staging|--output|--index-output|--channel)
       [[ $# -ge 2 && -n $2 ]] || { usage >&2; exit 1; }
       case "$1" in
         --staging) staging=$2 ;;
         --output) output=$2 ;;
+        --index-output) index_output=$2 ;;
         --channel) channel=$2 ;;
       esac
       shift 2 ;;
@@ -59,6 +61,10 @@ const entry = receipt.files[0];
 if (actual.length !== 1 || actual[0] !== entry.path || !/^cage-openwrt-[0-9A-Za-z._~+-]+_(aarch64_cortex-a53|x86_64)\.apk$/.test(entry.path)) {
   throw new Error('Unexpected file set in OpenWrt staging: ' + JSON.stringify(actual));
 }
+const expectedArch = receipt.platform === 'openwrt-x86_64' ? 'x86_64' : 'aarch64_cortex-a53';
+if (receipt.arch !== expectedArch || entry.path !== 'cage-openwrt-' + receipt.apkVersion + '_' + expectedArch + '.apk') {
+  throw new Error('OpenWrt staging receipt version or architecture mismatch');
+}
 const full = path.join(stagingDir, entry.path);
 const stat = fs.lstatSync(full);
 if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('OpenWrt APK must be a regular file');
@@ -86,6 +92,12 @@ commit=$(node -e "console.log(JSON.parse(process.argv[1]).commit)" "$meta")
 package=$(node -e "console.log(JSON.parse(process.argv[1]).file)" "$meta")
 os_signing=$(node -e "console.log(JSON.parse(process.argv[1]).osSigning)" "$meta")
 
+make_index=no
+if [[ $channel == stable && -n $index_output ]]; then
+  [[ $os_signing == apk-signed ]] || { echo 'Stable feed requires signed APKs' >&2; exit 1; }
+  make_index=yes
+fi
+
 rm -rf "$output"
 mkdir -p "$output"
 output=$(cd "$output" && pwd)
@@ -107,7 +119,6 @@ if [[ $os_signing == 'apk-signed' ]]; then
   mkdir -p "$work/keys"
   cp "$staging/$package" "$work/$package"
   umask 077
-  printf '%s\n' "$OPENWRT_APK_SIGN_KEY" > "$work/sign-key.pem"
   printf '%s\n' "$OPENWRT_APK_PUBLIC_KEY" > "$work/keys/cage.pub"
   umask 022
 
@@ -115,20 +126,41 @@ if [[ $os_signing == 'apk-signed' ]]; then
 #!/bin/sh
 set -eu
 package=$1
+umask 077
+cat > /tmp/sign-key.pem
+umask 022
 # Stage 1 supplies an unsigned APK checked against its receipt above. Only
 # adbsign may read an unsigned input. The output must pass strict verification.
-apk adbsign --allow-untrusted --reset-signatures --sign-key /work/sign-key.pem "/work/$package"
-rm -f /work/sign-key.pem
+apk adbsign --allow-untrusted --reset-signatures --sign-key /tmp/sign-key.pem "/work/$package"
 apk verify --keys-dir /work/keys "/work/$package"
 mkdir -p /out
 cp "/work/$package" "/out/$package"
+if [ "$2" = yes ]; then
+  cd /out
+  apk mkndx --keys-dir /work/keys --sign-key /tmp/sign-key.pem -o Packages.adb "$package"
+  apk verify --keys-dir /work/keys Packages.adb
+  apk adbdump --format json Packages.adb > index.json
+  sha256sum "$package" Packages.adb > SHA256SUMS
+fi
 EOF
 
   # Isolated signing container: NEVER executes package scripts or hooks.
-  container=$(docker create "$image" sh /work/sign.sh "$package")
+  container=$(docker create -i --network none --tmpfs /tmp "$image" sh /work/sign.sh "$package" "$make_index")
   docker cp "$work/." "$container:/work"
-  rm -f "$work/sign-key.pem"
-  docker start -a "$container"
+  printf '%s\n' "$OPENWRT_APK_SIGN_KEY" | docker start -ai "$container"
+  if [[ $make_index == yes ]]; then
+    docker cp "$container:/out/index.json" "$work/index.json"
+    node - "$work/index.json" "$arch" "$apk_version" <<'JS'
+const { packages } = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'))
+const [entry] = packages
+if (packages.length !== 1 || entry.name !== 'cage' || entry.arch !== process.argv[3] || entry.version !== process.argv[4]) {
+  throw new Error('Signed index does not match the expected Cage APK')
+}
+JS
+    mkdir -p "$index_output"
+    docker cp "$container:/out/Packages.adb" "$index_output/Packages.adb"
+    docker cp "$container:/out/SHA256SUMS" "$index_output/SHA256SUMS"
+  fi
   docker cp "$container:/out/$package" "$output/$package"
 else
   cp "$staging/$package" "$output/$package"

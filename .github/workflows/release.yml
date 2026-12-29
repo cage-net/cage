@@ -392,7 +392,7 @@ jobs:
           retention-days: 7
 
   sign-openwrt-x86:
-    name: Stage 2 - Sign OpenWrt x86_64 APK
+    name: Stage 2 - Sign OpenWrt x86_64 APK and stable index
     needs: [plan, build-openwrt-x86]
     if: needs.plan.outputs.is_production_push == 'true'
     environment: sign-openwrt
@@ -420,7 +420,8 @@ jobs:
           bash scripts/release/sign-openwrt.sh \
             --channel "$CAGE_RELEASE_CHANNEL" \
             --staging build/staging/openwrt-x86_64 \
-            --output build/artifacts/openwrt-x86_64
+            --output build/artifacts/openwrt-x86_64 \
+            --index-output build/index/x86_64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: stage2-openwrt-x86_64
@@ -428,9 +429,17 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: needs.plan.outputs.channel == 'stable'
+        with:
+          name: stage2-openwrt-index-x86_64
+          path: build/index/x86_64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
   sign-openwrt-arm:
-    name: Stage 2 - Sign OpenWrt aarch64 APK
+    name: Stage 2 - Sign OpenWrt aarch64 APK and stable index
     needs: [plan, build-openwrt-arm]
     if: needs.plan.outputs.is_production_push == 'true'
     environment: sign-openwrt
@@ -458,11 +467,20 @@ jobs:
           bash scripts/release/sign-openwrt.sh \
             --channel "$CAGE_RELEASE_CHANNEL" \
             --staging build/staging/openwrt-aarch64 \
-            --output build/artifacts/openwrt-aarch64
+            --output build/artifacts/openwrt-aarch64 \
+            --index-output build/index/aarch64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: stage2-openwrt-aarch64
           path: build/artifacts/openwrt-aarch64/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: needs.plan.outputs.channel == 'stable'
+        with:
+          name: stage2-openwrt-index-aarch64
+          path: build/index/aarch64/*
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -773,3 +791,56 @@ jobs:
           CAGE_PROMOTE_DEFAULTS: ${{ needs.publish-release.outputs.promoted_latest }}
           CAGE_DOCKER_VARIANTS: ${{ vars.CAGE_PUBLISH_AGENT == 'true' && 'full slim agent' || 'full slim' }}
         run: bash scripts/release/publish-docker.sh all build/docker-oci
+
+  # Only the signed Stage 2 artifacts are needed. No signing secrets or Release downloads.
+  publish-openwrt:
+    name: Stage 4 - Publish stable OpenWrt feed (optional)
+    needs: [plan, publish-release]
+    if: needs.plan.outputs.is_production_push == 'true' && needs.plan.outputs.channel == 'stable'
+    runs-on: ubuntu-26.04
+    environment: release-packages
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    concurrency:
+      group: publish-openwrt-stable
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: storage
+        name: Check optional S3 configuration
+        env: &package-storage
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT || vars.S3_ENDPOINT }}
+          S3_REGION: ${{ secrets.S3_REGION || vars.S3_REGION }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET || vars.S3_BUCKET }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: python3 -B scripts/release/publish_openwrt.py --check
+      - id: latest
+        name: Check latest under the feed lock
+        if: steps.storage.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$latest" == "$GITHUB_REF_NAME" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: steps.latest.outputs.current == 'true'
+        with:
+          pattern: stage2-openwrt-*
+          path: build/feed-input
+          merge-multiple: false
+      - name: Prepare S3 client
+        if: steps.latest.outputs.current == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/feed-venv"
+          "$RUNNER_TEMP/feed-venv/bin/pip" install --only-binary=:all: boto3==1.40.76
+      - name: Upload immutable APKs and conditionally replace indexes
+        if: steps.latest.outputs.current == 'true'
+        env: *package-storage
+        run: |
+          "$RUNNER_TEMP/feed-venv/bin/python" -B scripts/release/publish_openwrt.py build/feed-input "${{ needs.plan.outputs.apk_version }}"
